@@ -2,3 +2,4 @@ Cruise control!
 
 • Joystick drivers: once you're at the speed you want, tap once with one finger, even while another finger steers. The truck holds that speed, so steering no longer speeds you up or slows you down. Slide up firmly to go faster for a moment; tap again, or slide down firmly to brake, to turn it off. On a keyboard, press C.
 • Holding a speed makes slowing down for weigh stations and toll booths much easier: brake to the speed you need, then tap to hold it.
+• Send Feedback now goes straight to the developer: no website and no account needed.
