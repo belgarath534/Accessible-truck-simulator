@@ -91,6 +91,7 @@ final class SampledEngine {
     /// Call after the audio engine has started.
     func startLoops() {
         for layer in layers {
+            layer.player.stop()
             layer.player.scheduleBuffer(layer.buffer, at: nil, options: .loops)
             layer.player.play()
         }

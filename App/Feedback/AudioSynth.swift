@@ -488,6 +488,9 @@ final class AudioSynth {
     private var trafficSlots: [Int?] = [nil, nil, nil, nil]
     private var hornBuffer: AVAudioPCMBuffer?
     private var configObserver: NSObjectProtocol?
+    private var interruptionObserver: NSObjectProtocol?
+    private var started = false
+    private var lastResumeTry = Date.distantPast
     // Recorded weather: rain (light or storm), wipers and wet tyres loop; thunder plays once.
     private var weatherLoops: [String: (player: AVAudioPlayerNode, buffer: AVAudioPCMBuffer)] = [:]
     private var thunderShot: (player: AVAudioPlayerNode, buffer: AVAudioPCMBuffer)?
@@ -516,9 +519,8 @@ final class AudioSynth {
         state.bark = Float(sound.bark)
         state.lope = Float(sound.lope)
         state.electric = sound.electric
+        MusicPlayer.activateSession()
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [])
-        try? session.setActive(true)
 
         let sampleRate = session.sampleRate > 0 ? session.sampleRate : 48_000
         guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else { return }
@@ -604,18 +606,44 @@ final class AudioSynth {
         configObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
         ) { [weak self] _ in
-            try? self?.engine.start()
+            self?.resume()
         }
+        // Another app's audio (a phone call, Siri, Apple Music) can stop the engine. Bring it back when it ends.
+        interruptionObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            if raw == AVAudioSession.InterruptionType.ended.rawValue { self?.resume() }
+        }
+        started = true
     }
 
     func stop() {
+        started = false
         engine.stop()
         if let configObserver { NotificationCenter.default.removeObserver(configObserver) }
+        if let interruptionObserver { NotificationCenter.default.removeObserver(interruptionObserver) }
         configObserver = nil
+        interruptionObserver = nil
+    }
+
+    /// Restarts the engine and its loops if something stopped it.
+    func resume() {
+        guard started, !engine.isRunning else { return }
+        MusicPlayer.activateSession()
+        engine.prepare()
+        guard (try? engine.start()) != nil else { return }
+        sampled?.startLoops()
+        setWeather(weather)
     }
 
     /// Called every frame with the latest truck state.
     func update(truck: TruckState, spec: TruckSpec) {
+        // If the sound stopped (and no notification said so), try to bring it back once a second.
+        if started && !engine.isRunning && Date().timeIntervalSince(lastResumeTry) > 1 {
+            lastResumeTry = Date()
+            resume()
+        }
         state.rpm = Float(truck.rpm)
         state.load = Float(truck.engineLoad)
         state.engineRunning = truck.engine == .running

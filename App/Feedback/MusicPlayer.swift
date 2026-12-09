@@ -58,7 +58,11 @@ final class MusicPlayer: NSObject, AVAudioPlayerDelegate {
 
     /// Where the radio's songs come from (Settings).
     var source: RadioSource = .gameRadio {
-        didSet { if oldValue != source && mode == .radio { stop() } }
+        didSet {
+            guard oldValue != source else { return }
+            if mode == .radio { stop() }
+            Self.activateSession()
+        }
     }
 
     // MARK: My music files
@@ -252,9 +256,15 @@ final class MusicPlayer: NSObject, AVAudioPlayerDelegate {
         player?.setVolume(target, fadeDuration: fade)
     }
 
-    private func prepareSession() {
+    private func prepareSession() { Self.activateSession() }
+
+    /// The game's audio session. Apple Music plays from the Music app, not inside the game,
+    /// so with Apple Music as the radio the game must mix with it; otherwise starting a song
+    /// interrupts the game and the engine, road and traffic sounds stop.
+    static func activateSession() {
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [])
+        let mix = shared.source == .appleMusic
+        try? session.setCategory(.playback, mode: .default, options: mix ? [.mixWithOthers] : [])
         try? session.setActive(true)
     }
 

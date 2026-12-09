@@ -13,6 +13,10 @@ enum Changelog {
 
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
+        Version(number: "1.4.2", title: "Apple Music Fix", items: [
+            "With Apple Music as your radio, the engine, road and other truck sounds now keep playing under your songs. Before, starting an Apple Music song cut them out, and they didn't come back when you turned the radio off. Thanks for reporting it!",
+            "If a phone call or Siri stops the game's sound, it now comes back by itself afterwards.",
+        ]),
         Version(number: "1.4.1", title: "Cruise Control", items: [
             "Cruise control for joystick driving: once you're at the speed you want, tap once with one finger, even while another finger steers. The truck holds that speed, so you can steer without it speeding up or slowing down. Slide up firmly to go faster for a moment; tap again, or slide down firmly to brake, to turn it off. On a keyboard, press C. Thanks for the idea!",
             "Holding a speed makes it much easier to slow down for weigh stations and toll booths: brake to the speed you need, then tap to hold it.",
