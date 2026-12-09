@@ -117,7 +117,7 @@ final class FeedbackCoordinator {
         case .tilt:
             controls = "Hold your phone sideways, at any angle. Lower the right end to steer right, the left end to steer left. Hold the right half of the screen to accelerate, the left half to brake."
         case .joystick:
-            controls = "Put one finger anywhere. Slide up to accelerate, down to brake, left or right to steer. Lift your finger to coast."
+            controls = "Put one finger anywhere. Slide up to accelerate, down to brake, left or right to steer. Lift your finger to coast. Tap once with one finger for cruise control: it holds your speed so you only steer."
         }
         var trip: String
         switch drive {

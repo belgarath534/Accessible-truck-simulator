@@ -329,6 +329,7 @@ struct ControlsHelpView: View {
                     Text("Hold anywhere on the left half of the screen to brake.")
                 case .joystick:
                     Text("Put one finger anywhere and keep it down. Slide up to accelerate, down to brake, left or right to steer. Lift your finger to coast and straighten the wheel.")
+                    Text("Cruise control: once you're at the speed you want, tap once with one finger, even with another finger still steering. The truck holds that speed while you steer, and small slides up or down don't change it. Slide up firmly to go faster for a moment. Tap again, or slide down firmly to brake, to turn it off.")
                 }
                 Text("You can change between tilt and joystick steering in Settings.")
             }

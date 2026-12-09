@@ -118,6 +118,11 @@ public final class TouchInterpreter {
         switch t.role {
         case .control:
             clusters[t.cluster] = nil
+            // Joystick: a short touch that barely moved is a tap too (a finger that rests a little longer
+            // than `controlDelay` already counts as the joystick), including a second finger while steering.
+            if mode == .joystick, time - t.startTime < tapMaxDuration, hypot(p.x - t.start.x, p.y - t.start.y) < tapMaxMove {
+                registerTap(fingers: 1, time: time)
+            }
         case .pending:
             clusters[t.cluster] = nil
             // A quick single-finger touch.
@@ -231,6 +236,7 @@ public final class TouchInterpreter {
 public enum GestureMap {
     public static func action(for gesture: TouchGesture) -> DrivingAction? {
         switch gesture {
+        case .tap(1, 1): return .toggleCruise
         case .swipe(2, .left): return .signal(.left)
         case .swipe(2, .right): return .signal(.right)
         case .tap(2, 1): return .cancelSignal
@@ -259,6 +265,7 @@ public enum GestureMap {
 
     public static let help: [Help] = [
         Help("Three-finger double tap", "Start or stop the engine"),
+        Help("One-finger tap", "Cruise control: hold the speed you're going, so you only have to steer. Tap again, or slide down firmly to brake, to turn it off"),
         Help("Two-finger double tap", "Speak the dashboard: speed, gear, fuel and more"),
         Help("Three-finger tap", "GPS: what's on the road ahead"),
         Help("Three-finger swipe down", "What's around me: traffic, deer, hills and more"),

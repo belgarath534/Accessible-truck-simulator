@@ -347,7 +347,7 @@ public final class DrivingSession {
             var events: [SimEvent] = []
             finishDocking(.skipped, events: &events)
             return events
-        case .pause, .toggleRadio, .nextSong, .previousSong:
+        case .pause, .toggleRadio, .nextSong, .previousSong, .toggleCruise:
             return []
         }
     }

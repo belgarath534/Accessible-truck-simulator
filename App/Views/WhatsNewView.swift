@@ -13,6 +13,10 @@ enum Changelog {
 
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
+        Version(number: "1.4.1", title: "Cruise Control", items: [
+            "Cruise control for joystick driving: once you're at the speed you want, tap once with one finger, even while another finger steers. The truck holds that speed, so you can steer without it speeding up or slowing down. Slide up firmly to go faster for a moment; tap again, or slide down firmly to brake, to turn it off. On a keyboard, press C. Thanks for the idea!",
+            "Holding a speed makes it much easier to slow down for weigh stations and toll booths: brake to the speed you need, then tap to hold it.",
+        ]),
         Version(number: "1.4", title: "Race Your Friends", items: [
             "Online Race: race a friend over the internet. One of you creates a race and gets a four-number room code, the other joins with it, and you both drive the same route at the same time. The game tells you who's ahead, and when the other truck is near you can hear it, pass it, or bump into it. Fastest time wins. Needs Game Center.",
             "Practice races against Robo Rick, at easy, normal or hard, with no internet needed.",

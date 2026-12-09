@@ -42,6 +42,8 @@ public enum DrivingAction: Equatable, Sendable {
     case pause
     /// Finish a delivery without backing into the dock.
     case skipDocking
+    /// Cruise control on or off: hold the current speed (handled by the app, see CruiseControl).
+    case toggleCruise
     // Radio (handled by the app, not the simulation).
     case toggleRadio
     case nextSong

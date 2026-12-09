@@ -51,6 +51,7 @@ final class HardwareInput {
         case .keyZ: return .shiftDown
         case .keyN: return .toggleEngine
         case .keyH: return .horn
+        case .keyC: return .toggleCruise
         case .escape: return .pause
         case .keyR: return .toggleRadio
         case .period: return .nextSong

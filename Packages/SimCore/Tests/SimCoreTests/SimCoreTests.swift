@@ -204,6 +204,32 @@ final class TouchInterpreterTests: XCTestCase {
         XCTAssertEqual(t.input(at: 1.25).throttle, 1, "gas still held")
     }
 
+    func testJoystickTaps() {
+        let t = TouchInterpreter(mode: .joystick, areaWidth: 800)
+        // A quick tap, and a slower one that already became the joystick but never moved.
+        t.began(id: 1, at: .init(x: 400, y: 300), time: 0)
+        t.ended(id: 1, at: .init(x: 402, y: 301), time: 0.1)
+        XCTAssertEqual(t.update(time: 0.6), [.tap(fingers: 1, count: 1)])
+        t.began(id: 2, at: .init(x: 400, y: 300), time: 1)
+        _ = t.update(time: 1.2)
+        t.ended(id: 2, at: .init(x: 405, y: 296), time: 1.3)
+        XCTAssertEqual(t.update(time: 1.8), [.tap(fingers: 1, count: 1)])
+
+        // Steering with one finger, tapping with another: the tap counts and the first finger steers again.
+        t.began(id: 3, at: .init(x: 400, y: 300), time: 2)
+        _ = t.update(time: 2.3)
+        t.moved(id: 3, to: .init(x: 455, y: 300), time: 2.4)
+        t.began(id: 4, at: .init(x: 100, y: 100), time: 3)
+        _ = t.update(time: 3.2)
+        t.ended(id: 4, at: .init(x: 100, y: 100), time: 3.25)
+        XCTAssertEqual(t.update(time: 3.8), [.tap(fingers: 1, count: 1)])
+        XCTAssertEqual(t.input(at: 3.8).steer, 0.5, accuracy: 0.001)
+
+        // Steering, then letting go, is not a tap.
+        t.ended(id: 3, at: .init(x: 455, y: 300), time: 4)
+        XCTAssertEqual(t.update(time: 4.5), [])
+    }
+
     func testJoystick() {
         let t = TouchInterpreter(mode: .joystick, areaWidth: 800)
         t.began(id: 1, at: .init(x: 400, y: 300), time: 0)
@@ -218,7 +244,8 @@ final class TouchInterpreterTests: XCTestCase {
     func testGestureMap() {
         XCTAssertEqual(GestureMap.action(for: .tap(fingers: 3, count: 2)), .toggleEngine)
         XCTAssertEqual(GestureMap.action(for: .swipe(fingers: 2, direction: .left)), .signal(.left))
-        XCTAssertNil(GestureMap.action(for: .tap(fingers: 1, count: 1)))
+        XCTAssertEqual(GestureMap.action(for: .tap(fingers: 1, count: 1)), .toggleCruise)
+        XCTAssertNil(GestureMap.action(for: .tap(fingers: 1, count: 2)))
     }
 }
 
@@ -1022,5 +1049,67 @@ final class TrafficTests: XCTestCase {
         _ = s.perform(.toggleEngine)
         for _ in 0..<(60 * 120) { _ = s.step(dt: 1.0 / 60, input: DrivingInput(throttle: 0.5)) }
         XCTAssertTrue(s.traffic.isEmpty)
+    }
+}
+
+final class CruiseControlTests: XCTestCase {
+    func testTapSetsAndClears() {
+        var c = CruiseControl()
+        XCTAssertEqual(c.toggle(speed: 1), .tooSlow)
+        XCTAssertFalse(c.isOn)
+        XCTAssertEqual(c.toggle(speed: 22), .set(22))
+        XCTAssertEqual(c.target, 22)
+        XCTAssertEqual(c.toggle(speed: 22), .off)
+        XCTAssertNil(c.target)
+    }
+
+    func testSteeringDriftDoesNotChangeSpeed() {
+        var c = CruiseControl(target: 22)
+        // A joystick finger sliding sideways, drifting a little up or down.
+        let up = c.apply(to: DrivingInput(throttle: 0.15, brake: 0, steer: 0.6), speed: 22)
+        XCTAssertEqual(up.input.throttle, 0)
+        XCTAssertEqual(up.input.brake, 0)
+        XCTAssertEqual(up.input.steer, 0.6)
+        let down = c.apply(to: DrivingInput(throttle: 0, brake: 0.2, steer: -0.6), speed: 22)
+        XCTAssertFalse(down.cancelled)
+        XCTAssertEqual(down.input.brake, 0)
+        XCTAssertEqual(c.target, 22)
+    }
+
+    func testHoldsTheSpeed() {
+        var c = CruiseControl(target: 22)
+        XCTAssertGreaterThan(c.apply(to: .idle, speed: 18).input.throttle, 0)
+        XCTAssertGreaterThan(c.apply(to: .idle, speed: 25).input.brake, 0)
+        let steady = c.apply(to: .idle, speed: 22).input
+        XCTAssertEqual(steady.throttle, 0)
+        XCTAssertEqual(steady.brake, 0)
+    }
+
+    func testFirmPushes() {
+        var c = CruiseControl(target: 22)
+        let gas = c.apply(to: DrivingInput(throttle: 0.8), speed: 25)
+        XCTAssertEqual(gas.input.throttle, 0.8)
+        XCTAssertEqual(gas.input.brake, 0, "no braking against the driver's own push")
+        XCTAssertTrue(c.isOn)
+        let brake = c.apply(to: DrivingInput(brake: 0.5), speed: 22)
+        XCTAssertTrue(brake.cancelled)
+        XCTAssertEqual(brake.input.brake, 0.5)
+        XCTAssertFalse(c.isOn)
+    }
+
+    func testHoldsSpeedOnARealDrive() {
+        let s = DrivingSession(road: Road(segments: [.straight(50_000)]))
+        _ = s.perform(.toggleEngine)
+        for _ in 0..<(60 * 5) where s.truck.engine != .running { _ = s.step(dt: 1.0 / 60, input: .idle) }
+        for _ in 0..<(60 * 25) { _ = s.step(dt: 1.0 / 60, input: DrivingInput(throttle: 1)) }
+        var c = CruiseControl()
+        guard case .set(let target) = c.toggle(speed: s.truck.speed) else { return XCTFail("too slow to set") }
+        // Steer with a drifting finger for 20 seconds.
+        for i in 0..<(60 * 20) {
+            let wobble = sin(Double(i) / 30)
+            let driver = DrivingInput(throttle: max(0, wobble) * 0.2, brake: max(0, -wobble) * 0.2, steer: wobble * 0.1)
+            _ = s.step(dt: 1.0 / 60, input: c.apply(to: driver, speed: s.truck.speed).input)
+        }
+        XCTAssertEqual(s.truck.speed, target, accuracy: 1.5)
     }
 }

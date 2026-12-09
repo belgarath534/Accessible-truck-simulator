@@ -16,9 +16,10 @@ final class DrivingController: NSObject, ObservableObject {
     @Published private(set) var caption = ""
     private var captionToken = 0
 
-    // On-screen buttons (Voice Control, Switch Control): cruise to a speed, and short steering taps.
-    /// Speed the buttons are holding, m/s (nil = the buttons aren't driving).
-    private(set) var cruiseTarget: Double?
+    /// Cruise control: set with a one-finger tap (joystick), the C key, or the Faster and Slower buttons.
+    private(set) var cruise = CruiseControl()
+    var cruiseTarget: Double? { cruise.target }
+    // On-screen buttons (Voice Control, Switch Control): short steering taps.
     private var steerPulse: (direction: Double, until: CFTimeInterval)?
 
     let settings: AppSettings
@@ -365,7 +366,7 @@ final class DrivingController: NSObject, ObservableObject {
         session.chainsOn = career.state.hasChains
         session.condition = career.condition
         payout = nil
-        cruiseTarget = nil
+        cruise.target = nil
         steerPulse = nil
         feedback.weather = session.weather
         tutorial = makeTutorial()
@@ -426,6 +427,9 @@ final class DrivingController: NSObject, ObservableObject {
         case .toggleRadio, .nextSong, .previousSong:
             handleRadio(action)
             return
+        case .toggleCruise:
+            toggleCruise()
+            return
         default:
             break
         }
@@ -468,6 +472,8 @@ final class DrivingController: NSObject, ObservableObject {
             // Manual gearbox: the three-finger swipes left and right become the gear lever.
             if settings.manualGearbox, gesture == .swipe(fingers: 3, direction: .right) { perform(.shiftUp); continue }
             if settings.manualGearbox, gesture == .swipe(fingers: 3, direction: .left) { perform(.shiftDown); continue }
+            // With the phone as a steering wheel, a quick tap is a pedal blip, not cruise control.
+            if gesture == .tap(fingers: 1, count: 1), settings.steeringMode == .tilt { continue }
             if let action = GestureMap.action(for: gesture) { perform(action) }
         }
         guard !isPaused, finished == nil else { return }
@@ -478,8 +484,10 @@ final class DrivingController: NSObject, ObservableObject {
             input.steer = tilt.steer(orientation: orientation)
         }
         input = input.merged(with: hardware.poll())
-        // Pressing the brake yourself turns off the buttons' cruise.
-        if input.brake > 0.1 { cruiseTarget = nil }
+        // Cruise control holds the speed; a firm brake turns it off.
+        let cruised = cruise.apply(to: input, speed: session.truck.speed)
+        input = cruised.input
+        if cruised.cancelled { feedback.speech.speak("Cruise off.", priority: .high) }
         input = input.merged(with: buttonInput(now: now))
         if ScreenshotMode.isOn {
             if session.truck.engine == .off { feedback.handle(session.perform(.toggleEngine)) }
@@ -493,7 +501,7 @@ final class DrivingController: NSObject, ObservableObject {
             accumulator -= fixedStep
         }
         feedback.handle(events)
-        if events.contains(where: { if case .crashed = $0 { return true }; return $0 == .engineStopped }) { cruiseTarget = nil }
+        if events.contains(where: { if case .crashed = $0 { return true }; return $0 == .engineStopped }) { cruise.target = nil }
         feedback.update(session: session)
         view?.setNeedsDisplay()
         updateTutorial(dt: dt, now: now)
@@ -533,22 +541,22 @@ final class DrivingController: NSObject, ObservableObject {
             feedback.speech.speak("Start the engine first.", priority: .high)
             return
         }
-        let current = max(cruiseTarget ?? 0, (session.truck.speed / cruiseStep).rounded() * cruiseStep)
-        cruiseTarget = min(session.spec.speedLimiter, current + cruiseStep)
+        let current = max(cruise.target ?? 0, (session.truck.speed / cruiseStep).rounded() * cruiseStep)
+        cruise.target = min(session.spec.speedLimiter, current + cruiseStep)
         announceCruise()
     }
 
     /// Slows down by 10; at the bottom, stops.
     func buttonSlower() {
         guard !isPaused, finished == nil else { return }
-        let current = cruiseTarget ?? session.truck.speed
-        cruiseTarget = max(0, current - cruiseStep)
+        let current = cruise.target ?? session.truck.speed
+        cruise.target = max(0, current - cruiseStep)
         announceCruise()
     }
 
     func buttonStop() {
         guard !isPaused, finished == nil else { return }
-        cruiseTarget = 0
+        cruise.target = 0
         feedback.speech.speak("Stopping.", priority: .high)
     }
 
@@ -558,8 +566,21 @@ final class DrivingController: NSObject, ObservableObject {
         steerPulse = (direction, CACurrentMediaTime() + 0.35)
     }
 
+    /// The one-finger tap (or C): hold the speed you're going, or turn cruise off.
+    private func toggleCruise() {
+        if session.truck.engine != .running && !cruise.isOn {
+            feedback.speech.speak("Start the engine first.", priority: .high)
+            return
+        }
+        switch cruise.toggle(speed: session.truck.speed) {
+        case .set: announceCruise()
+        case .off: feedback.speech.speak("Cruise off.", priority: .high)
+        case .tooSlow: feedback.speech.speak("Get moving first, then tap to hold your speed.", priority: .high)
+        }
+    }
+
     private func announceCruise() {
-        guard let target = cruiseTarget else { return }
+        guard let target = cruise.target else { return }
         let speed = settings.units.speed(target)
         feedback.speech.speak(speed == 0 ? "Stopping." : "Cruise \(speed).", priority: .high)
     }
@@ -567,12 +588,6 @@ final class DrivingController: NSObject, ObservableObject {
     /// The pedals and steering the buttons ask for this frame.
     private func buttonInput(now: CFTimeInterval) -> DrivingInput {
         var input = DrivingInput()
-        if let target = cruiseTarget {
-            let v = session.truck.speed
-            if v < target - 0.4 { input.throttle = min(1, 0.35 + (target - v) * 0.2) }
-            if v > target + 0.8 { input.brake = min(1, 0.2 + (v - target) * 0.15) }
-            if target == 0 && v < 0.3 { cruiseTarget = nil }
-        }
         if let pulse = steerPulse {
             if now < pulse.until { input.steer = pulse.direction } else { steerPulse = nil }
         }
