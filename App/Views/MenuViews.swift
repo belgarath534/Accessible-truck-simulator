@@ -515,43 +515,64 @@ struct GarageView: View {
     @EnvironmentObject private var career: CareerStore
     @StateObject private var preview = EnginePreview()
     @State private var message: String?
-    /// The trucks, or (1.5) the cars, bikes and four-wheelers.
-    var list: [TruckSpec] = TruckSpec.catalog + [.towTruck]
-    var title = "Garage"
-    private var isTrucks: Bool { list.allSatisfy { $0.kind.isTruck } }
+    /// 1.5: the Garage's tabs.
+    enum Tab: String, CaseIterable, Identifiable {
+        case trucks, vehicles, extras
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .trucks: return "Trucks"
+            case .vehicles: return "Cars and Bikes"
+            case .extras: return "Extras"
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .trucks: return "truck.box.fill"
+            case .vehicles: return "car.fill"
+            case .extras: return "wrench.and.screwdriver.fill"
+            }
+        }
+        var list: [TruckSpec] {
+            switch self {
+            case .trucks: return TruckSpec.catalog + [.towTruck]
+            case .vehicles: return TruckSpec.vehicles
+            case .extras: return []
+            }
+        }
+    }
+    @State private var tab = Tab.trucks
 
     private var phrases: Phrases { Phrases(units: settings.units) }
 
     var body: some View {
         List {
             Section {
+                tabBar
                 Text("Bank: \(Phrases.money(career.money))")
-                if isTrucks {
-                    NavigationLink("Cars, Bikes and More") {
-                        GarageView(list: TruckSpec.vehicles, title: "Cars, Bikes and More")
-                    }
-                    .accessibilityHint("A family car, a sports car, a pickup, a motorcycle and a four-wheeler. They run courier jobs and roam in Free Drive.")
-                }
-                if isTrucks {
-                NavigationLink("Horn Shop") { HornShopView() }
-                    .accessibilityHint("Your horn: \(career.state.horn.title). Train, ship and musical horns for every truck.")
-                if career.state.hasChains {
-                    Text("Snow chains: yours. They go on by themselves when it snows.")
-                } else {
-                    Button("Buy Snow Chains for \(Phrases.money(CareerState.chainsPrice))") {
-                        switch career.buyChains() {
-                        case .bought: announce("Snow chains bought. They fit every truck and go on by themselves when it snows: much better grip, but a top speed of \(phrases.units.speed(DrivingSession.chainsSpeed)) \(phrases.units.speedUnitSpoken).")
-                        case let .notEnoughMoney(short): announce("Not enough money. You need \(Phrases.money(short)) more.")
-                        case .alreadyOwned: break
-                        }
-                    }
-                    .accessibilityHint("For snowy winter days: much better grip and braking, but a top speed of \(phrases.units.speed(DrivingSession.chainsSpeed)) \(phrases.units.speedUnitSpoken).")
-                }
-                } else {
+                switch tab {
+                case .trucks:
+                    Text("Trucks haul freight from town to town. Buy one to drive it, or give it to a driver for your company.")
+                case .vehicles:
                     Text("Cars, bikes and four-wheelers run courier jobs: parcels, documents, pizza and more. Pickups carry bigger loads. Each has its own horn.")
+                case .extras:
+                    NavigationLink("Horn Shop") { HornShopView() }
+                        .accessibilityHint("Your horn: \(career.state.horn.title). Train, ship and musical horns for every truck.")
+                    if career.state.hasChains {
+                        Text("Snow chains: yours. They go on by themselves when it snows.")
+                    } else {
+                        Button("Buy Snow Chains for \(Phrases.money(CareerState.chainsPrice))") {
+                            switch career.buyChains() {
+                            case .bought: announce("Snow chains bought. They fit every truck and go on by themselves when it snows: much better grip, but a top speed of \(phrases.units.speed(DrivingSession.chainsSpeed)) \(phrases.units.speedUnitSpoken).")
+                            case let .notEnoughMoney(short): announce("Not enough money. You need \(Phrases.money(short)) more.")
+                            case .alreadyOwned: break
+                            }
+                        }
+                        .accessibilityHint("For snowy winter days: much better grip and braking, but a top speed of \(phrases.units.speed(DrivingSession.chainsSpeed)) \(phrases.units.speedUnitSpoken).")
+                    }
                 }
             }
-            ForEach(list, id: \.id) { truck in
+            ForEach(tab.list, id: \.id) { truck in
                 Section {
                     Text(phrases.truck(career.upgraded(truck)))
                     if career.state.owns(truck) {
@@ -605,15 +626,52 @@ struct GarageView: View {
                     }
                 } header: {
                     let title = truck.price == 0 ? truck.name : "\(truck.name), \(Phrases.money(truck.price))"
-                    Text(career.state.nickname(for: truck).map { "\($0): \(title)" } ?? title)
+                    HStack(spacing: 6) {
+                        Text(truck.kind.icon).accessibilityHidden(true)
+                        Text(career.state.nickname(for: truck).map { "\($0): \(title)" } ?? title)
+                    }
                 }
             }
         }
-        .navigationTitle(title)
+        .navigationTitle("Garage")
         .onDisappear { preview.stop() }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}
         }
+    }
+
+    /// The Garage's tabs: icon buttons in a row, read by VoiceOver as a tab bar ("Trucks, selected, tab 1 of 3").
+    private var tabBar: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(Tab.allCases.enumerated()), id: \.element) { i, t in
+                let on = t == tab
+                Button {
+                    preview.stop()
+                    tab = t
+                    UIAccessibility.post(notification: .announcement, argument: "\(t.title). " + (t == .extras
+                        ? "The Horn Shop and snow chains."
+                        : "\(t.list.count) to choose from."))
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: t.symbol).font(.title2)
+                        Text(t.title).font(.caption.weight(on ? .bold : .regular))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(on ? Color.accentColor.opacity(0.25) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(on ? Color.accentColor : Color.secondary.opacity(0.4), lineWidth: on ? 2 : 1))
+                    .foregroundStyle(on ? Color.accentColor : Color.primary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(t.title)
+                .accessibilityHint("Tab \(i + 1) of \(Tab.allCases.count)")
+                .accessibilityAddTraits(on ? [.isSelected] : [])
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isTabBar)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
     }
 
     private func buy(_ truck: TruckSpec) {
@@ -841,6 +899,20 @@ struct CompanyView: View {
             message = "Not enough money. You need \(Phrases.money(short)) more."
         case .notACandidate:
             break
+        }
+    }
+}
+
+extension PlayerVehicle {
+    /// A picture for the Garage's headers (VoiceOver skips it and reads the name).
+    var icon: String {
+        switch self {
+        case .truck: return "🚛"
+        case .pickup: return "🛻"
+        case .car: return "🚗"
+        case .sportsCar: return "🏎️"
+        case .motorcycle: return "🏍️"
+        case .fourWheeler: return "🏁"
         }
     }
 }

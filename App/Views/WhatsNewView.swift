@@ -14,8 +14,9 @@ enum Changelog {
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
         Version(number: "1.5", title: "Cars, Bikes and More", items: [
-            "New vehicles: a Family Car, a Sports Car, a Pickup, a Motorcycle and a Four-Wheeler, each with its own engine sound, speed, brakes and handling. Find them in the Garage, under Cars, Bikes and More. Thanks for the idea!",
+            "New vehicles: a Family Car, a Sports Car, a Pickup, a Motorcycle and a Four-Wheeler, each with its own engine sound, speed, brakes and handling. Find them in the Garage's new Cars and Bikes tab. Thanks for the idea!",
             "Cars, bikes and four-wheelers run courier jobs: parcels, documents, pizza, flowers and medicine. Pickups also haul hay, firewood and moving boxes. They drive past weigh stations and pull up without backing into a dock, and each has its own horn.",
+            "The Garage has tabs now: Trucks, Cars and Bikes, and Extras for the Horn Shop and snow chains.",
             "Controller vibration: Xbox, PlayStation and other controllers that can vibrate now rumble with the engine, the rumble strip, bumps and crashes, just like the phone. Thanks for the idea!",
         ]),
         Version(number: "1.4.2", title: "Apple Music Fix", items: [

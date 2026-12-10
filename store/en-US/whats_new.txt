@@ -1,5 +1,6 @@
 Cars, Bikes and More
 
-• New vehicles: a Family Car, a Sports Car, a Pickup, a Motorcycle and a Four-Wheeler, each with its own engine sound, speed and handling. Find them in the Garage, under Cars, Bikes and More.
+• New vehicles: a Family Car, a Sports Car, a Pickup, a Motorcycle and a Four-Wheeler, each with its own engine sound, speed and handling. Find them in the Garage's new Cars and Bikes tab.
 • They run courier jobs: parcels, documents, pizza, flowers and medicine. Pickups also haul hay, firewood and moving boxes.
+• The Garage has tabs now: Trucks, Cars and Bikes, and Extras.
 • Controller vibration: Xbox, PlayStation and other controllers that can vibrate now rumble with the engine, the rumble strip, bumps and crashes.
