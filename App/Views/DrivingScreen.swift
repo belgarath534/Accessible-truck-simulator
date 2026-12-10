@@ -122,6 +122,7 @@ struct PauseMenuView: View {
                 .accessibilityFocused($focused)
                 Button("Resume Driving", action: resume)
                     .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
                 if let skipDocking {
                     Button("Skip Docking", action: skipDocking)
                         .buttonStyle(.bordered)
@@ -228,9 +229,11 @@ struct TripCompleteView: View {
                     if let driveAgain {
                         Button("Drive Again", action: driveAgain)
                             .buttonStyle(.borderedProminent)
+                            .keyboardShortcut("r", modifiers: .command)
                     }
                     Button("Main Menu", action: quit)
                         .buttonStyle(.bordered)
+                        .keyboardShortcut(.cancelAction)
                 }
                 .font(.title2)
                 .padding()

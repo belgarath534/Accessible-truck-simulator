@@ -23,6 +23,9 @@ enum Changelog {
             "Trail Rides: three off-road dirt trails for the Four-Wheeler, with tight turns, steep hills and bumps you can feel. Beat the target time for the full prize, and try to beat your best time.",
             "New sounds made for each vehicle: wind rushing past on the bike and four-wheeler, tires squealing in fast curves and hard stops, the Sports Car's exhaust popping when you lift off, a tire chirp on hard shifts, and gravel on the trails.",
             "Six new achievements: Full Garage, Pizza Pro, Two Wheels, Five Stars, Street King and Trail Blazer.",
+            "Rename your drivers in the Company screen, and new hires never share a first or last name with anyone you've already hired. Thanks for the idea!",
+            "Beep volume: lane guidance, the drop-off beeps and the backup alarm have their own volume in Settings, so you can turn them up over the rain. Thanks for the idea!",
+            "More keyboard keys: equals and minus for 10 faster or slower, Space for cruise control, K to skip docking, and slash to hear every key. In the menus, Command F starts Free Drive, Command P a Practice Drive and Command R continues a saved drive. Thanks for the idea!",
         ]),
         Version(number: "1.4.2", title: "Apple Music Fix", items: [
             "With Apple Music as your radio, the engine, road and other truck sounds now keep playing under your songs. Before, starting an Apple Music song cut them out, and they didn't come back when you turned the radio off. Thanks for reporting it!",

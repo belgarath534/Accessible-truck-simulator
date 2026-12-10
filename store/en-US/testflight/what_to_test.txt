@@ -7,5 +7,8 @@ New:
 - Trail Rides (main menu, Four-Wheeler): three dirt trails with bumps and hills.
 - New sounds: wind on the bike, squealing tires, exhaust pops, gravel on trails.
 - Controller vibration, and tabs in the Garage.
+- Rename drivers (Company screen); new hires never repeat a first or last name.
+- Beep volume in Settings, separate from the game volume.
+- Keyboard: = and - for 10 faster or slower, Space cruise, K skip docking, / speaks all the keys. Command F, P and R in the menus.
 
 Tell us how the new sounds feel, whether taxi passengers talk too much or too little, and whether the street race and trails are too easy or too hard.

@@ -15,6 +15,9 @@ final class SynthState {
     var rumble: Float = 0
     var laneOffset: Float = 0
     var laneToneEnabled = true
+    /// 1.5: the guidance beeps (lane, drop-off beacon, backup alarm) have their own volume, so they can be
+    /// louder than the rain.
+    var beepVolume: Float = 1
     var signalOn = false
     var hornSeconds: Float = 0
     /// Fuel pump running (truck stop).
@@ -338,7 +341,7 @@ private final class LaneVoice: Voice {
             phase += rate / sr; if phase >= 1 { phase -= 1 }
             let t = phase / rate // seconds since the beep started
             osc += freq / sr; if osc >= 1 { osc -= 1 }
-            out[i] = t < 0.045 ? sinf(twoPi * osc) * 0.16 * (1 - t / 0.045) * state.volume : 0
+            out[i] = t < 0.045 ? sinf(twoPi * osc) * 0.16 * (1 - t / 0.045) * state.beepVolume : 0
         }
     }
 }
@@ -363,6 +366,7 @@ private final class FXVoice: Voice {
         let dt = 1 / sr
         for i in 0..<frames {
             var s: Float = 0
+            var beep: Float = 0 // guidance beeps, at their own volume
             if state.signalOn {
                 signalPhase += dt / 0.8; if signalPhase >= 1 { signalPhase -= 1 }
                 let half = signalPhase < 0.5
@@ -404,11 +408,11 @@ private final class FXVoice: Voice {
                 beaconOsc += freq / sr; if beaconOsc >= 1 { beaconOsc -= 1 }
                 let tone = sinf(twoPi * beaconOsc) * 0.14
                 if abs(bd) <= 12 {
-                    s += tone
+                    beep += tone
                 } else {
                     let interval = 0.08 + min(1, abs(bd) / 150) * 0.7
                     beaconClock += dt; if beaconClock >= interval { beaconClock -= interval }
-                    if beaconClock < 0.06 { s += tone * (1 - beaconClock / 0.06) }
+                    if beaconClock < 0.06 { beep += tone * (1 - beaconClock / 0.06) }
                 }
             } else {
                 beaconClock = 0
@@ -429,7 +433,7 @@ private final class FXVoice: Voice {
             if state.backupAlarm && !state.muted {
                 backupClock += dt; if backupClock >= 1 { backupClock -= 1 }
                 backupPhase += 1_150 / sr; if backupPhase >= 1 { backupPhase -= 1 }
-                if backupClock < 0.5 { s += (backupPhase < 0.5 ? 1 : -1) * 0.05 }
+                if backupClock < 0.5 { beep += (backupPhase < 0.5 ? 1 : -1) * 0.05 }
             } else {
                 backupClock = 0
             }
@@ -468,7 +472,7 @@ private final class FXVoice: Voice {
                 let env = state.crashSeconds / 1.5
                 s += noise.next() * env * env * 0.9 + sinf(twoPi * 45 * state.crashSeconds) * env * 0.6
             }
-            out[i] = state.muted ? 0 : s * state.volume
+            out[i] = state.muted ? 0 : s * state.volume + beep * state.beepVolume
         }
     }
 }

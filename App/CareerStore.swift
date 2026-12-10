@@ -283,6 +283,11 @@ final class CareerStore: ObservableObject {
         save()
     }
 
+    /// 1.5: gives a driver a name of your choice.
+    func renameDriver(_ driver: Driver, to name: String) {
+        if state.renameDriver(driver.id, to: name) { save() }
+    }
+
     func setCompanyName(_ name: String) {
         state.setCompanyName(name)
         save()

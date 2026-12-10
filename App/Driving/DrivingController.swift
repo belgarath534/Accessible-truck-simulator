@@ -74,6 +74,15 @@ final class DrivingController: NSObject, ObservableObject {
             DispatchQueue.main.async { self?.showCaption(line.caption) }
         }
         hardware.onAction = { [weak self] action in self?.perform(action) }
+        hardware.onFaster = { [weak self] in
+            guard let self, !self.isPaused, self.finished == nil else { return }
+            self.buttonFaster()
+        }
+        hardware.onSlower = { [weak self] in
+            guard let self, !self.isPaused, self.finished == nil else { return }
+            self.buttonSlower()
+        }
+        hardware.onKeyHelp = { [weak self] in self?.feedback.speech.speak(HardwareInput.keyHelp, priority: .high) }
     }
 
     private func makeTutorial() -> GuidedLesson? {

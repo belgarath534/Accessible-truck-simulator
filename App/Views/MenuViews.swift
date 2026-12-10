@@ -69,6 +69,7 @@ struct MainMenuView: View {
                     Section {
                         Button("Continue Your Drive: \(savedDriveName)") { drive = career.prepareResume() }
                             .font(.title2.bold())
+                            .keyboardShortcut("r", modifiers: .command)
                             .accessibilityHint("Picks up your saved drive exactly where you left it.")
                     }
                 }
@@ -91,6 +92,7 @@ struct MainMenuView: View {
                     .accessibilityHint("Pick a delivery. Jobs pay the most.")
                     Button("Free Drive") { start(.freeDrive) }
                         .font(.title2)
+                        .keyboardShortcut("f", modifiers: .command)
                         .accessibilityHint("Roam the map from \(career.state.currentTownName) as long as you like. Pays \(Phrases.money(Int(Payout.freeDriveRatePerKm))) per kilometer.")
                     NavigationLink {
                         CompanyView()
@@ -124,6 +126,7 @@ struct MainMenuView: View {
                     .accessibilityHint("Off-road dirt trails for the four-wheeler, with a prize for a fast time.")
                     Button("Practice Drive") { start(.practice) }
                         .font(.title2)
+                        .keyboardShortcut("p", modifiers: .command)
                         .accessibilityHint("One lap of the country road, then stop at the drop-off. No pay.")
                     if settings.tutorialDone {
                         Button("Advanced Tutorial: Newer Features") { drive = .advancedTutorial }
@@ -390,7 +393,8 @@ struct ControlsHelpView: View {
                 Text("Fuel at truck stops costs less than filling up at your yard in the Garage. Fuel and tow costs come off your pay.")
             }
             Section("Keyboard and controller") {
-                Text("Keyboard: Up or W accelerate, Down or S brake, Left and Right or A and D steer. Left and right bracket for signals, I dashboard, G GPS, E what's around me, N engine, H horn, Escape pause, R radio on or off, comma and period for the previous or next song, X and Z to shift up and down with the manual gearbox.")
+                Text(HardwareInput.keyHelp)
+                Text("In the menus: Command R continues a saved drive, Command F starts Free Drive, Command P a Practice Drive. Return resumes from the pause menu. On the results, Command R drives again and Escape goes to the main menu. With VoiceOver, its keyboard commands work everywhere; without it, turn on Full Keyboard Access in your iPhone's Accessibility settings to move through the menus with Tab and the arrow keys.")
                 Text("Controller: right trigger accelerate, left trigger brake, left stick steer, shoulder buttons for signals, A dashboard, X GPS, Y engine, B horn, Menu pause, D-pad up radio on or off, D-pad left and right to change songs, D-pad down what's around me, right and left stick clicks to shift up and down with the manual gearbox.")
                 Text("Controllers that can vibrate rumble with the engine, the rumble strip, bumps and crashes, the same as the phone. Turn vibration off in Settings if you don't want it.")
             }
@@ -447,6 +451,12 @@ struct SettingsView: View {
                     Text("Game volume")
                     Slider(value: $settings.volume, in: 0...1)
                         .accessibilityLabel("Game volume")
+                }
+                VStack(alignment: .leading) {
+                    Text("Beep volume")
+                    Slider(value: $settings.beepVolume, in: 0...1)
+                        .accessibilityLabel("Beep volume")
+                        .accessibilityHint("Lane guidance, the drop-off beeps and the backup alarm. Turn it up to hear them over rain and storms.")
                 }
             } header: {
                 Text("Audio and feedback")
@@ -759,7 +769,7 @@ struct CompanyView: View {
             Section {
                 Text("Bank: \(Phrases.money(career.money))")
                 NameField(label: "Company name", current: career.state.companyName) { career.setCompanyName($0) }
-                Text("Drivers deliver jobs in your trucks and earn money for the company, even while the game is closed, for up to 8 hours at a time. Each driver needs a truck other than the one you drive.")
+                Text("Drivers deliver jobs in your trucks and earn money for the company, even while the game is closed, for up to 8 hours at a time. Each driver needs a truck other than the one you drive. You can rename any of your drivers, and new drivers never share a first or last name with someone you've already hired.")
             }
             Section("Your drivers") {
                 if career.state.drivers.isEmpty {
@@ -775,6 +785,7 @@ struct CompanyView: View {
                         }
                     }
                     .accessibilityElement(children: .combine)
+                    NameField(label: "Rename \(driver.name)", current: driver.name) { career.renameDriver(driver, to: $0) }
                     if let town = driver.brokeDownIn {
                         if driver.stuckUntil != nil {
                             Text("\(driver.name) is broken down near \(town), waiting for a repair.")

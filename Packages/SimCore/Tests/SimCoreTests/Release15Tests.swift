@@ -205,4 +205,44 @@ final class Release15Tests: XCTestCase {
         XCTAssertEqual(old.pizzasDelivered, 0)
         XCTAssertEqual(old.trailBest, [:])
     }
+
+    // MARK: Drivers (tester idea)
+
+    private func words(_ names: [String]) -> [String] { names.flatMap { $0.split(separator: " ").map(String.init) } }
+
+    func testHiredDriversNeverShareAFirstOrLastName() {
+        var c = CareerState(seed: 11)
+        c.money = 10_000_000
+        for _ in 0..<12 {
+            XCTAssertEqual(c.hire(c.candidates[0]), .hired)
+            let all = words((c.drivers + c.candidates).map(\.name))
+            XCTAssertEqual(all.count, Set(all).count, "\((c.drivers + c.candidates).map(\.name))")
+        }
+    }
+
+    func testDriversCanBeRenamed() {
+        var c = CareerState(seed: 12)
+        c.money = 100_000
+        XCTAssertEqual(c.hire(c.candidates[1]), .hired)
+        let id = c.drivers[0].id
+        XCTAssertTrue(c.renameDriver(id, to: "  Big   Al \n"))
+        XCTAssertEqual(c.drivers[0].name, "Big   Al")
+        XCTAssertFalse(c.renameDriver(id, to: "   "), "an empty name keeps the old one")
+        XCTAssertEqual(c.drivers[0].name, "Big   Al")
+        XCTAssertFalse(c.renameDriver(UUID(), to: "Nobody"))
+        XCTAssertTrue(c.renameDriver(id, to: String(repeating: "x", count: 60)))
+        XCTAssertEqual(c.drivers[0].name.count, CareerState.maxNameLength)
+    }
+
+    func testOldSavesWithRepeatedNamesGetFreshCandidates() throws {
+        var c = CareerState(seed: 13)
+        c.money = 100_000
+        XCTAssertEqual(c.hire(c.candidates[0]), .hired)
+        let taken = c.drivers[0].name
+        c.candidates[2].name = taken.split(separator: " ")[0] + " Zed"
+        let loaded = try JSONDecoder().decode(CareerState.self, from: JSONEncoder().encode(c))
+        let all = words((loaded.drivers + loaded.candidates).map(\.name))
+        XCTAssertEqual(all.count, Set(all).count)
+        XCTAssertEqual(loaded.drivers[0].name, taken)
+    }
 }

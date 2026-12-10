@@ -20,6 +20,8 @@ final class AppSettings: ObservableObject {
     @Published var speechOutput: SpeechOutput { didSet { defaults.set(speechOutput.rawValue, forKey: "speechOutput") } }
     @Published var haptics: Bool { didSet { defaults.set(haptics, forKey: "haptics") } }
     @Published var volume: Double { didSet { defaults.set(volume, forKey: "volume") } }
+    /// 1.5: lane guidance, the drop-off beacon and the backup alarm, separate from the game volume.
+    @Published var beepVolume: Double { didSet { defaults.set(beepVolume, forKey: "beepVolume") } }
     @Published var musicVolume: Double {
         didSet { defaults.set(musicVolume, forKey: "musicVolume"); MusicPlayer.shared.volume = Float(musicVolume) }
     }
@@ -69,8 +71,11 @@ final class AppSettings: ObservableObject {
         manualGearbox = d.bool(forKey: "manualGearbox")
         speechOutput = SpeechOutput(rawValue: d.string(forKey: "speechOutput") ?? "") ?? .gameVoice
         haptics = d.object(forKey: "haptics") as? Bool ?? true
-        volume = d.object(forKey: "volume") as? Double ?? 0.8
+        let gameVolume = d.object(forKey: "volume") as? Double ?? 0.8
+        volume = gameVolume
         musicVolume = d.object(forKey: "musicVolume") as? Double ?? 0.45
+        // Until now the beeps followed the game volume: start them there.
+        beepVolume = d.object(forKey: "beepVolume") as? Double ?? gameVolume
         menuMusic = d.object(forKey: "menuMusic") as? Bool ?? true
         radioOnStart = d.object(forKey: "radioOnStart") as? Bool ?? true
         let source = RadioSource(rawValue: d.string(forKey: "radioSource") ?? "") ?? .gameRadio

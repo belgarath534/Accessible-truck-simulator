@@ -5,13 +5,19 @@ import SimCore
 ///
 /// Keyboard: Up / W accelerate, Down / S brake, Left / A and Right / D steer,
 /// [ and ] turn signals, Backspace cancel signal, I dashboard, G GPS, N engine, H horn, Escape pause,
-/// R radio on/off, comma and period previous/next song.
+/// R radio on/off, comma and period previous/next song, C cruise control, X and Z shift, E what's around me,
+/// equals and minus faster and slower by 10 (holding the speed), K skip docking, slash or question mark: the keys.
 ///
 /// Controller: right trigger accelerate, left trigger brake, left stick steer,
 /// L1 / R1 turn signals, A dashboard, X GPS, Y engine, B horn, Menu pause,
 /// D-pad up radio on/off, D-pad left/right previous/next song.
 final class HardwareInput {
     var onAction: ((DrivingAction) -> Void)?
+    /// 1.5: keys that aren't driving actions: faster and slower by 10 (like the Faster and Slower buttons),
+    /// and a spoken list of the keys.
+    var onFaster: (() -> Void)?
+    var onSlower: (() -> Void)?
+    var onKeyHelp: (() -> Void)?
     private var observers: [NSObjectProtocol] = []
 
     func start() {
@@ -34,8 +40,15 @@ final class HardwareInput {
 
     private func attachKeyboard() {
         GCKeyboard.coalesced?.keyboardInput?.keyChangedHandler = { [weak self] _, _, key, pressed in
-            guard pressed, let action = HardwareInput.action(for: key) else { return }
-            DispatchQueue.main.async { self?.onAction?(action) }
+            guard pressed else { return }
+            switch key {
+            case .equalSign, .keypadPlus: DispatchQueue.main.async { self?.onFaster?() }
+            case .hyphen, .keypadHyphen: DispatchQueue.main.async { self?.onSlower?() }
+            case .slash: DispatchQueue.main.async { self?.onKeyHelp?() }
+            default:
+                guard let action = HardwareInput.action(for: key) else { return }
+                DispatchQueue.main.async { self?.onAction?(action) }
+            }
         }
     }
 
@@ -51,7 +64,8 @@ final class HardwareInput {
         case .keyZ: return .shiftDown
         case .keyN: return .toggleEngine
         case .keyH: return .horn
-        case .keyC: return .toggleCruise
+        case .keyC, .spacebar: return .toggleCruise
+        case .keyK: return .skipDocking
         case .escape: return .pause
         case .keyR: return .toggleRadio
         case .period: return .nextSong
@@ -59,6 +73,9 @@ final class HardwareInput {
         default: return nil
         }
     }
+
+    /// Spoken by the slash key (and shown in How to Drive).
+    static let keyHelp = "Keys: Up or W to accelerate, Down or S to brake, Left and Right or A and D to steer. Left and right bracket for the turn signals, Backspace cancels the signal. N starts or stops the engine. C or Space for cruise control, equals and minus for 10 faster or slower. I reads the dashboard, G the road ahead, E what's around me. H horn. X and Z shift up and down with the manual gearbox. K skips docking. R radio on or off, comma and period change the song. Escape pauses. Slash repeats this list."
 
     private func attach(_ controller: GCController) {
         guard let pad = controller.extendedGamepad else { return }

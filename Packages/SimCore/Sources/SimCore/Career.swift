@@ -427,10 +427,23 @@ public struct CareerState: Codable, Equatable, Sendable {
         currentTown = try c.decodeIfPresent(String.self, forKey: .currentTown) ?? CareerState.homeTown
         drivers = try c.decodeIfPresent([Driver].self, forKey: .drivers) ?? []
         if let saved = try c.decodeIfPresent([Driver].self, forKey: .candidates), !saved.isEmpty {
-            candidates = saved
+            // 1.5: job seekers saved before names were kept unique get a fresh name if theirs repeats one.
+            var list = saved
+            let hired = drivers.map(\.name)
+            var rng = SeededRandom(seed: seed &+ 98)
+            for i in list.indices {
+                var others = hired
+                for j in list.indices where j != i { others.append(list[j].name) }
+                let words = Set(others.flatMap { $0.split(separator: " ").map { $0.lowercased() } })
+                if list[i].name.split(separator: " ").contains(where: { words.contains($0.lowercased()) }) {
+                    list[i].name = Company.uniqueName(using: &rng, avoiding: others)
+                }
+            }
+            candidates = list
         } else {
             var rng = SeededRandom(seed: seed &+ 99)
-            candidates = Company.candidates(using: &rng)
+            let hired = drivers.map(\.name)
+            candidates = Company.candidates(using: &rng, avoiding: hired)
         }
         achievements = try c.decodeIfPresent([String].self, forKey: .achievements) ?? []
         savedDrive = try c.decodeIfPresent(SavedDrive.self, forKey: .savedDrive)

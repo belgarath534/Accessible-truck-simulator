@@ -83,16 +83,34 @@ public enum Company {
     public static let maxAwaySeconds = 8 * 3_600.0
 
     static let firstNames = ["Sam", "Maria", "Dale", "Priya", "Luis", "Tamika", "Gus", "Wendy", "Ray", "Keiko",
-                             "Hank", "Rosa", "Earl", "Nadia", "Bo", "Ivy", "Otis", "June", "Frank", "Lena"]
+                             "Hank", "Rosa", "Earl", "Nadia", "Bo", "Ivy", "Otis", "June", "Frank", "Lena",
+                             "Marcus", "Dolores", "Tyrone", "Hazel", "Abdul", "Bernice", "Cody", "Fatima", "Wes", "Opal",
+                             "Rafael", "Gloria", "Jethro", "Mei", "Clint", "Yolanda", "Amos", "Tess", "Kofi", "Darlene"]
     static let lastNames = ["Hayes", "Ortiz", "Brooks", "Patel", "Nguyen", "Carter", "Wells", "Doyle", "Reyes",
-                            "Price", "Lowe", "Kim", "Shaw", "Baker", "Grant"]
+                            "Price", "Lowe", "Kim", "Shaw", "Baker", "Grant", "Mendoza", "Okafor", "Lindqvist", "Fischer",
+                            "Romano", "Haddad", "Becker", "Yamada", "Delgado", "Murphy", "Novak", "Abernathy", "Tran",
+                            "Whitfield", "Castillo"]
 
-    /// Three drivers looking for work: one of each skill level.
-    public static func candidates<R: RandomNumberGenerator>(using rng: inout R, now: Date = Date()) -> [Driver] {
-        (1...3).map { skill in
-            Driver(name: "\(firstNames.randomElement(using: &rng)!) \(lastNames.randomElement(using: &rng)!)",
-                   skill: skill, lastUpdate: now)
+    /// Three drivers looking for work: one of each skill level. Nobody shares a first or last name with each
+    /// other or with anyone in `taken` (your drivers), as long as there are names left.
+    public static func candidates<R: RandomNumberGenerator>(using rng: inout R, now: Date = Date(),
+                                                            avoiding taken: [String] = []) -> [Driver] {
+        var used = taken
+        return (1...3).map { skill in
+            let name = uniqueName(using: &rng, avoiding: used)
+            used.append(name)
+            return Driver(name: name, skill: skill, lastUpdate: now)
         }
+    }
+
+    /// A "First Last" name whose first and last names are both new to `taken`.
+    public static func uniqueName<R: RandomNumberGenerator>(using rng: inout R, avoiding taken: [String]) -> String {
+        let words = Set(taken.flatMap { $0.split(separator: " ").map { $0.lowercased() } })
+        let firsts = firstNames.filter { !words.contains($0.lowercased()) }
+        let lasts = lastNames.filter { !words.contains($0.lowercased()) }
+        let first = (firsts.isEmpty ? firstNames : firsts).randomElement(using: &rng)!
+        let last = (lasts.isEmpty ? lastNames : lasts).randomElement(using: &rng)!
+        return "\(first) \(last)"
     }
 }
 
@@ -111,12 +129,22 @@ public extension CareerState {
         // A new face takes their place on the list.
         seed = seed &* 6_364_136_223_846_793_005 &+ 1
         var rng = SeededRandom(seed: seed)
-        var replacement = Company.candidates(using: &rng, now: now)[candidate.skill - 1]
+        var replacement = Company.candidates(using: &rng, now: now,
+                                             avoiding: (drivers + candidates).map(\.name))[candidate.skill - 1]
         replacement.skill = candidate.skill
         candidates.insert(replacement, at: min(index, candidates.count))
         // A free truck goes to them right away.
         if let truck = freeTrucks.first { assign(driver.id, to: truck, now: now) }
         return .hired
+    }
+
+    /// 1.5: gives a driver a name of your choice. Empty or unchanged names are ignored. Returns true if renamed.
+    @discardableResult
+    mutating func renameDriver(_ id: UUID, to raw: String) -> Bool {
+        guard let name = CareerState.cleanName(raw), let i = drivers.firstIndex(where: { $0.id == id }),
+              drivers[i].name != name else { return false }
+        drivers[i].name = name
+        return true
     }
 
     /// Owned trucks that nobody is driving (not you, not a driver).
