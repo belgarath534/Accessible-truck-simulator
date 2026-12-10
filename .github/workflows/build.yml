@@ -20,7 +20,7 @@ jobs:
 
   ios-build:
     name: iOS app build (macOS)
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -55,7 +55,7 @@ jobs:
     # Only runs when started by hand: Actions tab, Build, Run workflow. See docs/GITHUB_TESTFLIGHT.md.
     name: Upload to TestFlight (backup)
     needs: [simcore-tests, ios-build]
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 90
     if: github.event_name == 'workflow_dispatch'
     env:
