@@ -724,9 +724,12 @@ final class AudioSynth {
         sampled?.update(rpm: rpm, load: load, running: running, volume: state.muted ? 0 : state.volume)
     }
 
-    func engineStarting() { sampled?.play("engine_start", volume: state.volume) }
-    func engineStopped() { sampled?.play("engine_stop", volume: state.volume) }
-    func airBrake() { sampled?.play("air_brake", volume: state.volume * 0.8) }
+    /// 1.5: the diesel starter, shutdown and air brake recordings are a truck's. Cars, bikes and four-wheelers
+    /// start with the synthesized starter and stop without a hiss.
+    var truckSounds = true
+    func engineStarting() { if truckSounds { sampled?.play("engine_start", volume: state.volume) } }
+    func engineStopped() { if truckSounds { sampled?.play("engine_stop", volume: state.volume) } }
+    func airBrake() { if truckSounds { sampled?.play("air_brake", volume: state.volume * 0.8) } }
 
     func setRumble(_ side: Side?) {
         state.rumble = side == nil ? 0 : 1

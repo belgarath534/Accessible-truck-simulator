@@ -29,6 +29,7 @@ BUILD YOUR COMPANY
 • Pick jobs from the Job Board: cargo, distance, pay, time limit and weight are read out for each one
 • Bonuses for arriving on time, not crashing and a perfect stop
 • Eleven trucks, each with its own engine sound and its own feel: a nimble city truck, a mountain truck with mighty brakes, a long-range road-tripper, a torque monster, an electric truck with a motor whine, and the V12 Titan
+• Cars, bikes and more: a family car, a sports car, a pickup, a motorcycle and a four-wheeler for courier jobs
 • Upgrades for the engine, brakes, tires and fuel tank
 • Hire drivers who deliver for you and earn money, even while the game is closed
 • Name your trucks and your company, and pick a horn from the Horn Shop

@@ -386,6 +386,7 @@ struct ControlsHelpView: View {
             Section("Keyboard and controller") {
                 Text("Keyboard: Up or W accelerate, Down or S brake, Left and Right or A and D steer. Left and right bracket for signals, I dashboard, G GPS, E what's around me, N engine, H horn, Escape pause, R radio on or off, comma and period for the previous or next song, X and Z to shift up and down with the manual gearbox.")
                 Text("Controller: right trigger accelerate, left trigger brake, left stick steer, shoulder buttons for signals, A dashboard, X GPS, Y engine, B horn, Menu pause, D-pad up radio on or off, D-pad left and right to change songs, D-pad down what's around me, right and left stick clicks to shift up and down with the manual gearbox.")
+                Text("Controllers that can vibrate rumble with the engine, the rumble strip, bumps and crashes, the same as the phone. Turn vibration off in Settings if you don't want it.")
             }
         }
         .navigationTitle("How to Drive")
@@ -514,6 +515,10 @@ struct GarageView: View {
     @EnvironmentObject private var career: CareerStore
     @StateObject private var preview = EnginePreview()
     @State private var message: String?
+    /// The trucks, or (1.5) the cars, bikes and four-wheelers.
+    var list: [TruckSpec] = TruckSpec.catalog + [.towTruck]
+    var title = "Garage"
+    private var isTrucks: Bool { list.allSatisfy { $0.kind.isTruck } }
 
     private var phrases: Phrases { Phrases(units: settings.units) }
 
@@ -521,6 +526,13 @@ struct GarageView: View {
         List {
             Section {
                 Text("Bank: \(Phrases.money(career.money))")
+                if isTrucks {
+                    NavigationLink("Cars, Bikes and More") {
+                        GarageView(list: TruckSpec.vehicles, title: "Cars, Bikes and More")
+                    }
+                    .accessibilityHint("A family car, a sports car, a pickup, a motorcycle and a four-wheeler. They run courier jobs and roam in Free Drive.")
+                }
+                if isTrucks {
                 NavigationLink("Horn Shop") { HornShopView() }
                     .accessibilityHint("Your horn: \(career.state.horn.title). Train, ship and musical horns for every truck.")
                 if career.state.hasChains {
@@ -535,8 +547,11 @@ struct GarageView: View {
                     }
                     .accessibilityHint("For snowy winter days: much better grip and braking, but a top speed of \(phrases.units.speed(DrivingSession.chainsSpeed)) \(phrases.units.speedUnitSpoken).")
                 }
+                } else {
+                    Text("Cars, bikes and four-wheelers run courier jobs: parcels, documents, pizza and more. Pickups carry bigger loads. Each has its own horn.")
+                }
             }
-            ForEach(TruckSpec.allTrucks, id: \.id) { truck in
+            ForEach(list, id: \.id) { truck in
                 Section {
                     Text(phrases.truck(career.upgraded(truck)))
                     if career.state.owns(truck) {
@@ -573,9 +588,9 @@ struct GarageView: View {
                         Text("\(driver.name) drives this truck for your company.")
                     }
                     if career.truck.id == truck.id {
-                        Text("You're driving this truck.").font(.headline)
+                        Text("You're driving this \(truck.kind.noun).").font(.headline)
                     } else if career.state.owns(truck) {
-                        Button("Drive This Truck") {
+                        Button("Drive This \(truck.kind.noun.capitalized)") {
                             career.select(truck)
                             announce("You're now driving the \(truck.name).")
                         }
@@ -594,7 +609,7 @@ struct GarageView: View {
                 }
             }
         }
-        .navigationTitle("Garage")
+        .navigationTitle(title)
         .onDisappear { preview.stop() }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}

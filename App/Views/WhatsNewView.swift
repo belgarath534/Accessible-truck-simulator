@@ -13,6 +13,11 @@ enum Changelog {
 
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
+        Version(number: "1.5", title: "Cars, Bikes and More", items: [
+            "New vehicles: a Family Car, a Sports Car, a Pickup, a Motorcycle and a Four-Wheeler, each with its own engine sound, speed, brakes and handling. Find them in the Garage, under Cars, Bikes and More. Thanks for the idea!",
+            "Cars, bikes and four-wheelers run courier jobs: parcels, documents, pizza, flowers and medicine. Pickups also haul hay, firewood and moving boxes. They drive past weigh stations and pull up without backing into a dock, and each has its own horn.",
+            "Controller vibration: Xbox, PlayStation and other controllers that can vibrate now rumble with the engine, the rumble strip, bumps and crashes, just like the phone. Thanks for the idea!",
+        ]),
         Version(number: "1.4.2", title: "Apple Music Fix", items: [
             "With Apple Music as your radio, the engine, road and other truck sounds now keep playing under your songs. Before, starting an Apple Music song cut them out, and they didn't come back when you turned the radio off. Thanks for reporting it!",
             "If a phone call or Siri stops the game's sound, it now comes back by itself afterwards.",

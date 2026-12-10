@@ -1,0 +1,186 @@
+import Foundation
+
+/// 1.5: what kind of vehicle it is. Trucks haul freight; the others run courier jobs and roam in Free Drive.
+public enum PlayerVehicle: String, Codable, CaseIterable, Sendable {
+    case truck, pickup, car, sportsCar, motorcycle, fourWheeler
+
+    public var isTruck: Bool { self == .truck }
+
+    /// "car", "motorcycle"... for spoken lines.
+    public var noun: String {
+        switch self {
+        case .truck: return "truck"
+        case .pickup: return "pickup"
+        case .car, .sportsCar: return "car"
+        case .motorcycle: return "motorcycle"
+        case .fourWheeler: return "four-wheeler"
+        }
+    }
+
+    /// Metres, front to back, for passing.
+    public var length: Double {
+        switch self {
+        case .truck: return 16
+        case .pickup: return 5.8
+        case .car, .sportsCar: return 4.6
+        case .motorcycle: return 2.2
+        case .fourWheeler: return 2.1
+        }
+    }
+
+    /// The horn sound file.
+    public var hornFile: String? {
+        switch self {
+        case .truck: return nil
+        case .motorcycle, .fourWheeler: return "horn_moto"
+        default: return "horn_car"
+        }
+    }
+}
+
+public extension TruckSpec {
+    /// A small car-sized vehicle built on the starter's settings.
+    private static func light(_ name: String, id: String, kind: PlayerVehicle, price: Int, summary: String) -> TruckSpec {
+        var t = TruckSpec.starter
+        t.name = name
+        t.id = id
+        t.kind = kind
+        t.price = price
+        t.summary = summary
+        t.trailers = 0
+        t.engineStartSeconds = 0.9
+        t.drivetrainEfficiency = 0.9
+        t.shiftSeconds = 0.25
+        t.wheelRadius = 0.32
+        t.engineBrakeFraction = 0.15
+        t.rollingResistance = 0.011
+        t.maxSteerAngle = 0.6
+        t.steerRate = 1.0
+        return t
+    }
+
+    /// A family car: easy to drive, cheap to run.
+    static let familyCar: TruckSpec = {
+        var t = light("Family Car", id: "family_car", kind: .car, price: 5_000,
+                      summary: "A dependable four-door car. Quick off the line, easy to stop, and it sips fuel. It runs courier jobs, not freight. A smooth, humming four-cylinder.")
+        t.massKg = 1_400
+        t.torqueCurve = [.init(rpm: 800, torque: 140), .init(rpm: 2_500, torque: 220), .init(rpm: 4_500, torque: 230),
+                         .init(rpm: 6_000, torque: 190), .init(rpm: 6_500, torque: 160)]
+        t.idleRPM = 800; t.maxRPM = 6_500; t.cylinders = 4
+        t.gearRatios = [3.6, 2.1, 1.4, 1.0, 0.8, 0.65]; t.finalDrive = 3.9
+        t.shiftUpRPM = 5_000; t.shiftDownRPM = 1_600
+        t.maxBrakeDecel = 8.0; t.dragArea = 0.7; t.tractionLimitAccel = 6.5
+        t.wheelbase = 2.7; t.steeringLatAccel = 6.5
+        t.fuelCapacityLiters = 50; t.speedLimiter = 160 / 3.6
+        t.sound = EngineSound(pitch: 1.5, roughness: 0.1, turbo: 0.1, bark: 0.1, lope: 0)
+        return t
+    }()
+
+    /// A sports car: the fastest thing on the road.
+    static let sportsCar: TruckSpec = {
+        var t = light("Sports Car", id: "sports_car", kind: .sportsCar, price: 45_000,
+                      summary: "A low, loud sports car with a big V8. The fastest thing on the road, with brakes and grip to match. Mind the speed limits: the police can't tell you're in a hurry. Courier jobs only.")
+        t.massKg = 1_500
+        t.torqueCurve = [.init(rpm: 900, torque: 350), .init(rpm: 3_000, torque: 560), .init(rpm: 5_000, torque: 600),
+                         .init(rpm: 7_000, torque: 520), .init(rpm: 7_500, torque: 450)]
+        t.idleRPM = 900; t.maxRPM = 7_500; t.cylinders = 8
+        t.gearRatios = [3.1, 2.1, 1.5, 1.15, 0.92, 0.75, 0.62]; t.finalDrive = 3.5
+        t.shiftUpRPM = 6_500; t.shiftDownRPM = 2_500
+        t.maxBrakeDecel = 10.0; t.dragArea = 0.6; t.tractionLimitAccel = 9.0
+        t.wheelbase = 2.6; t.steeringLatAccel = 9.0; t.steerRate = 1.2
+        t.fuelCapacityLiters = 70; t.speedLimiter = 250 / 3.6
+        t.sound = EngineSound(pitch: 1.25, roughness: 0.25, turbo: 0, bark: 0.9, lope: 0.3)
+        return t
+    }()
+
+    /// A pickup: tough and roomy.
+    static let pickup: TruckSpec = {
+        var t = light("Pickup", id: "pickup", kind: .pickup, price: 9_000,
+                      summary: "A full-size pickup with a rumbling V8. Heavier than a car and softer in curves, but it carries bigger courier loads that pay more.")
+        t.massKg = 2_500
+        t.torqueCurve = [.init(rpm: 700, torque: 380), .init(rpm: 2_500, torque: 560), .init(rpm: 4_000, torque: 540),
+                         .init(rpm: 5_500, torque: 420), .init(rpm: 6_000, torque: 360)]
+        t.idleRPM = 700; t.maxRPM = 6_000; t.cylinders = 8
+        t.gearRatios = [4.2, 2.6, 1.6, 1.2, 1.0, 0.8, 0.65]; t.finalDrive = 3.7
+        t.shiftUpRPM = 4_500; t.shiftDownRPM = 1_500
+        t.wheelRadius = 0.4; t.maxBrakeDecel = 7.0; t.dragArea = 1.2; t.tractionLimitAccel = 5.5
+        t.wheelbase = 3.7; t.steeringLatAccel = 5.5
+        t.fuelCapacityLiters = 100; t.speedLimiter = 150 / 3.6
+        t.sound = EngineSound(pitch: 1.05, roughness: 0.35, turbo: 0, bark: 0.6, lope: 0.4)
+        return t
+    }()
+
+    /// A motorcycle: light, fast and nimble.
+    static let motorcycle: TruckSpec = {
+        var t = light("Motorcycle", id: "motorcycle", kind: .motorcycle, price: 7_000,
+                      summary: "A twin-cylinder road bike. Light, nimble and quick, and it slips through traffic. Small loads only: documents and parcels.")
+        t.massKg = 300
+        t.torqueCurve = [.init(rpm: 1_200, torque: 60), .init(rpm: 4_000, torque: 95), .init(rpm: 7_000, torque: 100),
+                         .init(rpm: 9_000, torque: 85), .init(rpm: 10_000, torque: 70)]
+        t.idleRPM = 1_200; t.maxRPM = 10_000; t.cylinders = 2
+        t.gearRatios = [2.8, 2.0, 1.6, 1.3, 1.1, 0.95]; t.finalDrive = 6.0
+        t.shiftUpRPM = 8_000; t.shiftDownRPM = 3_000
+        t.wheelRadius = 0.31; t.maxBrakeDecel = 8.5; t.dragArea = 0.5; t.tractionLimitAccel = 7.5
+        t.rollingResistance = 0.015
+        t.wheelbase = 1.45; t.steeringLatAccel = 8.0; t.steerRate = 1.3
+        t.fuelCapacityLiters = 17; t.speedLimiter = 180 / 3.6
+        t.sound = EngineSound(pitch: 1.6, roughness: 0.5, turbo: 0, bark: 0.8, lope: 0.6)
+        return t
+    }()
+
+    /// A four-wheeler: slow, loud, and fun.
+    static let fourWheeler: TruckSpec = {
+        var t = light("Four-Wheeler", id: "four_wheeler", kind: .fourWheeler, price: 4_000,
+                      summary: "An all-terrain four-wheeler with a buzzing single-cylinder engine. Slow on the highway, but cheap, fun and grippy. Small loads only.")
+        t.massKg = 400
+        t.torqueCurve = [.init(rpm: 1_300, torque: 35), .init(rpm: 4_000, torque: 55), .init(rpm: 6_000, torque: 52),
+                         .init(rpm: 7_500, torque: 40)]
+        t.idleRPM = 1_300; t.maxRPM = 7_500; t.cylinders = 1
+        t.gearRatios = [3.0, 2.0, 1.5, 1.2, 1.0]; t.finalDrive = 6.5
+        t.shiftUpRPM = 6_500; t.shiftDownRPM = 2_500
+        t.wheelRadius = 0.3; t.maxBrakeDecel = 7.0; t.dragArea = 0.9; t.tractionLimitAccel = 6.0
+        t.rollingResistance = 0.02
+        t.wheelbase = 1.3; t.steeringLatAccel = 6.0; t.steerRate = 1.2
+        t.fuelCapacityLiters = 18; t.speedLimiter = 90 / 3.6
+        t.sound = EngineSound(pitch: 2.4, roughness: 0.6, turbo: 0, bark: 0.5, lope: 0.5)
+        return t
+    }()
+
+    /// The vehicles that aren't trucks, cheapest first.
+    static let vehicles: [TruckSpec] = [.fourWheeler, .familyCar, .motorcycle, .pickup, .sportsCar]
+
+    /// What a truck runs: tow calls, courier jobs or freight.
+    var jobClass: String { isTowTruck ? "tow" : kind.isTruck ? "freight" : "courier" }
+}
+
+public extension Cargo {
+    /// Courier loads for cars, bikes and four-wheelers. Pickups also carry the heavier ones.
+    static let courier: [Cargo] = [
+        Cargo(name: "Parcels", massKg: 60, ratePerKm: 70),
+        Cargo(name: "Documents", massKg: 5, ratePerKm: 75, urgent: true),
+        Cargo(name: "Pizza", massKg: 10, ratePerKm: 60, urgent: true),
+        Cargo(name: "Flowers", massKg: 15, ratePerKm: 70, fragile: true),
+        Cargo(name: "Medicine", massKg: 8, ratePerKm: 85, fragile: true, urgent: true),
+    ]
+    static let pickupLoads: [Cargo] = [
+        Cargo(name: "Hay bales", massKg: 700, ratePerKm: 90),
+        Cargo(name: "Moving boxes", massKg: 500, ratePerKm: 85),
+        Cargo(name: "Firewood", massKg: 800, ratePerKm: 90),
+    ]
+}
+
+public extension JobBoard {
+    /// Courier jobs from `origin` for a car, bike, four-wheeler or pickup.
+    static func makeCourierBoard<R: RandomNumberGenerator>(using rng: inout R, map: WorldMap = .standard,
+                                                          from origin: String, kind: PlayerVehicle) -> [DeliveryJob] {
+        let loads = Cargo.courier + (kind == .pickup ? Cargo.pickupLoads : [])
+        var jobs: [DeliveryJob] = []
+        var tries = 0
+        while jobs.count < size {
+            let job = makeJob(using: &rng, map: map, from: origin, cargo: loads.randomElement(using: &rng)!)
+            tries += 1
+            if !jobs.contains(where: { $0.cargo == job.cargo }) || tries > 30 { jobs.append(job) }
+        }
+        return jobs
+    }
+}

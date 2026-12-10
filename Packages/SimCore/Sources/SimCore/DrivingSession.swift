@@ -975,6 +975,8 @@ public final class DrivingSession {
     /// Announced about half a mile ahead. Pull in like a truck stop: right signal on and slow enough as you reach it.
     /// A heavy load on a truck that crashed this trip is fined at the scale; driving past is a ticket.
     private func checkWeighStations(events: inout [SimEvent]) {
+        // Weigh stations are for trucks: cars, bikes and four-wheelers drive past.
+        guard spec.kind.isTruck else { return }
         for (i, station) in road.weighStations.enumerated() {
             let ahead = station - truck.position
             if ahead > 0 && ahead < DrivingSession.weighStationWarning && !weighStationsAnnounced.contains(i) && truck.speed > 2 {

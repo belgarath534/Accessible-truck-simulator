@@ -27,7 +27,8 @@ public extension DrivingSession {
 extension DrivingSession {
     /// Starts docking instead of finishing the delivery. Returns true if it started.
     func startDocking(stopError: Double, events: inout [SimEvent]) -> Bool {
-        guard dockingEnabled, docking == nil, dockRating == nil else { return false }
+        // Only trucks back into a loading dock; a courier just pulls up.
+        guard dockingEnabled, spec.kind.isTruck, docking == nil, dockRating == nil else { return false }
         pendingStopError = stopError
         let lateral = Double.random(in: 0.6...1.4, using: &rng) * (Bool.random(using: &rng) ? 1 : -1)
         docking = DockingState(distance: DrivingSession.dockStartDistance, lateral: lateral)

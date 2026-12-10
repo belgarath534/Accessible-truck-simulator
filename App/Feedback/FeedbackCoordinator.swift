@@ -28,6 +28,10 @@ final class FeedbackCoordinator {
     }
     /// The horn from the horn shop (its recording's name); set before start().
     var hornFile = "horn"
+    /// 1.5: a truck, or a car, bike or four-wheeler (no air brakes or engine brake); set before start().
+    var isTruck = true {
+        didSet { audio.truckSounds = isTruck }
+    }
     /// The name the player gave this truck, if any; set before start().
     var truckNickname: String?
     /// Dispatcher and CB radio voices; set before start().
@@ -478,7 +482,7 @@ final class FeedbackCoordinator {
         // Docking: the beacon counts down to the dock (steady in the last metre or two), with the backup alarm.
         // The backup alarm: reversing into the dock, or the winch hooking up a towed car.
         audio.state.backupAlarm = (session.docking?.speed ?? 0) > 0.05 || session.towHooking
-        audio.state.engineBrake = truck.engineBraking && !engineSound.electric // electric trucks brake with the motor, silently
+        audio.state.engineBrake = truck.engineBraking && !engineSound.electric && isTruck // electric trucks brake with the motor, silently
         if let dock = session.docking {
             audio.state.beaconDistance = Float(max(0, dock.distance) * 7)
         // Tow call: the beeps lead to the stranded car.

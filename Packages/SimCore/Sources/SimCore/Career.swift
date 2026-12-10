@@ -524,9 +524,9 @@ public struct CareerState: Codable, Equatable, Sendable {
         guard money >= truck.price else { return .notEnoughMoney(short: truck.price - money) }
         money -= truck.price
         ownedTrucks.append(truck.id)
-        let wasTow = TruckSpec.withID(selectedTruck).isTowTruck
+        let wasClass = TruckSpec.withID(selectedTruck).jobClass
         selectedTruck = truck.id
-        if wasTow != truck.isTowTruck { refreshBoard() }
+        if wasClass != truck.jobClass { refreshBoard() }
         return .bought
     }
 
@@ -540,10 +540,10 @@ public struct CareerState: Codable, Equatable, Sendable {
             drivers[i].truckID = selectedTruck
             drivers[i].progress = 0
         }
-        let wasTow = TruckSpec.withID(selectedTruck).isTowTruck
+        let wasClass = TruckSpec.withID(selectedTruck).jobClass
         selectedTruck = truck.id
-        // Tow calls or freight: the board follows the truck.
-        if wasTow != truck.isTowTruck { refreshBoard() }
+        // Tow calls, courier jobs or freight: the board follows the vehicle.
+        if wasClass != truck.jobClass { refreshBoard() }
         return true
     }
 
@@ -582,6 +582,12 @@ public struct CareerState: Codable, Equatable, Sendable {
         if TruckSpec.withID(selectedTruck).isTowTruck {
             // The tow truck takes tow calls instead of freight.
             jobBoard = (0..<JobBoard.size).map { _ in JobBoard.makeTowJob(using: &rng, from: currentTown) }
+            return
+        }
+        let vehicle = TruckSpec.withID(selectedTruck)
+        if !vehicle.kind.isTruck {
+            // Cars, bikes and four-wheelers run courier jobs.
+            jobBoard = JobBoard.makeCourierBoard(using: &rng, from: currentTown, kind: vehicle.kind)
             return
         }
         jobBoard = JobBoard.makeBoard(using: &rng, from: currentTown, level: reputationLevel, contract: contract)

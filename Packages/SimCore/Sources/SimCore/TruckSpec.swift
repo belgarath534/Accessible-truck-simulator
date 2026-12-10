@@ -5,6 +5,8 @@ import Foundation
 public struct TruckSpec: Equatable, Sendable {
     /// Trailers pulled: 2 for a road train (double the cargo, more pay, longer and heavier).
     public var trailers = 1
+    /// 1.5: a truck, or one of the other vehicles (a car, a motorcycle, a four-wheeler...).
+    public var kind = PlayerVehicle.truck
     public struct TorquePoint: Equatable, Sendable {
         public var rpm: Double
         public var torque: Double // Newton-metres
@@ -466,7 +468,7 @@ public extension TruckSpec {
        .volt, .roadTrain, .titan]
 
     /// Every truck you can own: the freight trucks, plus special vehicles like the tow truck.
-    static var allTrucks: [TruckSpec] { catalog + [.towTruck] }
+    static var allTrucks: [TruckSpec] { catalog + [.towTruck] + vehicles }
 
     /// Peak engine power, horsepower.
     var horsepower: Int {
@@ -478,7 +480,7 @@ public extension TruckSpec {
     static let secondTrailerPay = 0.6
 
     /// Metres from the cab to the back of the last trailer.
-    var length: Double { trailers > 1 ? 26 : 16 }
+    var length: Double { kind.isTruck ? (trailers > 1 ? 26 : 16) : kind.length }
 
     static func withID(_ id: String) -> TruckSpec {
         allTrucks.first { $0.id == id } ?? .starter

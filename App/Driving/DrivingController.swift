@@ -167,7 +167,8 @@ final class DrivingController: NSObject, ObservableObject {
         feedback.cargo = drive.job?.cargo
         feedback.radioVoices = settings.radioVoices
         MusicPlayer.shared.weatherForDJ = session.weather
-        feedback.hornFile = career.state.horn.soundFile
+        feedback.hornFile = session.spec.kind.hornFile ?? career.state.horn.soundFile
+        feedback.isTruck = session.spec.kind.isTruck
         feedback.truckNickname = career.state.nickname(for: session.spec)
         feedback.freeDriveTown = career.state.currentTownName
         feedback.startingFuel = session.truck.fuelLiters
