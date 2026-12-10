@@ -9,6 +9,7 @@ Cars, Bikes and More
 • Six new achievements.
 • Rename your drivers, and no more repeated driver names.
 • A separate volume for the guidance beeps, so you can hear them over the rain.
+• Quieter weather, with its own volume slider.
 • More Bluetooth keyboard keys while driving and in the menus.
 • The Garage has tabs now: Trucks, Cars and Bikes, and Extras.
 • Controller vibration: Xbox, PlayStation and other controllers that can vibrate now rumble with the engine, the rumble strip, bumps and crashes.

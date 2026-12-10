@@ -458,6 +458,12 @@ struct SettingsView: View {
                         .accessibilityLabel("Beep volume")
                         .accessibilityHint("Lane guidance, the drop-off beeps and the backup alarm. Turn it up to hear them over rain and storms.")
                 }
+                VStack(alignment: .leading) {
+                    Text("Weather volume")
+                    Slider(value: $settings.weatherVolume, in: 0...1)
+                        .accessibilityLabel("Weather volume")
+                        .accessibilityHint("Rain, wipers, wet tires and thunder, compared with the rest of the game. Starts at half.")
+                }
             } header: {
                 Text("Audio and feedback")
             } footer: {

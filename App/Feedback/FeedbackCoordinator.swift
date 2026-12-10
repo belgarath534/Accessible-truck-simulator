@@ -68,6 +68,7 @@ final class FeedbackCoordinator {
     func start() {
         audio.state.volume = Float(settings.volume)
         audio.state.beepVolume = Float(settings.beepVolume)
+        audio.state.weatherVolume = Float(settings.weatherVolume)
         audio.state.laneToneEnabled = settings.laneGuidanceTone
         speech.output = settings.speechOutput
         haptics.enabled = settings.haptics

@@ -22,6 +22,8 @@ final class AppSettings: ObservableObject {
     @Published var volume: Double { didSet { defaults.set(volume, forKey: "volume") } }
     /// 1.5: lane guidance, the drop-off beacon and the backup alarm, separate from the game volume.
     @Published var beepVolume: Double { didSet { defaults.set(beepVolume, forKey: "beepVolume") } }
+    /// 1.5: rain, wipers, wet tires and thunder, as a share of the game volume (half, to start).
+    @Published var weatherVolume: Double { didSet { defaults.set(weatherVolume, forKey: "weatherVolume") } }
     @Published var musicVolume: Double {
         didSet { defaults.set(musicVolume, forKey: "musicVolume"); MusicPlayer.shared.volume = Float(musicVolume) }
     }
@@ -76,6 +78,7 @@ final class AppSettings: ObservableObject {
         musicVolume = d.object(forKey: "musicVolume") as? Double ?? 0.45
         // Until now the beeps followed the game volume: start them there.
         beepVolume = d.object(forKey: "beepVolume") as? Double ?? gameVolume
+        weatherVolume = d.object(forKey: "weatherVolume") as? Double ?? 0.5
         menuMusic = d.object(forKey: "menuMusic") as? Bool ?? true
         radioOnStart = d.object(forKey: "radioOnStart") as? Bool ?? true
         let source = RadioSource(rawValue: d.string(forKey: "radioSource") ?? "") ?? .gameRadio

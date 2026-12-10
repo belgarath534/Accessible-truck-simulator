@@ -18,6 +18,8 @@ final class SynthState {
     /// 1.5: the guidance beeps (lane, drop-off beacon, backup alarm) have their own volume, so they can be
     /// louder than the rain.
     var beepVolume: Float = 1
+    /// 1.5: rain, wipers, wet tyres and thunder, as a share of the game volume.
+    var weatherVolume: Float = 0.5
     var signalOn = false
     var hornSeconds: Float = 0
     /// Fuel pump running (truck stop).
@@ -319,7 +321,7 @@ private final class WeatherVoice: Voice {
                 thunderLP2 += (thunderLP - thunderLP2) * 0.02
                 s += thunderLP2 * env * 9
             }
-            out[i] = s * state.volume
+            out[i] = s * state.volume * state.weatherVolume
         }
     }
 }
@@ -773,7 +775,7 @@ final class AudioSynth {
             return
         }
         shot.player.stop()
-        shot.player.volume = state.volume * 0.9
+        shot.player.volume = state.volume * state.weatherVolume * 0.9
         shot.player.scheduleBuffer(shot.buffer, at: nil)
         shot.player.play()
     }
@@ -802,7 +804,7 @@ final class AudioSynth {
     /// Rain steady, wipers while the engine runs, tyre spray louder with speed.
     private func updateWeatherVolumes() {
         guard hasWeatherRecordings, weather != .clear else { return }
-        let on: Float = state.muted ? 0 : state.volume
+        let on: Float = state.muted ? 0 : state.volume * state.weatherVolume
         let storm = weather == .storm
         weatherLoops[storm ? "weather_rain_storm" : "weather_rain_light"]?.player.volume = on * (storm ? 0.85 : 0.6)
         weatherLoops["weather_wipers"]?.player.volume = (state.engineRunning || state.cranking) ? on * 0.45 : 0

@@ -25,6 +25,7 @@ enum Changelog {
             "Six new achievements: Full Garage, Pizza Pro, Two Wheels, Five Stars, Street King and Trail Blazer.",
             "Rename your drivers in the Company screen, and new hires never share a first or last name with anyone you've already hired. Thanks for the idea!",
             "Beep volume: lane guidance, the drop-off beeps and the backup alarm have their own volume in Settings, so you can turn them up over the rain. Thanks for the idea!",
+            "Quieter weather: rain, wipers, wet tires and thunder are half as loud as before, and Settings has a Weather volume slider to set it how you like.",
             "More keyboard keys: equals and minus for 10 faster or slower, Space for cruise control, K to skip docking, and slash to hear every key. In the menus, Command F starts Free Drive, Command P a Practice Drive and Command R continues a saved drive. Thanks for the idea!",
         ]),
         Version(number: "1.4.2", title: "Apple Music Fix", items: [
