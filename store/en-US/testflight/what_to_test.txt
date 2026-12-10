@@ -1,11 +1,11 @@
-Version 1.4 test build.
+Version 1.5 test build.
 
 New:
-- Online Race (main menu): create a race for a room code, or join one. Try a practice race against Robo Rick first; online needs two devices with Game Center.
-- Recorded radio voices: dispatcher, DJ and CB truckers.
-- Silver Lake, a sixth town (Highway 21 from Cedar Falls).
-- The Road Train (double trailers) and the Silver Arrow in the Garage.
-- Manual gearbox and Tiredness and naps in Settings.
-- Advanced Tutorial on the main menu.
+- Cars and bikes: Garage, Cars and Bikes tab. Family Car, Sports Car, Pickup, Motorcycle and Four-Wheeler. They run courier jobs.
+- Taxi fares (Family Car): passengers chat, complain about hard braking and fast curves, and tip for a smooth ride.
+- Street Race (Online Race menu, in the Sports Car or on the Motorcycle) against a fast Robo Rick.
+- Trail Rides (main menu, Four-Wheeler): three dirt trails with bumps and hills.
+- New sounds: wind on the bike, squealing tires, exhaust pops, gravel on trails.
+- Controller vibration, and tabs in the Garage.
 
-Tell us how the race announcements sound, whether the other truck feels right on the road, and whether shifting by swipes works for you.
+Tell us how the new sounds feel, whether taxi passengers talk too much or too little, and whether the street race and trails are too easy or too hard.
