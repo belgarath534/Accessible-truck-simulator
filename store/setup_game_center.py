@@ -3,7 +3,7 @@ Run by Codemagic (workflow truck-sim-game-center) with the App Store Connect key
 
   - Turns on Game Center for the app
   - Creates each achievement in game_center/achievements.json with its English text and picture
-  - Creates the leaderboards (money earned, deliveries, top speed, weekly challenges)
+  - Creates the leaderboards (money earned, deliveries, top speed, weekly challenges, sports car top speed)
 Things that already exist are left alone, except missing text or pictures, which are added.
 """
 import hashlib
@@ -107,6 +107,11 @@ for a in json.loads((HERE / "achievements.json").read_text()):
     try:
         if vendor in existing:
             ach_id = existing[vendor]["id"]
+            # 1.5 moved a few points to make room for new achievements (the game's total stays at 1,000).
+            if existing[vendor]["attributes"].get("points") != a["points"]:
+                call("PATCH", f"/gameCenterAchievements/{ach_id}", json={"data": {"type": "gameCenterAchievements",
+                     "id": ach_id, "attributes": {"points": a["points"]}}})
+                print("Points for", a["title"], "now", a["points"])
         else:
             ach_id = call("POST", "/gameCenterAchievements", json={"data": {"type": "gameCenterAchievements",
                           "attributes": {"referenceName": a["title"], "vendorIdentifier": vendor, "points": a["points"],
@@ -140,6 +145,8 @@ LEADERBOARDS = [
      "submission": "BEST_SCORE", "suffix": " mph", "singular": " mph"},
     {"vendor": "trucksim.weekly_challenges", "name": "Weekly Challenges Won", "formatter": "INTEGER",
      "submission": "MOST_RECENT_SCORE", "suffix": " challenges", "singular": " challenge"},
+    {"vendor": "trucksim.sports_top_speed", "name": "Sports Car Top Speed", "formatter": "INTEGER",
+     "submission": "BEST_SCORE", "suffix": " mph", "singular": " mph"},
 ]
 boards = {b["attributes"]["vendorIdentifier"]: b
           for b in all_pages(f"/gameCenterDetails/{detail_id}/gameCenterLeaderboards", limit=200)}

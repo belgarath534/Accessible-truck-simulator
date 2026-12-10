@@ -31,6 +31,13 @@ public enum Achievement: String, CaseIterable, Codable, Sendable {
     case ohDeer = "oh_deer"
     case newHorn = "new_horn"
     case speedDemon = "speed_demon"
+    // 1.5
+    case fullGarage = "full_garage"
+    case pizzaPro = "pizza_25"
+    case twoWheels = "two_wheels"
+    case fiveStars = "five_stars"
+    case streetKing = "street_king"
+    case trailBlazer = "trail_blazer"
 
     public var gameCenterID: String { "trucksim." + rawValue }
 
@@ -62,6 +69,12 @@ public enum Achievement: String, CaseIterable, Codable, Sendable {
         case .ohDeer: return "Oh Deer"
         case .newHorn: return "Make Some Noise"
         case .speedDemon: return "Speed Demon"
+        case .fullGarage: return "Full Garage"
+        case .pizzaPro: return "Pizza Pro"
+        case .twoWheels: return "Two Wheels"
+        case .fiveStars: return "Five Stars"
+        case .streetKing: return "Street King"
+        case .trailBlazer: return "Trail Blazer"
         }
     }
 
@@ -94,6 +107,12 @@ public enum Achievement: String, CaseIterable, Codable, Sendable {
         case .ohDeer: return "Scare a deer off the road with your horn."
         case .newHorn: return "Buy a horn at the horn shop."
         case .speedDemon: return "Reach 150 miles per hour, about 240 kilometers per hour, in Turbo Mode."
+        case .fullGarage: return "Own every car, bike and four-wheeler."
+        case .pizzaPro: return "Deliver 25 pizzas."
+        case .twoWheels: return "Deliver a courier job on the motorcycle."
+        case .fiveStars: return "Finish a taxi fare without a complaint or a crash."
+        case .streetKing: return "Beat Robo Rick in a street race."
+        case .trailBlazer: return "Finish an off-road trail on the four-wheeler."
         }
     }
 
@@ -101,13 +120,14 @@ public enum Achievement: String, CaseIterable, Codable, Sendable {
     public var points: Int {
         switch self {
         case .tutorial, .fillUp, .busted, .onTime, .newHorn, .speedDemon: return 10
-        case .firstDelivery, .cleanRun, .firstUpgrade, .ohDeer: return 20
+        case .pizzaPro, .twoWheels, .fiveStars, .streetKing, .trailBlazer: return 10
+        case .firstDelivery, .cleanRun, .firstUpgrade, .ohDeer, .fullGarage: return 20
         case .perfectStop, .heavyHauler, .handleWithCare, .deliveries10, .workhorse, .firstDriver: return 30
-        case .earned10k: return 40
-        case .maxedOut, .thousandKilometers: return 50
+        case .earned10k, .maxedOut: return 40
+        case .thousandKilometers: return 50
         case .deliveries50, .allTowns, .fleetOwner: return 60
-        case .roadKing, .earned50k: return 80
-        case .deliveries100, .collector: return 100
+        case .roadKing, .earned50k: return 70
+        case .deliveries100, .collector: return 80
         }
     }
 
@@ -121,6 +141,7 @@ public enum Leaderboard: String, CaseIterable, Sendable {
     case deliveries = "trucksim.deliveries"
     case topSpeed = "trucksim.top_speed"
     case weeklyChallenges = "trucksim.weekly_challenges"
+    case sportsCarSpeed = "trucksim.sports_top_speed"
 
     public var title: String {
         switch self {
@@ -128,6 +149,7 @@ public enum Leaderboard: String, CaseIterable, Sendable {
         case .deliveries: return "Deliveries"
         case .topSpeed: return "Top Speed"
         case .weeklyChallenges: return "Weekly Challenges Won"
+        case .sportsCarSpeed: return "Sports Car Top Speed"
         }
     }
 
@@ -137,6 +159,7 @@ public enum Leaderboard: String, CaseIterable, Sendable {
         case .deliveries: return career.jobsCompleted
         case .topSpeed: return Int((career.bestTurboSpeed * 2.236_94).rounded())
         case .weeklyChallenges: return career.weeklyChallengesWon
+        case .sportsCarSpeed: return Int((career.bestSportsSpeed * 2.236_94).rounded())
         }
     }
 }
@@ -146,11 +169,17 @@ public struct TripResult: Sendable {
     public var job: DeliveryJob?
     public var summary: TripSummary?
     public var stats: TripStats
+    /// What was driven (1.5).
+    public var vehicle: PlayerVehicle
+    /// A trail finished on this drive (1.5).
+    public var trail: Trail?
 
-    public init(job: DeliveryJob?, summary: TripSummary?, stats: TripStats) {
+    public init(job: DeliveryJob?, summary: TripSummary?, stats: TripStats, vehicle: PlayerVehicle = .truck, trail: Trail? = nil) {
         self.job = job
         self.summary = summary
         self.stats = stats
+        self.vehicle = vehicle
+        self.trail = trail
     }
 }
 
@@ -180,12 +209,16 @@ public extension CareerState {
             check(.ohDeer, s.deerScared > 0)
             check(.speedDemon, s.turbo && s.topSpeed * 2.236_94 >= 150)
             if s.turbo { bestTurboSpeed = max(bestTurboSpeed, s.topSpeed) }
+            if trip.vehicle == .sportsCar { bestSportsSpeed = max(bestSportsSpeed, s.topSpeed) }
+            check(.trailBlazer, trip.trail != nil && trip.vehicle == .fourWheeler && trip.summary != nil)
             if let job = trip.job, let summary = trip.summary {
                 check(.perfectStop, summary.stopRating == .perfect)
                 check(.cleanRun, s.crashes == 0)
                 check(.onTime, s.drivingTime <= job.timeLimit)
                 check(.heavyHauler, job.cargo.massKg >= 20_000)
                 check(.handleWithCare, job.cargo.fragile && s.crashes == 0)
+                check(.twoWheels, trip.vehicle == .motorcycle)
+                check(.fiveStars, job.cargo.kind == .passenger && s.passengerComplaints == 0 && s.crashes == 0)
             }
         }
         check(.firstDelivery, jobsCompleted >= 1)
@@ -204,6 +237,9 @@ public extension CareerState {
         check(.fleetOwner, drivers.filter { $0.truckID != nil }.count >= 2)
         check(.collector, TruckSpec.catalog.allSatisfy { owns($0) })
         check(.newHorn, !ownedHorns.isEmpty)
+        check(.fullGarage, TruckSpec.vehicles.allSatisfy { owns($0) })
+        check(.pizzaPro, pizzasDelivered >= 25)
+        check(.streetKing, streetRacesWon > 0)
         return earned
     }
 }

@@ -57,13 +57,15 @@ public struct TripStats: Codable, Equatable, Sendable {
     public var towCompleted = false
     /// Roadside repairs (tire changes), dollars.
     public var repairCost = 0
+    /// Taxi: times the passenger complained (1.5).
+    public var passengerComplaints = 0
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
         case drivingTime, distance, crashes, topSpeed, tooFastWarnings, fuelUsedLiters, fuelBoughtLiters, fuelCost
         case tows, towCost, tickets, ticketCost, tollCost, deerScared, weighStationFines, turbo
-        case livestockScares, oversizeWarnings, hazmatSpilled, repairCost, towCompleted
+        case livestockScares, oversizeWarnings, hazmatSpilled, repairCost, towCompleted, passengerComplaints
     }
 
     /// Saved drives from before tolls existed load fine.
@@ -90,6 +92,7 @@ public struct TripStats: Codable, Equatable, Sendable {
         hazmatSpilled = try c.decodeIfPresent(Bool.self, forKey: .hazmatSpilled) ?? false
         repairCost = try c.decodeIfPresent(Int.self, forKey: .repairCost) ?? 0
         towCompleted = try c.decodeIfPresent(Bool.self, forKey: .towCompleted) ?? false
+        passengerComplaints = try c.decodeIfPresent(Int.self, forKey: .passengerComplaints) ?? 0
     }
 
     public var averageSpeed: Double { drivingTime > 0 ? distance / drivingTime : 0 }

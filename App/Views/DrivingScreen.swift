@@ -150,7 +150,7 @@ struct PauseMenuView: View {
                         .buttonStyle(.bordered)
                         .accessibilityHint(turn.raceRival == nil ? "Ends your turn. It counts as not finished."
                                                                  : "You lose the race, and the other player is told you left.")
-                case .practice:
+                case .practice, .trail:
                     Button("Restart from the Start", action: restart)
                         .buttonStyle(.bordered)
                 case .tutorial, .advancedTutorial:

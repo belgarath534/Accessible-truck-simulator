@@ -31,3 +31,15 @@ the script. Without a file, the game's own voice reads the line.
 
 `amb_town_silver_lake.wav`: a river and birds, mixed from "Park ambiences" by Thimras (opengameart.org/content/park-ambiences, CC0),
 crossfaded into an 11-second loop.
+
+## Cars, bikes and four-wheelers (1.5)
+
+Made with ElevenLabs sound effects, trimmed and looped:
+
+- `wind_moto`: wind past the rider on the motorcycle and four-wheeler (seamless loop, louder with speed)
+- `loop_tire_squeal`: tires squealing in a fast curve or a hard stop (seamless loop)
+- `road_dirt`: tires on a dirt and gravel trail (seamless loop)
+- `fx_exhaust_pops`: the sports car and motorcycle exhaust popping when you lift off at high revs
+- `fx_gear_chirp`: a tire chirp on a hard upshift in a car
+- `fx_atv_bump`: a bump on a dirt trail
+- `fx_car_door`: a taxi passenger getting in and out

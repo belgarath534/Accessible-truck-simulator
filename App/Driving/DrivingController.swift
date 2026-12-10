@@ -89,7 +89,7 @@ final class DrivingController: NSObject, ObservableObject {
         // Jobs and Free Drive happen on the map; Practice Drive stays on the practice loop.
         let navigator: Navigator?
         switch drive {
-        case .practice, .tutorial, .advancedTutorial: navigator = nil
+        case .practice, .tutorial, .advancedTutorial, .trail: navigator = nil
         case .freeDrive: navigator = Navigator(map: .standard, origin: town, destination: nil)
         case let .job(job):
             navigator = job.destination.flatMap {
@@ -101,7 +101,7 @@ final class DrivingController: NSObject, ObservableObject {
         // Duels: the same seed for every player, so the traffic and deer are the same; a full tank, no time limit.
         var duelSeed: UInt64?
         if case let .duel(turn) = drive { duelSeed = turn.seed }
-        let session = DrivingSession(spec: truck, road: drive == .advancedTutorial ? .advancedLesson : .practiceLoop,
+        let session = DrivingSession(spec: truck, road: drive.trail?.road ?? (drive == .advancedTutorial ? .advancedLesson : .practiceLoop),
                                      goal: drive.goal, cargoMassKg: drive.job?.cargo.massKg ?? 0,
                                      timeLimit: drive.isDuel ? nil : drive.job?.timeLimit,
                                      startingFuel: drive.isTutorial || drive.isDuel ? nil : fuel, // the tutorial is on the house
@@ -120,6 +120,7 @@ final class DrivingController: NSObject, ObservableObject {
         // Turbo Mode on jobs and Free Drive only: never the tutorial or the practice loop.
         session.turbo = settings.turbo && navigator != nil && !ScreenshotMode.isOn
         session.cargoKind = drive.job?.cargo.kind ?? .standard
+        session.passenger = drive.job?.cargo.passenger
         session.dockingEnabled = settings.docking && drive.job != nil && drive.job?.tow == nil && !drive.isDuel && !ScreenshotMode.isOn
         session.towPickupAt = drive.job?.tow?.pickupAt
         session.cbRadioEnabled = settings.radioVoices && navigator != nil && !ScreenshotMode.isOn
@@ -169,6 +170,9 @@ final class DrivingController: NSObject, ObservableObject {
         MusicPlayer.shared.weatherForDJ = session.weather
         feedback.hornFile = session.spec.kind.hornFile ?? career.state.horn.soundFile
         feedback.isTruck = session.spec.kind.isTruck
+        feedback.vehicle = session.spec.kind
+        feedback.passenger = drive.job?.cargo.passenger
+        feedback.trail = drive.trail
         feedback.truckNickname = career.state.nickname(for: session.spec)
         feedback.freeDriveTown = career.state.currentTownName
         feedback.startingFuel = session.truck.fuelLiters
@@ -250,7 +254,7 @@ final class DrivingController: NSObject, ObservableObject {
         case .practice: kind = .practice
         case .freeDrive: kind = .freeDrive
         case .job: kind = .job
-        case .tutorial, .advancedTutorial, .duel: return
+        case .tutorial, .advancedTutorial, .duel, .trail: return
         }
         career.saveDrive(SavedDrive(kind: kind, job: drive.job, origin: origin, snapshot: session.snapshot))
         stop()
@@ -320,7 +324,8 @@ final class DrivingController: NSObject, ObservableObject {
         let result: Payout?
         if drive.isTutorial { payout = nil; return }
         if drive.isDuel {
-            DuelResults.shared.last = .init(time: summary.stats.drivingTime, crashes: summary.stats.crashes, delivered: true)
+            DuelResults.shared.last = .init(time: summary.stats.drivingTime, crashes: summary.stats.crashes, delivered: true,
+                                            topSpeed: summary.stats.topSpeed)
             payout = nil
             return
         }
@@ -333,12 +338,15 @@ final class DrivingController: NSObject, ObservableObject {
             if let town = session.navigator?.lastTown { career.move(to: town) }
         case let .job(job): result = career.state.deliveryPayout(job, summary: summary, weather: session.weather)
         case .duel: result = nil
+        case let .trail(trail): result = trail.payout(summary.stats)
         }
-        let trip = TripResult(job: drive.job, summary: drive.job == nil ? nil : summary, stats: summary.stats)
+        let trip = TripResult(job: drive.job, summary: drive.job == nil && drive.trail == nil ? nil : summary, stats: summary.stats,
+                              vehicle: session.spec.kind, trail: drive.trail)
         if var result {
             // Reputation and contract news are read out after the pay.
             result.news = career.record(result, distance: summary.stats.distance, completing: drive.job, trip: trip,
                                         weather: session.weather)
+            if let trail = drive.trail { result.news.insert(career.recordTrail(trail, time: summary.stats.drivingTime), at: 0) }
             payout = result
         } else {
             payout = nil

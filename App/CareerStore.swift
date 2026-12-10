@@ -15,6 +15,8 @@ enum DriveMode: Equatable, Identifiable {
     case job(DeliveryJob)
     /// One player's turn in Duel Mode: no pay, nothing saved to the career.
     case duel(DuelTurn)
+    /// 1.5: an off-road trail on the four-wheeler: a prize for finishing, more under the target time.
+    case trail(Trail)
 
     var id: String {
         switch self {
@@ -24,6 +26,7 @@ enum DriveMode: Equatable, Identifiable {
         case .freeDrive: return "free"
         case let .job(job): return job.id.uuidString
         case let .duel(turn): return "duel-\(turn.seed)-\(turn.player)"
+        case let .trail(trail): return "trail-\(trail.id)"
         }
     }
 
@@ -34,6 +37,7 @@ enum DriveMode: Equatable, Identifiable {
         case .freeDrive: return .freeDrive
         case let .job(job): return job.goal
         case let .duel(turn): return turn.job.goal
+        case let .trail(trail): return trail.goal
         }
     }
 
@@ -50,6 +54,9 @@ enum DriveMode: Equatable, Identifiable {
     var isTutorial: Bool { self == .tutorial || self == .advancedTutorial }
 
     var isDuel: Bool { if case .duel = self { return true }; return false }
+
+    /// The off-road trail being driven, if this is one.
+    var trail: Trail? { if case let .trail(t) = self { return t }; return nil }
 }
 
 /// What a duel turn needs: the shared route, seed and weather, and whose turn it is.
@@ -66,7 +73,7 @@ struct DuelTurn: Equatable {
 /// Where a finished duel turn leaves its result for the duel screen. Only used on the main thread.
 final class DuelResults {
     static let shared = DuelResults()
-    struct Result { let time: Double; let crashes: Int; let delivered: Bool }
+    struct Result { let time: Double; let crashes: Int; let delivered: Bool; var topSpeed: Double = 0 }
     var last: Result?
 }
 
@@ -195,6 +202,21 @@ final class CareerStore: ObservableObject {
     func recordRaceWin() {
         state.racesWon += 1
         save()
+    }
+
+    /// 1.5: beat Robo Rick in a street race.
+    func recordStreetRaceWin(topSpeed: Double, vehicle: PlayerVehicle) {
+        state.streetRacesWon += 1
+        if vehicle == .sportsCar { state.bestSportsSpeed = max(state.bestSportsSpeed, topSpeed) }
+        save()
+        if !isDemo { GameCenter.shared.submitScores(state) }
+    }
+
+    /// 1.5: a finished trail's time. Returns what to say about it.
+    func recordTrail(_ trail: Trail, time: Double) -> String {
+        let line = state.recordTrail(trail, time: time)
+        save()
+        return line
     }
 
     func saveFuel(_ liters: Double) {

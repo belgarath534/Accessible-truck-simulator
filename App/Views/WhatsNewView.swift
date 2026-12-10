@@ -18,6 +18,11 @@ enum Changelog {
             "Cars, bikes and four-wheelers run courier jobs: parcels, documents, pizza, flowers and medicine. Pickups also haul hay, firewood and moving boxes. They drive past weigh stations and pull up without backing into a dock, and each has its own horn.",
             "The Garage has tabs now: Trucks, Cars and Bikes, and Extras for the Horn Shop and snow chains.",
             "Controller vibration: Xbox, PlayStation and other controllers that can vibrate now rumble with the engine, the rumble strip, bumps and crashes, just like the phone. Thanks for the idea!",
+            "Taxi fares for the Family Car: five passengers with plenty to say. Brake hard, rush a curve or crash and they'll complain, and it costs you. Give them a smooth ride and they tip.",
+            "Street Races: in the Sports Car or on the Motorcycle, race Robo Rick in his fastest car. Find them in Online Race. Your Sports Car top speed goes on a new Game Center leaderboard.",
+            "Trail Rides: three off-road dirt trails for the Four-Wheeler, with tight turns, steep hills and bumps you can feel. Beat the target time for the full prize, and try to beat your best time.",
+            "New sounds made for each vehicle: wind rushing past on the bike and four-wheeler, tires squealing in fast curves and hard stops, the Sports Car's exhaust popping when you lift off, a tire chirp on hard shifts, and gravel on the trails.",
+            "Six new achievements: Full Garage, Pizza Pro, Two Wheels, Five Stars, Street King and Trail Blazer.",
         ]),
         Version(number: "1.4.2", title: "Apple Music Fix", items: [
             "With Apple Music as your radio, the engine, road and other truck sounds now keep playing under your songs. Before, starting an Apple Music song cut them out, and they didn't come back when you turned the radio off. Thanks for reporting it!",

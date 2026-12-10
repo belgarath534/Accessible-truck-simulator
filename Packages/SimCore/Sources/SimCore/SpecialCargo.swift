@@ -12,6 +12,8 @@ public enum CargoKind: String, Codable, CaseIterable, Sendable {
     case oversize
     /// Hazardous materials: the biggest pay, but one crash spills the load.
     case hazmat
+    /// A taxi passenger (1.5): complains about a rough ride, tips for a smooth one.
+    case passenger
 
     /// Said on the job board ("livestock").
     public var label: String? {
@@ -21,6 +23,7 @@ public enum CargoKind: String, Codable, CaseIterable, Sendable {
         case .refrigerated: return "refrigerated"
         case .oversize: return "oversize load"
         case .hazmat: return "hazmat"
+        case .passenger: return nil // the cargo name already says "Taxi fare"
         }
     }
 }
@@ -52,6 +55,8 @@ public extension Payout {
         case .oversize where stats.oversizeWarnings > 0:
             return [Line(label: "Wide load driven too fast, \(stats.oversizeWarnings) warning\(stats.oversizeWarnings == 1 ? "" : "s")",
                          amount: cut(stats.oversizeWarnings))]
+        case .passenger:
+            return taxiLines(job, stats: stats)
         case .refrigerated where late:
             return [Line(label: "Spoiled cargo", amount: -Int((base * spoiledCut).rounded()))]
         default:

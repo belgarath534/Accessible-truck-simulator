@@ -88,6 +88,8 @@ public struct Road: Sendable {
     /// True on divided highways (interstates): the left lane goes your way, as a passing lane.
     /// Otherwise the left lane is oncoming traffic.
     public var leftLaneSameDirection = false
+    /// A dirt trail (1.5): less grip, bumps, and the sound of gravel.
+    public var dirt = false
 
     public init(segments: [RoadSegment], loops: Bool = true, speedLimit: Double = 80 / 3.6,
                 truckStops: [Double] = []) {

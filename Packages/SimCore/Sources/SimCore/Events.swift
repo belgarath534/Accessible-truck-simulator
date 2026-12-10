@@ -186,6 +186,11 @@ public enum SimEvent: Equatable, Sendable {
     case cargoSpoiling
     /// Hazmat: a crash spilled the load.
     case hazmatSpill(cost: Int)
+    /// Taxi (1.5): the passenger chats, or complains about the driving.
+    case passengerSays(String)
+    case passengerComplained(String)
+    /// Dirt trail (1.5): a bump, 0 (small) ... 1 (big).
+    case trailBump(Double)
     /// Turbo Mode: a new speed milestone (every 25 mph from 75 mph), m/s.
     case turboSpeed(Double)
     case dashboard(DashboardReading)

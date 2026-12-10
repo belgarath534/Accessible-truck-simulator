@@ -32,6 +32,16 @@ final class FeedbackCoordinator {
     var isTruck = true {
         didSet { audio.truckSounds = isTruck }
     }
+    /// 1.5: what's being driven, for its own sounds (wind, tyres, exhaust pops).
+    var vehicle = PlayerVehicle.truck {
+        didSet { cues = VehicleSoundCues(kind: vehicle); isTruck = vehicle.isTruck }
+    }
+    private var cues = VehicleSoundCues(kind: .truck)
+    private var shiftedThisFrame: (gear: Int, up: Bool)?
+    /// Taxi: who's riding (nil for other drives).
+    var passenger: Passenger?
+    /// Off-road trail: the one being driven (nil for other drives).
+    var trail: Trail?
     /// The name the player gave this truck, if any; set before start().
     var truckNickname: String?
     /// Dispatcher and CB radio voices; set before start().
@@ -129,12 +139,18 @@ final class FeedbackCoordinator {
             trip = "Tutorial."
         case .practice:
             trip = "Practice Drive: \(settings.units.distance(Road.practiceLoop.totalLength)) to the drop-off. Stop there to finish. Practice drives don't pay."
+        case let .trail(trail):
+            trip = "\(trail.name). \(trail.summary) It's dirt: less grip, and you'll feel the bumps. Finish under \(Duel.clock(trail.targetTime)) for the full prize of \(Phrases.money(trail.prize)). The clock starts when you start moving. Stop at the finish line."
         case .freeDrive:
             trip = "Free Drive from \(freeDriveTown). Roam the map: at each junction you'll hear the choices; signal left or right to turn, or no signal to go straight. You earn \(Phrases.money(Int(Payout.freeDriveRatePerKm))) per kilometer. Pause and choose End Drive to get paid."
         case let .duel(turn):
             trip = turn.intro + " The clock starts when you start moving. Stop at the drop-off to finish."
         case let .job(job):
             trip = phrases.jobIntro(job) + " Stop at the drop-off to deliver."
+            if let p = job.cargo.passenger {
+                audio.playEffect(VehicleSoundCues.door, volume: 0.9)
+                trip = p.greeting + " " + trip
+            }
             if let fuel = startingFuel,
                fuel < CareerState.fuelNeeded(forDistance: job.distance, cargoKg: job.cargo.massKg) * fuelEfficiency {
                 trip += engineSound.electric
@@ -184,8 +200,9 @@ final class FeedbackCoordinator {
             speech.speak(engineSound.electric ? "Power off." : "Engine off.", priority: .high)
         case .engineNotRunning:
             speech.speak("The engine is off. Three-finger double tap to start it.", priority: .high)
-        case let .gearChanged(gear, _):
+        case let .gearChanged(gear, up):
             audio.gearShift()
+            shiftedThisFrame = (gear, up)
             // With the manual gearbox you need to know the gear you picked.
             if settings.announceGears || settings.manualGearbox {
                 speech.speak("Gear \(gear)", priority: settings.manualGearbox ? .high : .low)
@@ -272,6 +289,14 @@ final class FeedbackCoordinator {
             haptics.tap(intensity: 0.9, sharpness: 0.5)
         case .livestockSound:
             audio.playEffect(livestockEffect, volume: 0.45)
+        case let .passengerSays(line):
+            speech.speak(line, priority: .normal)
+        case let .passengerComplained(line):
+            speech.speak(line, priority: .high)
+            haptics.tap(intensity: 0.7, sharpness: 0.5)
+        case let .trailBump(size):
+            audio.playEffect(VehicleSoundCues.bump, volume: Float(0.4 + 0.6 * size), pan: Float.random(in: -0.4...0.4))
+            haptics.tap(intensity: Float(0.4 + 0.6 * size), sharpness: 0.3)
         case let .oversizeTooFast(limit):
             speech.speak(phrases.oversizeTooFast(limit: limit), priority: .high)
             haptics.tap(intensity: 0.8, sharpness: 0.8)
@@ -409,14 +434,21 @@ final class FeedbackCoordinator {
         case let .stoppedShort(remaining):
             speech.speak(phrases.stoppedShort(remaining), priority: .normal)
         case let .arrived(summary):
+            // The taxi passenger says goodbye and shuts the door.
+            var goodbye = ""
+            if let p = passenger {
+                audio.playEffect(VehicleSoundCues.door, volume: 0.9)
+                goodbye = (summary.stats.passengerComplaints == 0 && summary.stats.crashes == 0 ? p.happy : p.unhappy) + " "
+            }
             audio.setMuted(true)
             haptics.update(engineRunning: false, rpmFraction: 0, load: 0, onRumbleStrip: false)
             haptics.tap(intensity: 1, sharpness: 0.2)
             // VoiceOver reads the results screen itself; without it, the game reads them out.
+            let done = trail != nil ? "Finished!" : passenger != nil ? "Fare complete!" : "Delivered!"
             if UIAccessibility.isVoiceOverRunning {
-                speech.speak("Delivered!", priority: .high)
+                speech.speak(goodbye + done, priority: .high)
             } else {
-                speech.speak(phrases.arrived(summary), priority: .high)
+                speech.speak(goodbye + phrases.arrived(summary), priority: .high)
             }
         }
     }
@@ -475,7 +507,22 @@ final class FeedbackCoordinator {
         audio.update(truck: truck, spec: session.spec)
         audio.setLaneGuidance(offset: session.laneGuidanceOffset)
         audio.updateTraffic(session.trafficSounds)
-        audio.setAmbience(ambience(session))
+        var sounds = self.ambience(session)
+        if !vehicle.isTruck || session.road.dirt {
+            let running = truck.engine == .running
+            for (name, level) in cues.loops(speed: truck.speed, cornering: session.cornering, brake: session.lastInput.brake,
+                                            dirt: session.road.dirt) {
+                sounds[name] = running || truck.speed > 1 ? level : 0
+            }
+            if running {
+                for effect in cues.update(dt: 1.0 / 60, rpmFraction: truck.rpm / session.spec.maxRPM,
+                                          throttle: session.lastInput.throttle, shifted: shiftedThisFrame) {
+                    audio.playEffect(effect, volume: effect == VehicleSoundCues.pops ? 0.8 : 0.6)
+                }
+            }
+        }
+        shiftedThisFrame = nil
+        audio.setAmbience(sounds)
         playQueuedRadio()
         audio.state.pumping = session.isRefueling
         audio.state.siren = session.sirenOn

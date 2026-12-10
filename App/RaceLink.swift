@@ -27,6 +27,8 @@ final class RaceLink: NSObject, ObservableObject, GKMatchDelegate {
     private var left = false
 
     var isPractice: Bool { bot != nil }
+    /// 1.5: a street race against Robo Rick's fast car (sports car and motorcycle).
+    private(set) var isStreet = false
 
     /// Racing a friend: `setup` is the route when you made the room, nil when you're joining.
     init(code: Int, creator: Bool, setup: RaceSetup?) {
@@ -44,6 +46,21 @@ final class RaceLink: NSObject, ObservableObject, GKMatchDelegate {
         self.setup = setup
         let bot = RaceBot(routeLength: setup.job?.distance ?? 5_000, level: level, seed: setup.seed)
         self.bot = bot
+        rival = bot.state
+        rivalName = RaceBot.name
+        super.init()
+        phase = .ready
+        RaceLink.current = self
+    }
+
+    /// 1.5: a street race against Robo Rick, for the sports car and the motorcycle.
+    init(street setup: RaceSetup) {
+        code = 0
+        creator = true
+        self.setup = setup
+        let bot = RaceBot(streetRace: setup.job?.distance ?? 5_000, seed: setup.seed)
+        self.bot = bot
+        isStreet = true
         rival = bot.state
         rivalName = RaceBot.name
         super.init()

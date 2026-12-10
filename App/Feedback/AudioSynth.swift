@@ -499,8 +499,11 @@ final class AudioSynth {
     // Living world: looping ambience (towns, night, dawn, construction) that fades in and out, and one-shot effects.
     static let ambienceNames = ["amb_night", "amb_dawn", "amb_construction", "amb_town_millbrook", "amb_town_cedar_falls",
                                 "amb_town_ridgeport", "amb_town_ironton", "amb_town_bayview", "amb_town_silver_lake",
-                                "amb_reefer"]
-    static let effectNames = ["fx_deer", "fx_toll", "fx_cattle", "fx_chickens"]
+                                "amb_reefer",
+                                // 1.5: cars, bikes and four-wheelers (ElevenLabs sound effects).
+                                VehicleSoundCues.wind, VehicleSoundCues.dirt, VehicleSoundCues.squeal]
+    static let effectNames = ["fx_deer", "fx_toll", "fx_cattle", "fx_chickens",
+                              VehicleSoundCues.pops, VehicleSoundCues.chirp, VehicleSoundCues.bump, VehicleSoundCues.door]
     private var ambienceLoops: [String: (player: AVAudioPlayerNode, buffer: AVAudioPCMBuffer)] = [:]
     private var ambienceLevel: [String: Float] = [:]
     private var ambienceTarget: [String: Float] = [:]
@@ -669,7 +672,8 @@ final class AudioSynth {
         for (name, loop) in ambienceLoops {
             let target = state.muted ? 0 : (ambienceTarget[name] ?? 0)
             var level = ambienceLevel[name] ?? 0
-            level += (target - level) * 0.02
+            // Town sounds drift in and out; wind, tyres and dirt follow the driving right away.
+            level += (target - level) * (VehicleSoundCues.quickLoops.contains(name) ? 0.2 : 0.02)
             if abs(level - target) < 0.002 { level = target }
             ambienceLevel[name] = level
             if level > 0.001 && !loop.player.isPlaying {

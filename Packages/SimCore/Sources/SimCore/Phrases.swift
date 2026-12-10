@@ -346,6 +346,7 @@ public struct Phrases {
         case .livestock: return "Livestock: brake gently and take curves slowly. Every scare costs you pay."
         case .refrigerated: return "Refrigerated: you'll hear the cooling unit. Arrive late and the load spoils, which costs a quarter of the pay."
         case .oversize: return "Oversize load: stay under \(units.speed(DrivingSession.oversizeSpeedLimit)) \(units.speedUnitSpoken). Every warning costs you pay."
+        case .passenger: return "Taxi fare: your passenger feels every hard brake, fast curve and crash. Each complaint costs you pay, and a smooth ride earns a tip."
         case .hazmat: return "Hazmat: the best pay, but one crash spills the load. No pay, and a \(Phrases.money(DrivingSession.hazmatCleanupCost)) cleanup bill."
         }
     }

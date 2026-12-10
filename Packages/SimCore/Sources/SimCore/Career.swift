@@ -358,6 +358,12 @@ public struct CareerState: Codable, Equatable, Sendable {
     public var truckCondition: [String: Double] = [:]
     /// Fastest speed reached in Turbo Mode, m/s (for the Top Speed leaderboard).
     public var bestTurboSpeed: Double = 0
+    /// 1.5: fastest speed in the sports car, m/s (for its leaderboard); pizzas delivered; street races won;
+    /// best time on each trail, seconds, by trail id.
+    public var bestSportsSpeed: Double = 0
+    public var pizzasDelivered = 0
+    public var streetRacesWon = 0
+    public var trailBest: [String: Double] = [:]
     /// Reputation points (see ReputationLevel).
     public var reputation: Int = 0
     /// The contract being worked on, and one on offer.
@@ -402,6 +408,7 @@ public struct CareerState: Codable, Equatable, Sendable {
         case weeklyWeek, weeklyCount, weeklyClaimed, weeklyChallengesWon
         case lastDeliveryDay, streakDays, bestStreak, weekEarnedWeek, weekEarned, rivalWins, cleanDeliveries, perfectStops
         case racesWon
+        case bestSportsSpeed, pizzasDelivered, streetRacesWon, trailBest
         case reputation, contract, contractOffer, storyProgress
     }
 
@@ -447,6 +454,10 @@ public struct CareerState: Codable, Equatable, Sendable {
         weekEarned = try c.decodeIfPresent(Int.self, forKey: .weekEarned) ?? 0
         rivalWins = try c.decodeIfPresent(Int.self, forKey: .rivalWins) ?? 0
         racesWon = try c.decodeIfPresent(Int.self, forKey: .racesWon) ?? 0
+        bestSportsSpeed = try c.decodeIfPresent(Double.self, forKey: .bestSportsSpeed) ?? 0
+        pizzasDelivered = try c.decodeIfPresent(Int.self, forKey: .pizzasDelivered) ?? 0
+        streetRacesWon = try c.decodeIfPresent(Int.self, forKey: .streetRacesWon) ?? 0
+        trailBest = try c.decodeIfPresent([String: Double].self, forKey: .trailBest) ?? [:]
         cleanDeliveries = try c.decodeIfPresent(Int.self, forKey: .cleanDeliveries) ?? 0
         perfectStops = try c.decodeIfPresent(Int.self, forKey: .perfectStops) ?? 0
         // Saves from before reputation: credit the deliveries already made.
@@ -558,6 +569,7 @@ public struct CareerState: Codable, Equatable, Sendable {
     /// Delivering a job moves you to its destination town, where there are new jobs.
     public mutating func completeJob(_ job: DeliveryJob) {
         jobsCompleted += 1
+        if job.cargo.name == "Pizza" { pizzasDelivered += 1 }
         if let destination = job.destination { currentTown = destination }
         visit(currentTown)
         refreshBoard()

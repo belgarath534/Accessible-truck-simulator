@@ -40,7 +40,7 @@ public struct RaceSetup: Codable, Equatable, Sendable {
         self.from = from; self.to = to; self.cargoName = cargoName; self.seed = seed; self.weather = weather
     }
 
-    public var cargo: Cargo { Cargo.catalog.first { $0.name == cargoName } ?? Cargo.catalog[0] }
+    public var cargo: Cargo { (Cargo.catalog + Cargo.courier).first { $0.name == cargoName } ?? Cargo.catalog[0] }
     public var job: DeliveryJob? { Duel.makeJob(from: from, to: to, cargo: cargo) }
 }
 
@@ -180,6 +180,8 @@ public struct RaceBot: Sendable {
     }
 
     public let level: Level
+    /// Average speed, m/s.
+    public let speed: Double
     public private(set) var state: RivalState
     private var rng: SeededRandom
     private var crashAt: Double?
@@ -189,11 +191,24 @@ public struct RaceBot: Sendable {
 
     public init(routeLength: Double, level: Level, seed: UInt64) {
         self.level = level
+        speed = level.speed
         state = RivalState(remaining: routeLength)
         rng = SeededRandom(seed: seed &+ 77)
         // The easy and normal bots crash once, somewhere along the way.
         if level != .hard { crashAt = Double.random(in: 60...240, using: &rng) }
     }
+
+    /// 1.5: a street race for the sports car and the motorcycle. Robo Rick brings his own fast car: much quicker
+    /// than the truck races, and he never crashes.
+    public init(streetRace routeLength: Double, seed: UInt64) {
+        level = .hard
+        speed = RaceBot.streetSpeed
+        state = RivalState(remaining: routeLength)
+        rng = SeededRandom(seed: seed &+ 77)
+    }
+
+    /// The street racer's average speed, m/s (about 105 km/h, 65 mph).
+    public static let streetSpeed = 29.0
 
     /// Moves the bot on. It waits until `started` (the player has started moving), so the start is fair.
     public mutating func update(dt: Double, started: Bool) -> RivalState {
@@ -206,7 +221,7 @@ public struct RaceBot: Sendable {
             stoppedUntil = t + 8
         }
         // Speeds up and slows down along the way, like towns and curves; never faster than the limit allows.
-        let target = t < stoppedUntil ? 0 : level.speed * (0.85 + 0.25 * sin(t / 23) + 0.05 * sin(t / 7))
+        let target = t < stoppedUntil ? 0 : speed * (0.85 + 0.25 * sin(t / 23) + 0.05 * sin(t / 7))
         state.speed += (target - state.speed) * min(1, dt * 0.6)
         state.lateral = 0
         state.remaining = max(0, state.remaining - state.speed * dt)

@@ -385,7 +385,14 @@ public final class DrivingSession {
     public var chainsOn = false
     var chainsWork: Bool { chainsOn && weather == .snow }
     /// Grip and braking for today's road, with chains.
-    var roadGrip: Double { chainsWork ? DrivingSession.chainsGrip : weather.grip }
+    var roadGrip: Double { (chainsWork ? DrivingSession.chainsGrip : weather.grip) * (road.dirt ? DrivingSession.dirtGrip : 1) }
+    /// Grip on a dirt trail, compared with pavement.
+    public static let dirtGrip = 0.8
+    /// How much of the tyres' grip the curve is using now (1: at the limit).
+    public var cornering: Double {
+        let k = abs(road.curvature(at: truck.position))
+        return grip > 0 ? truck.speed * truck.speed * k / grip : 0
+    }
     var roadBraking: Double { chainsWork ? DrivingSession.chainsBraking : weather.braking }
 
     /// A curve with its suggested speed lowered for the weather.
@@ -443,6 +450,12 @@ public final class DrivingSession {
     var oversizeOverSince: Double?
     var lastOversizeWarning = -100.0
     var announcedSpoiling = false
+    /// Taxi (1.5): who's riding. Set before driving.
+    public var passenger: Passenger?
+    var passengerChats = 0
+    var nextTrailBump = 2.0
+    /// The controls on the last step (for sounds that follow the driver's feet).
+    public internal(set) var lastInput = DrivingInput.idle
     /// Turbo Mode: no governor, a big power boost, no police. Set before driving.
     public var turbo = false {
         didSet { stats.turbo = turbo }
@@ -493,6 +506,7 @@ public final class DrivingSession {
             steer: min(max(rawInput.steer, -1), 1)
         )
 
+        lastInput = input
         stepEngineState(dt: dt, events: &events)
         // Backing into the dock: its own slow, careful steps; the delivery clock has stopped.
         if docking != nil {
@@ -513,6 +527,7 @@ public final class DrivingSession {
         checkWeighStations(events: &events)
         checkTurboSpeed(events: &events)
         checkSpecialCargo(input: input, events: &events)
+        checkTrailBumps(dt: dt, events: &events)
         checkTowCall(dt: dt, events: &events)
         stepBrakes(dt: dt, input: input, events: &events)
         checkBlowout(dt: dt, events: &events)
@@ -952,8 +967,31 @@ public final class DrivingSession {
                 stats.hazmatSpilled = true
                 events.append(.hazmatSpill(cost: DrivingSession.hazmatCleanupCost))
             }
+        case .passenger:
+            guard let p = passenger else { break }
+            let crashed = events.contains { if case .crashed = $0 { return true }; return false }
+            let rough = crashed || events.contains(.tooFastForCurve) || (input.brake > Passenger.hardBrake && truck.speed > 8)
+            if rough && time - lastLivestockScare > 6 {
+                lastLivestockScare = time
+                events.append(.passengerComplained(p.complaints[stats.passengerComplaints % p.complaints.count]))
+                stats.passengerComplaints += 1
+            } else if time >= nextLivestockSound, passengerChats < p.chat.count, truck.speed > 3 {
+                nextLivestockSound = time + Double.random(in: 50...90, using: &rng)
+                events.append(.passengerSays(p.chat[passengerChats]))
+                passengerChats += 1
+            }
         case .standard:
             break
+        }
+    }
+
+    /// On a dirt trail: bumps, more often and harder the faster you go.
+    private func checkTrailBumps(dt: Double, events: inout [SimEvent]) {
+        guard road.dirt, truck.speed > 3 else { return }
+        nextTrailBump -= dt * min(2, truck.speed / 8)
+        if nextTrailBump <= 0 {
+            nextTrailBump = Double.random(in: 1.5...5, using: &rng)
+            events.append(.trailBump(min(1, truck.speed / 15) * Double.random(in: 0.6...1, using: &rng)))
         }
     }
 

@@ -2,5 +2,10 @@ Cars, Bikes and More
 
 • New vehicles: a Family Car, a Sports Car, a Pickup, a Motorcycle and a Four-Wheeler, each with its own engine sound, speed and handling. Find them in the Garage's new Cars and Bikes tab.
 • They run courier jobs: parcels, documents, pizza, flowers and medicine. Pickups also haul hay, firewood and moving boxes.
+• Taxi fares for the Family Car: passengers chat, complain about rough driving, and tip for a smooth ride.
+• Street Races against Robo Rick for the Sports Car and the Motorcycle, with a new Sports Car top speed leaderboard.
+• Trail Rides: three off-road dirt trails for the Four-Wheeler.
+• New sounds for each vehicle: wind, squealing tires, exhaust pops and gravel.
+• Six new achievements.
 • The Garage has tabs now: Trucks, Cars and Bikes, and Extras.
 • Controller vibration: Xbox, PlayStation and other controllers that can vibrate now rumble with the engine, the rumble strip, bumps and crashes.

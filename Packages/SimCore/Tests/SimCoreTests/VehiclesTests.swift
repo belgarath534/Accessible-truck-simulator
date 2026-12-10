@@ -64,7 +64,7 @@ final class VehiclesTests: XCTestCase {
         XCTAssertEqual(c.buy(.familyCar), .bought)
         let courier = Set(Cargo.courier.map(\.name))
         XCTAssertFalse(c.jobBoard.isEmpty)
-        XCTAssertTrue(c.jobBoard.allSatisfy { courier.contains($0.cargo.name) })
+        XCTAssertTrue(c.jobBoard.allSatisfy { courier.contains($0.cargo.name) || $0.cargo.kind == .passenger })
         XCTAssertEqual(c.buy(.pickup), .bought)
         let pickupLoads = courier.union(Cargo.pickupLoads.map(\.name))
         XCTAssertTrue(c.jobBoard.allSatisfy { pickupLoads.contains($0.cargo.name) })

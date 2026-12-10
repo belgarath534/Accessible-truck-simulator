@@ -122,6 +122,12 @@ public extension CareerState {
             "Towns visited: \(visitedTowns.count) of \(WorldMap.standard.towns.count).",
         ]
         if mph > 0 { lines.append("Top speed in Turbo Mode: \(Int(mph.rounded())) miles per hour.") }
+        if bestSportsSpeed > 0 { lines.append("Top speed in the sports car: \(units.speed(bestSportsSpeed)) \(units.speedUnitSpoken).") }
+        if pizzasDelivered > 0 { lines.append("Pizzas delivered: \(pizzasDelivered).") }
+        if streetRacesWon > 0 { lines.append("Street races won: \(streetRacesWon).") }
+        for trail in Trail.all {
+            if let best = trailBest[trail.id] { lines.append("Best time on \(trail.name): \(Duel.clock(best)).") }
+        }
         return lines
     }
 }

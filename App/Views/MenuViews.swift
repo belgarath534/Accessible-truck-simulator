@@ -116,6 +116,12 @@ struct MainMenuView: View {
                         Text("Duel Mode").font(.title2)
                     }
                     .accessibilityHint("Two to four players on one phone drive the same route. Fastest time wins. No internet needed.")
+                    NavigationLink {
+                        TrailsView { trail in start(.trail(trail)) }
+                    } label: {
+                        Text("Trail Rides").font(.title2)
+                    }
+                    .accessibilityHint("Off-road dirt trails for the four-wheeler, with a prize for a fast time.")
                     Button("Practice Drive") { start(.practice) }
                         .font(.title2)
                         .accessibilityHint("One lap of the country road, then stop at the drop-off. No pay.")

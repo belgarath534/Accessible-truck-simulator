@@ -149,8 +149,8 @@ public extension TruckSpec {
     /// The vehicles that aren't trucks, cheapest first.
     static let vehicles: [TruckSpec] = [.fourWheeler, .familyCar, .motorcycle, .pickup, .sportsCar]
 
-    /// What a truck runs: tow calls, courier jobs or freight.
-    var jobClass: String { isTowTruck ? "tow" : kind.isTruck ? "freight" : "courier" }
+    /// What a truck runs: tow calls, freight, or courier jobs (each vehicle its own: taxi fares, pickup loads).
+    var jobClass: String { isTowTruck ? "tow" : kind.isTruck ? "freight" : "courier-" + kind.rawValue }
 }
 
 public extension Cargo {
@@ -181,6 +181,8 @@ public extension JobBoard {
             tries += 1
             if !jobs.contains(where: { $0.cargo == job.cargo }) || tries > 30 { jobs.append(job) }
         }
+        // The family car also picks up a taxi fare.
+        if kind == .car { jobs[jobs.count - 1] = makeTaxiFare(using: &rng, map: map, from: origin) }
         return jobs
     }
 }

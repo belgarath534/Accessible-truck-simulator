@@ -25,17 +25,36 @@ struct RaceMenuView: View {
             } header: {
                 Text("Practice")
             }
+            Section {
+                if streetVehicle {
+                    NavigationLink("Street Race against \(RaceBot.name)") { RaceSetupView(mode: .street) }
+                        .font(.title2)
+                        .accessibilityHint("\(RaceBot.name) brings his fastest car. No internet needed.")
+                } else {
+                    Text("Street races are for the sports car and the motorcycle. Buy one in the Garage's Cars and Bikes tab, and drive it.")
+                }
+            } header: {
+                Text("Street Race")
+            } footer: {
+                if career.state.streetRacesWon > 0 { Text("Street races won: \(career.state.streetRacesWon).") }
+            }
             if career.state.racesWon > 0 {
                 Section { Text("Online races won: \(career.state.racesWon).") }
             }
         }
         .navigationTitle("Online Race")
     }
+
+    /// Street races need the sports car or the motorcycle.
+    private var streetVehicle: Bool {
+        let kind = TruckSpec.withID(career.state.selectedTruck).kind
+        return kind == .sportsCar || kind == .motorcycle
+    }
 }
 
 /// Picks the route (and the bot's level for practice), then opens the lobby.
 struct RaceSetupView: View {
-    enum Mode { case create, practice }
+    enum Mode { case create, practice, street }
     let mode: Mode
 
     @EnvironmentObject private var settings: AppSettings
@@ -57,8 +76,10 @@ struct RaceSetupView: View {
                 Picker("To", selection: $to) {
                     ForEach(towns.filter { $0.id != from }, id: \.id) { Text($0.name).tag($0.id) }
                 }
-                Picker("Cargo", selection: $cargoName) {
-                    ForEach(Cargo.catalog, id: \.name) { Text($0.name).tag($0.name) }
+                if mode != .street {
+                    Picker("Cargo", selection: $cargoName) {
+                        ForEach(Cargo.catalog, id: \.name) { Text($0.name).tag($0.name) }
+                    }
                 }
                 if let job = setup?.job { Text("Distance: \(settings.units.distance(job.distance)).") }
             }
@@ -71,13 +92,18 @@ struct RaceSetupView: View {
                     Text("Easy and Normal drive slower and crash once on the way. Hard is fast and never crashes.")
                 }
             }
+            if mode == .street {
+                Section {
+                    Text("\(RaceBot.name) drives a tuned street car this time: much faster than his truck, and he never crashes. You'll need to stay near the top of your speed. Each crash adds 15 seconds.")
+                }
+            }
             Section {
-                Button(mode == .create ? "Create Race" : "Start Practice Race") { start() }
+                Button(mode == .create ? "Create Race" : mode == .street ? "Start Street Race" : "Start Practice Race") { start() }
                     .font(.title2.bold())
                     .disabled(setup?.job == nil)
             }
         }
-        .navigationTitle(mode == .create ? "Create a Race" : "Practice Race")
+        .navigationTitle(mode == .create ? "Create a Race" : mode == .street ? "Street Race" : "Practice Race")
         .onAppear {
             if from.isEmpty { from = career.state.currentTown }
             if to.isEmpty || to == from { to = towns.first { $0.id != from }?.id ?? "" }
@@ -89,7 +115,7 @@ struct RaceSetupView: View {
 
     private var setup: RaceSetup? {
         guard to != from, !from.isEmpty else { return nil }
-        return RaceSetup(from: from, to: to, cargoName: cargoName, seed: 0, weather: .clear)
+        return RaceSetup(from: from, to: to, cargoName: mode == .street ? "Documents" : cargoName, seed: 0, weather: .clear)
     }
 
     private func start() {
@@ -97,8 +123,11 @@ struct RaceSetupView: View {
         var rng = SystemRandomNumberGenerator()
         s.seed = UInt64.random(in: 1...UInt64.max)
         s.weather = settings.weather ? Holiday.weather(using: &rng, date: Date()) : .clear
-        link = mode == .create ? RaceLink(code: RaceCode.random(), creator: true, setup: s)
-                               : RaceLink(practice: s, level: level)
+        switch mode {
+        case .create: link = RaceLink(code: RaceCode.random(), creator: true, setup: s)
+        case .practice: link = RaceLink(practice: s, level: level)
+        case .street: link = RaceLink(street: s)
+        }
     }
 }
 
@@ -168,7 +197,7 @@ struct RaceLobbyView: View {
                 }
             }
         }
-        .navigationTitle(link.isPractice ? "Practice Race" : "Online Race")
+        .navigationTitle(link.isStreet ? "Street Race" : link.isPractice ? "Practice Race" : "Online Race")
         .navigationBarBackButtonHidden(true)
         .onAppear {
             if !link.isPractice { link.findMatch() }
@@ -178,7 +207,13 @@ struct RaceLobbyView: View {
         .onChange(of: outcome) { _, new in
             guard let new, !announcedOutcome else { return }
             announcedOutcome = true
-            if new == .won { career.recordRaceWin() }
+            if new == .won {
+                if link.isStreet {
+                    career.recordStreetRaceWin(topSpeed: mine?.topSpeed ?? 0, vehicle: TruckSpec.withID(career.state.selectedTruck).kind)
+                } else {
+                    career.recordRaceWin()
+                }
+            }
             UIAccessibility.post(notification: .announcement, argument: headline)
         }
         .fullScreenCover(item: $driving, onDismiss: {
@@ -251,7 +286,9 @@ struct RaceLobbyView: View {
     private func startDriving() {
         guard let s = link.setup, let job = s.job else { return }
         DuelResults.shared.last = nil
-        let intro = "\(link.isPractice ? "Practice race" : "Online race") against \(link.rivalName). \(job.cargo.name) from \(job.originName ?? "") to \(job.destinationName ?? ""), \(settings.units.distance(job.distance)). Fastest time wins, and each crash adds 15 seconds. The other truck is on the road with you: you'll hear it when it's near, and I'll tell you who's ahead."
+        let intro = link.isStreet
+            ? "Street race against \(link.rivalName), from \(job.originName ?? "") to \(job.destinationName ?? ""), \(settings.units.distance(job.distance)). He's fast and he never crashes. Fastest time wins, and each crash adds 15 seconds. You'll hear his car when it's near, and I'll tell you who's ahead."
+            : "\(link.isPractice ? "Practice race" : "Online race") against \(link.rivalName). \(job.cargo.name) from \(job.originName ?? "") to \(job.destinationName ?? ""), \(settings.units.distance(job.distance)). Fastest time wins, and each crash adds 15 seconds. The other truck is on the road with you: you'll hear it when it's near, and I'll tell you who's ahead."
         link.startRace()
         driving = .duel(DuelTurn(job: job, seed: s.seed, weather: s.weather, player: 0, intro: intro, raceRival: link.rivalName))
     }

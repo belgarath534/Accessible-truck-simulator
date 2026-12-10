@@ -25,7 +25,8 @@ final class SpecialCargoTests: XCTestCase {
 
     func testEveryKindIsOnTheMapAndOldSavesKeepTheirKind() throws {
         let exports = Set(WorldMap.standard.towns.flatMap(\.exports))
-        for kind in CargoKind.allCases where kind != .standard {
+        // Taxi fares (1.5) are the family car's, not freight.
+        for kind in CargoKind.allCases where kind != .standard && kind != .passenger {
             XCTAssertTrue(Cargo.catalog.contains { $0.kind == kind && exports.contains($0.name) }, "\(kind)")
         }
         // A job board saved before special cargo: Frozen food comes back refrigerated.
