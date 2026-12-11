@@ -194,6 +194,12 @@ struct WhatsNewView: View {
 
     var body: some View {
         List {
+            // 1.5: Let's Drive at the top too, so you don't have to swipe past every version to close it.
+            if let onDone {
+                Section {
+                    Button("Let's Drive", action: onDone).font(.title3.bold())
+                }
+            }
             ForEach(Changelog.versions) { version in
                 Section {
                     ForEach(version.items, id: \.self) { Text($0) }
