@@ -39,8 +39,14 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            -continueBuildingAfterErrors \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build
+            build 2>&1 | tee build.log
+      - name: List every compile error
+        if: failure()
+        run: |
+          echo "All errors in this build:"
+          grep -E "error:" build.log | sort -u | head -200
       - name: Package unsigned IPA
         run: |
           mkdir -p Payload
