@@ -10,10 +10,15 @@ final class ProbeTests: XCTestCase {
     func testSelfVoicedControlsWithVoiceOverOff() throws {
         print("VoiceOver running: \(UIAccessibility.isVoiceOverRunning)")
         let model = ProbeModel()
-        let window = UIWindow(frame: UIScreen.main.bounds)
+        // On the app's own screen (a window with no scene is never drawn, so a list never makes its rows).
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first, "no scene")
+        let window = UIWindow(windowScene: scene)
+        window.frame = scene.coordinateSpace.bounds
         window.rootViewController = UIHostingController(rootView: ProbeMenu(model: model))
         window.makeKeyAndVisible()
         spin(1.5)
+        window.layoutIfNeeded()
+        spin(0.5)
 
         func items() -> [AXItem] { SVRegistry.shared.items() }
         var list = items()
