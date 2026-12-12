@@ -140,7 +140,7 @@ struct MainMenuView: View {
             NavigationLink(value: MenuPage.jobBoard) {
                 Text("Job Board").font(.title2.bold())
             }
-            .svLink("Job Board", hint: "Pick a delivery. Jobs pay the most.") { path.append(.jobBoard) }
+            .svLink("Job Board", hint: "Pick a delivery. Jobs pay the most.") { path.append(MenuPage.jobBoard) }
             Button("Free Drive") { start(.freeDrive) }
                 .font(.title2)
                 .keyboardShortcut("f", modifiers: .command)
