@@ -17,6 +17,7 @@ final class ProbeTests: XCTestCase {
 
         func items() -> [AXItem] { SVRegistry.shared.items() }
         var list = items()
+        print("PROBE registry: \(SVRegistry.shared.dump())")
         print("PROBE screen \(SVRegistry.shared.top?.name ?? "none"), \(list.count) items:")
         for it in list.prefix(12) { print("PROBE  - \(it.spoken)   [\(it.frame.integral)]") }
         XCTAssertEqual(SVRegistry.shared.top?.name, "Main menu")

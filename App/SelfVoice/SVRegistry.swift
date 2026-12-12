@@ -59,6 +59,13 @@ final class SVRegistry {
     /// The showing screen: its id and name. Nil when no self-voiced screen is up.
     var top: (id: UUID, name: String)? { screens.last.map { ($0.id, $0.name) } }
 
+    /// Everything registered, for the simulator test's log.
+    func dump() -> String {
+        let names = screens.map { "\($0.name)=\($0.id.uuidString.prefix(4))" }.joined(separator: ",")
+        let els = elements.values.map { "\($0.element.label.prefix(20))@\($0.screen?.uuidString.prefix(4) ?? "nil") \($0.element.frameInWindow.integral)" }
+        return "screens [\(names)] elements \(els.count): " + els.prefix(12).joined(separator: "; ")
+    }
+
     /// The top screen's controls in reading order: top to bottom, then left to right on the same line.
     func items() -> [AXItem] {
         guard let top = screens.last else { return [] }
@@ -121,15 +128,10 @@ private struct SVItemModifier: ViewModifier {
         let screen = screen
         return content
             .accessibilityHint(hint)
-            .background(GeometryReader { g in
-                Color.clear
-                    .onAppear {
-                        e.frameInWindow = g.frame(in: .global)
-                        SVRegistry.shared.add(e, screen: screen)
-                    }
-                    .onDisappear { SVRegistry.shared.remove(e) }
-                    .onChange(of: g.frame(in: .global)) { _, f in e.frameInWindow = f }
-            })
+            // Called with the first frame too, and again whenever it moves (scrolling).
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { e.frameInWindow = $0 }
+            .onAppear { SVRegistry.shared.add(e, screen: screen) }
+            .onDisappear { SVRegistry.shared.remove(e) }
     }
 }
 
