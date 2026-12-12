@@ -558,16 +558,28 @@ final class SelfVoiceView: UIView {
 
 /// The self-voice's own voice: the Voice Pack when it's on, otherwise the phone's speech with your VoiceOver
 /// voice and rate when you've set them.
-final class SelfVoiceSpeaker: NSObject {
+final class SelfVoiceSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
+
+    override init() {
+        super.init()
+        synth.delegate = self
+    }
+
+    /// In the menus, the music gets quieter while the self-voice talks (driving has its own ducking).
+    private func duck(_ on: Bool) {
+        guard !SelfVoice.shared.driving else { return }
+        DispatchQueue.main.async { MusicPlayer.shared.setDucked(on) }
+    }
 
     func say(_ text: String, interrupt: Bool = true) {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
+        duck(true)
         if VoicePack.shared.speaking {
             synth.stopSpeaking(at: .immediate)
             LiveVoice.shared.fallback = { [weak self] line in self?.phone(line, interrupt: false) }
-            LiveVoice.shared.onIdle = nil
+            LiveVoice.shared.onIdle = { [weak self] in self?.duck(false) }
             LiveVoice.shared.speak(clean, latest: interrupt)
             return
         }
@@ -584,5 +596,14 @@ final class SelfVoiceSpeaker: NSObject {
     func stop() {
         synth.stopSpeaking(at: .immediate)
         LiveVoice.shared.stop()
+        duck(false)
+    }
+
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        if !s.isSpeaking && !LiveVoice.shared.busy { duck(false) }
+    }
+
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        if !s.isSpeaking && !LiveVoice.shared.busy { duck(false) }
     }
 }
