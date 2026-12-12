@@ -34,7 +34,7 @@ The prototype exists to retire those three risks.
 | Visuals for sighted players | SpriteKit (top-down) to start | 3D (SceneKit/RealityKit) can come much later |
 | Saves | `Codable` → JSON file (or SwiftData later) | |
 
-Minimum target suggestion: **iOS 17**.
+Minimum target suggestion: **iOS 18**.
 
 ---
 
@@ -167,7 +167,7 @@ Career, upgrades, and company management start only after M6 feels good.
 
 1. Do you have a Mac with Xcode and an iPhone for device testing? (VoiceOver and haptics
    can't be meaningfully tested in the Simulator.)
-2. Minimum iOS version — OK with iOS 17?
+2. Minimum iOS version — OK with iOS 18?
 3. Sighted visuals: simple top-down 2D first, or is 3D important early?
 4. Do you have blind / VoiceOver-using playtesters? (Strongly recommended from M2.)
 5. Engine sounds: record/license real truck audio, or synthesize? (Biggest impact on "feel".)
