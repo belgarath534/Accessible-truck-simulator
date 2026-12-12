@@ -1,6 +1,10 @@
 Version 1.5 test build.
 
 New:
+- Self-voicing: Settings, "Self-voicing when VoiceOver is off" (also in the welcome setup). Turn VoiceOver off and the game reads every menu itself: swipe right/left to move, double tap to choose, swipe up/down to change a setting, two-finger swipe left to go back. Paused: two-finger double tap or two-finger swipe up resumes.
+- Voice Pack: Settings, Voice Pack. Download Kokoro (326 MB) once, then pick from nine voices (Lewis by default) and hear each one. Please report any crash or slowdown while it talks.
+- Numbers read naturally: "$1,250" is "1,250 dollars", mph is "miles per hour".
+- The game now needs iOS 18.
 - Cars and bikes: Garage, Cars and Bikes tab. Family Car, Sports Car, Pickup, Motorcycle and Four-Wheeler. They run courier jobs.
 - Taxi fares (Family Car): passengers chat, complain about hard braking and fast curves, and tip for a smooth ride.
 - Street Race (Online Race menu, in the Sports Car or on the Motorcycle) against a fast Robo Rick.
