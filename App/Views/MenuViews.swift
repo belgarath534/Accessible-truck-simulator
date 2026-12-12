@@ -446,6 +446,8 @@ struct SettingsView: View {
                     Text("Game voice").tag(SpeechOutput.gameVoice)
                     Text("Through VoiceOver").tag(SpeechOutput.voiceOver)
                 }
+                NavigationLink("Voice Pack: a natural voice (Kokoro)") { VoicePackView() }
+                    .accessibilityHint("Download a natural voice that reads the game, and choose from nine voices.")
                 Toggle("Self-voicing when VoiceOver is off", isOn: $settings.selfVoicing)
                     .accessibilityHint("Play the whole game with VoiceOver off. The game reads its own menus: swipe right and left to move, double tap to choose, two-finger swipe left to go back. Driving works as always.")
                 Toggle("Vibration", isOn: $settings.haptics)
@@ -525,6 +527,9 @@ struct CreditsView: View {
             }
             Section("Voices") {
                 Text("The dispatcher, the radio DJ and the CB truckers speak with Piper, an open-source voice maker, using the public-domain voices Kristin and Joe.")
+            }
+            Section("Voice Pack") {
+                Text("Kokoro-82M by hexgrad, Apache 2.0 license, run with ONNX Runtime by Microsoft (MIT). Pronunciation by MisakiSwift (Apache 2.0) and MLX by Apple (MIT).")
             }
             Section("Sound") {
                 Text("Engine, starter, shutdown and air brake sounds were made with ElevenLabs Sound Effects. Road noise, rumble strips, lane guidance beeps and indicator clicks are generated live in the game.")

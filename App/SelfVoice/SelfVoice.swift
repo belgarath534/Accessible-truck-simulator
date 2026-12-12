@@ -211,7 +211,7 @@ final class SelfVoice: NSObject {
         var target: NSObject? = focused?.element
         while let t = target {
             if t.accessibilityPerformEscape() { afterBack(); return }
-            target = (t as? UIView)?.superview ?? (t.accessibilityContainer as? NSObject)
+            target = (t as? UIView)?.superview ?? SelfVoice.container(of: t)
         }
         // Then the app's own navigation: a cover on top closes, or the page goes back.
         if let top = topController(), let nav = deepestNavigation(top), nav.viewControllers.count > 1 {
@@ -276,7 +276,7 @@ final class SelfVoice: NSObject {
         var e: NSObject? = element
         while let x = e {
             if let v = x as? UIView { return v }
-            e = x.accessibilityContainer as? NSObject
+            e = SelfVoice.container(of: x)
         }
         return nil
     }
@@ -329,6 +329,14 @@ final class SelfVoice: NSObject {
             }
         }
         speaker.say("That can't be pressed.")
+    }
+
+    /// What holds an accessibility element (SwiftUI's elements answer this even though NSObject doesn't declare it).
+    static func container(of element: NSObject) -> NSObject? {
+        if let el = element as? UIAccessibilityElement { return el.accessibilityContainer as? NSObject }
+        let selector = NSSelectorFromString("accessibilityContainer")
+        guard element.responds(to: selector) else { return nil }
+        return element.perform(selector)?.takeUnretainedValue() as? NSObject
     }
 
     private func topController() -> UIViewController? {
@@ -464,19 +472,33 @@ final class SelfVoiceView: UIView {
     }
 }
 
-/// The self-voice's own voice: the phone's speech, with your VoiceOver voice and rate when you've set them.
-/// (The Voice Pack plugs in here later.)
+/// The self-voice's own voice: the Voice Pack when it's on, otherwise the phone's speech with your VoiceOver
+/// voice and rate when you've set them.
 final class SelfVoiceSpeaker: NSObject {
     private let synth = AVSpeechSynthesizer()
 
     func say(_ text: String, interrupt: Bool = true) {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
+        if VoicePack.shared.speaking {
+            synth.stopSpeaking(at: .immediate)
+            LiveVoice.shared.fallback = { [weak self] line in self?.phone(line, interrupt: false) }
+            LiveVoice.shared.onIdle = nil
+            LiveVoice.shared.speak(clean, latest: interrupt)
+            return
+        }
+        phone(clean, interrupt: interrupt)
+    }
+
+    private func phone(_ clean: String, interrupt: Bool) {
         if interrupt { synth.stopSpeaking(at: .immediate) }
         let u = AVSpeechUtterance(string: clean)
         u.prefersAssistiveTechnologySettings = true
         synth.speak(u)
     }
 
-    func stop() { synth.stopSpeaking(at: .immediate) }
+    func stop() {
+        synth.stopSpeaking(at: .immediate)
+        LiveVoice.shared.stop()
+    }
 }

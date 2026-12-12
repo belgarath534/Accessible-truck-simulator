@@ -8,6 +8,17 @@ options:
 packages:
   SimCore:
     path: Packages/SimCore
+  # The Voice Pack: Kokoro run by ONNX Runtime on the iPhone's CPU, with MisakiSwift for pronunciation
+  # (MLX, its fallback for unknown words, stays on the CPU). The same versions as Dungeon Descent.
+  # ONNX Runtime comes from Dungeon Descent's checksum-locked mirror: Vendor/OnnxRuntimeC.
+  OnnxRuntimeC:
+    path: Vendor/OnnxRuntimeC
+  MLXSwift:
+    url: https://github.com/ml-explore/mlx-swift
+    exactVersion: 0.29.1
+  MisakiSwift:
+    url: https://github.com/mlalma/MisakiSwift
+    exactVersion: 1.0.5
 targets:
   TruckSim:
     type: application
@@ -16,6 +27,21 @@ targets:
       - App
     dependencies:
       - package: SimCore
+      - package: OnnxRuntimeC
+        product: OnnxRuntimeC
+      - package: MLXSwift
+        product: MLX
+      - package: MisakiSwift
+        product: MisakiSwift
+        # A dynamic library: copied into the app, or it can't start.
+        embed: true
+    postBuildScripts:
+      # ONNX Runtime is a static library already linked into the app, but Xcode also copies its framework
+      # folder into the app, and the App Store refuses that copy (ITMS-90208).
+      - name: Remove ONNX Runtime's framework copy
+        basedOnDependencyAnalysis: false
+        script: |
+          rm -rf "${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/onnxruntime.framework"
     entitlements:
       path: App/TruckSim.entitlements
       properties:

@@ -47,6 +47,17 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     func speak(_ text: String, priority: SpeechPriority = .normal) {
+        // The Voice Pack (Kokoro) reads the game in place of the phone's voice or VoiceOver's.
+        if VoicePack.shared.speaking {
+            let live = LiveVoice.shared
+            if priority == .low && live.busy { return }
+            onCaption?(text)
+            onSpeakingChanged?(true)
+            live.onIdle = { [weak self] in self?.onSpeakingChanged?(false) }
+            live.fallback = { [weak self] line in self?.speakWithPhone(line, priority: .normal) }
+            live.speak(text, latest: priority == .high)
+            return
+        }
         if output == .voiceOver && UIAccessibility.isVoiceOverRunning {
             let attributed = NSAttributedString(
                 string: text,
@@ -57,6 +68,10 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
             UIAccessibility.post(notification: .announcement, argument: attributed)
             return
         }
+        speakWithPhone(text, priority: priority, caption: true)
+    }
+
+    private func speakWithPhone(_ text: String, priority: SpeechPriority, caption: Bool = false) {
         switch priority {
         case .high:
             synthesizer.stopSpeaking(at: .immediate)
@@ -65,7 +80,7 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
         case .normal:
             break
         }
-        onCaption?(text)
+        if caption { onCaption?(text) }
         let utterance = AVSpeechUtterance(string: text)
         utterance.prefersAssistiveTechnologySettings = true
         synthesizer.speak(utterance)
@@ -73,5 +88,6 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
 
     func stop() {
         synthesizer.stopSpeaking(at: .immediate)
+        if VoicePack.shared.speaking { LiveVoice.shared.stop() }
     }
 }
