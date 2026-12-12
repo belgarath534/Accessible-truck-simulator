@@ -214,7 +214,7 @@ struct RaceLobbyView: View {
                     career.recordRaceWin()
                 }
             }
-            UIAccessibility.post(notification: .announcement, argument: headline)
+            SelfVoice.announce(headline)
         }
         .fullScreenCover(item: $driving, onDismiss: {
             mine = DuelResults.shared.last

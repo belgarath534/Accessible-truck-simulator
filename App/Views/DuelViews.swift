@@ -166,7 +166,7 @@ struct DuelPlayView: View {
         DuelResults.shared.last = nil
         duel = d
         if d.isOver {
-            UIAccessibility.post(notification: .announcement, argument: d.spokenResults)
+            SelfVoice.announce(d.spokenResults)
         }
         focus()
     }

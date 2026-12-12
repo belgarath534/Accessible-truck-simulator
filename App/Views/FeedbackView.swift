@@ -80,7 +80,7 @@ struct FeedbackView: View {
             sending = false
             if ok { message = "" }
             status = ok ? "Sent. Thank you!" : "Couldn't send. Check your connection and try again."
-            UIAccessibility.post(notification: .announcement, argument: ok ? "Feedback sent. Thank you!" : status)
+            SelfVoice.announce(ok ? "Feedback sent. Thank you!" : status)
         }
     }
 }

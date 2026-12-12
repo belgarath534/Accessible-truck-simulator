@@ -446,6 +446,8 @@ struct SettingsView: View {
                     Text("Game voice").tag(SpeechOutput.gameVoice)
                     Text("Through VoiceOver").tag(SpeechOutput.voiceOver)
                 }
+                Toggle("Self-voicing when VoiceOver is off", isOn: $settings.selfVoicing)
+                    .accessibilityHint("Play the whole game with VoiceOver off. The game reads its own menus: swipe right and left to move, double tap to choose, two-finger swipe left to go back. Driving works as always.")
                 Toggle("Vibration", isOn: $settings.haptics)
                 VStack(alignment: .leading) {
                     Text("Game volume")
@@ -670,7 +672,7 @@ struct GarageView: View {
                 Button {
                     preview.stop()
                     tab = t
-                    UIAccessibility.post(notification: .announcement, argument: "\(t.title). " + (t == .extras
+                    SelfVoice.announce("\(t.title). " + (t == .extras
                         ? "The Horn Shop and snow chains."
                         : "\(t.list.count) to choose from."))
                 } label: {

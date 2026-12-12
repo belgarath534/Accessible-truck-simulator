@@ -18,6 +18,13 @@ final class AppSettings: ObservableObject {
     /// Shift gears yourself: three-finger swipe right and left (X and Z on a keyboard, stick clicks on a controller).
     @Published var manualGearbox: Bool { didSet { defaults.set(manualGearbox, forKey: "manualGearbox") } }
     @Published var speechOutput: SpeechOutput { didSet { defaults.set(speechOutput.rawValue, forKey: "speechOutput") } }
+    /// Self-voicing: with VoiceOver off, the game reads its own menus and takes VoiceOver-style gestures.
+    @Published var selfVoicing: Bool {
+        didSet {
+            defaults.set(selfVoicing, forKey: "selfVoicing")
+            SelfVoice.shared.enabled = selfVoicing
+        }
+    }
     @Published var haptics: Bool { didSet { defaults.set(haptics, forKey: "haptics") } }
     @Published var volume: Double { didSet { defaults.set(volume, forKey: "volume") } }
     /// 1.5: lane guidance, the drop-off beacon and the backup alarm, separate from the game volume.
@@ -72,6 +79,7 @@ final class AppSettings: ObservableObject {
         announceGears = d.bool(forKey: "announceGears")
         manualGearbox = d.bool(forKey: "manualGearbox")
         speechOutput = SpeechOutput(rawValue: d.string(forKey: "speechOutput") ?? "") ?? .gameVoice
+        selfVoicing = d.bool(forKey: "selfVoicing")
         haptics = d.object(forKey: "haptics") as? Bool ?? true
         let gameVolume = d.object(forKey: "volume") as? Double ?? 0.8
         volume = gameVolume

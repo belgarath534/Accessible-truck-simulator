@@ -28,6 +28,10 @@ struct TruckSimApp: App {
             .onChange(of: settings.menuOrientation) { _, orientation in OrientationLock.menus(orientation) }
             .onAppear {
                 OrientationLock.menus(settings.menuOrientation)
+                if !ScreenshotMode.isOn {
+                    SelfVoice.shared.enabled = settings.selfVoicing
+                    SelfVoice.shared.start()
+                }
                 // Store screenshots show a player who has finished the tutorial.
                 if ScreenshotMode.isOn { settings.tutorialDone = true }
                 GameCenter.shared.onAuthenticated = { [career] in career.syncGameCenter() }

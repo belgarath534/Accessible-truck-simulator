@@ -78,14 +78,22 @@ struct DrivingScreen: View {
         .onAppear {
             OrientationLock.driving()
             controller.start()
+            // Self-voicing steps aside while driving: the game's own gestures and voice take over.
+            SelfVoice.shared.resume = nil
+            SelfVoice.shared.driving = true
         }
         .onDisappear {
             controller.stop()
             OrientationLock.menus(controller.settings.menuOrientation)
+            SelfVoice.shared.resume = nil
+            SelfVoice.shared.driving = false
         }
         // The pause menu and the results are menus: they face the way menus do; driving turns sideways again.
         .onChange(of: controller.isPaused || controller.finished != nil) { _, inMenu in
             if inMenu { OrientationLock.menus(controller.settings.menuOrientation) } else { OrientationLock.driving() }
+            // Paused: self-voicing reads the pause menu, and a two-finger swipe up or down resumes.
+            SelfVoice.shared.resume = controller.isPaused && controller.finished == nil ? { controller.resume() } : nil
+            SelfVoice.shared.driving = !inMenu
         }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
@@ -168,6 +176,8 @@ struct PauseMenuView: View {
             .padding()
         }
         .accessibilityAction(.escape, resume)
+        // VoiceOver's two-finger double tap resumes too.
+        .accessibilityAction(.magicTap, resume)
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focused = true }
         }
