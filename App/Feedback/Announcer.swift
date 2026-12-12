@@ -48,7 +48,7 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
 
     func speak(_ text: String, priority: SpeechPriority = .normal) {
         // The Voice Pack (Kokoro) reads the game in place of the phone's voice or VoiceOver's.
-        if VoicePack.shared.speaking {
+        if VoicePack.shared.speaking && output != .voiceOver {
             let live = LiveVoice.shared
             if priority == .low && live.busy { return }
             onCaption?(text)

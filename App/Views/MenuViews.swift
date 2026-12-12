@@ -460,8 +460,33 @@ struct ControlsHelpView: View {
     }
 }
 
+/// Which voice reads the game: the phone's voice, the Voice Pack's Kokoro voice, or VoiceOver itself.
+enum ReadingVoice: Hashable { case phone, kokoro, voiceOver }
+
 struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
+    @ObservedObject private var pack = VoicePack.shared
+
+    /// One choice for who reads the game, kept in step with the Speech setting and the Voice Pack switch.
+    private var readingVoice: Binding<ReadingVoice> {
+        Binding(get: {
+            if settings.speechOutput == .voiceOver { return .voiceOver }
+            return pack.on && pack.state == .ready ? .kokoro : .phone
+        }, set: { choice in
+            switch choice {
+            case .phone: settings.speechOutput = .gameVoice; pack.on = false
+            case .kokoro: settings.speechOutput = .gameVoice; pack.on = true
+            case .voiceOver: settings.speechOutput = .voiceOver; pack.on = false
+            }
+        })
+    }
+
+    private var readingOptions: [(ReadingVoice, String)] {
+        var o: [(ReadingVoice, String)] = [(.phone, "Phone voice")]
+        if pack.state == .ready { o.append((.kokoro, "Kokoro voice: \(pack.voice.name)")) }
+        o.append((.voiceOver, "Through VoiceOver"))
+        return o
+    }
 
     private static let assistFooter = "Steering assist Low, Medium or High: steering moves the truck sideways, and when you let go the truck eases back to the middle of your lane (most with High). Curves push you toward the outside, so steer into them, harder when you're faster. Leaving the road slowly puts you on the gravel shoulder; leaving it fast is a crash. Off: realistic steering, much harder by ear."
     private static let accessibilityFooter = "Driving buttons work with Voice Control (say \"Tap Faster\"), Switch Control and Full Keyboard Access. Faster and Slower change your speed by 10 and hold it, like cruise control; Steer Left and Steer Right nudge the truck. They turn on by themselves when Switch Control is running. Captions start on if Closed Captions is on in your iPhone's Accessibility settings. The driving screen also follows Larger Text, Increase Contrast and Reduce Motion."
@@ -493,8 +518,8 @@ struct SettingsView: View {
                 SVToggle("Call out speed", isOn: $settings.announceSpeed)
                 SVToggle("Manual gearbox", isOn: $settings.manualGearbox, hint: "Shift yourself: three-finger swipe right to shift up, left to shift down. X and Z on a keyboard, stick clicks on a controller. Songs move to four-finger swipes.")
                 SVToggle("Announce gear changes", isOn: $settings.announceGears)
-                SVPicker("Speech", selection: $settings.speechOutput,
-                         options: [(.gameVoice, "Game voice"), (.voiceOver, "Through VoiceOver")])
+                SVPicker("Voice that reads the game", selection: readingVoice, options: readingOptions,
+                         hint: pack.state == .ready ? "" : "Download the Voice Pack below to add the Kokoro voices.")
                 SVNavLink("Voice Pack: a natural voice (Kokoro)", hint: "Download a natural voice that reads the game, and choose from nine voices.") { VoicePackView() }
                 SVToggle("Self-voicing when VoiceOver is off", isOn: $settings.selfVoicing, hint: "Play the whole game with VoiceOver off. The game reads its own menus: swipe right and left to move, double tap to choose, two-finger swipe left to go back. Driving works as always.")
                 SVToggle("Vibration", isOn: $settings.haptics)

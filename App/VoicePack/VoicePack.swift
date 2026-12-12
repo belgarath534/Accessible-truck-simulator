@@ -252,6 +252,12 @@ final class LiveVoice {
         get { let v = UserDefaults.standard.float(forKey: "voicePackSpeed"); return v > 0 ? v : 1.1 }
         set { UserDefaults.standard.set(newValue, forKey: "voicePackSpeed") }
     }
+    /// How loud the Voice Pack is, 0 to 1. Above half it's boosted past full scale (with a soft limiter), so it can be
+    /// heard over the radio and rain; the phone's own voice can't be made louder than full.
+    static var voiceVolume: Double {
+        get { UserDefaults.standard.object(forKey: "voicePackVolume") as? Double ?? 0.8 }
+        set { UserDefaults.standard.set(newValue, forKey: "voicePackVolume") }
+    }
     /// Keep up: a new line replaces what hasn't been said yet, so the voice talks about what's happening now.
     static var keepUp: Bool {
         get { UserDefaults.standard.object(forKey: "voicePackKeepUp") as? Bool ?? true }
@@ -284,7 +290,8 @@ final class LiveVoice {
         let gen = generation
         let parts = Self.sentences(clean)
         pending += parts.count
-        let volume = Float(min(1, UserDefaults.standard.object(forKey: "volume") as? Double ?? 0.9) * 1.1)
+        let volume = Float(min(1, (UserDefaults.standard.object(forKey: "volume") as? Double ?? 0.9) * 1.1))
+        let gain = Float(Self.voiceVolume * 2)
         worker.run { [weak self] in
             for p in parts {
                 guard let self else { return }
@@ -298,7 +305,7 @@ final class LiveVoice {
                         self.idleIfDone()
                         return
                     }
-                    self.queue.append(Self.wav(samples))
+                    self.queue.append(Self.wav(samples, gain: gain))
                     if !self.playing { self.next(volume: volume) }
                 }
             }
@@ -344,8 +351,9 @@ final class LiveVoice {
         }
     }
 
-    /// 16-bit mono WAV at 24 kHz.
-    static func wav(_ samples: [Float]) -> Data {
+    /// 16-bit mono WAV at 24 kHz, made `gain` times louder. Loud peaks are rounded off (tanh) instead of clipped,
+    /// so a boosted voice stays clear.
+    static func wav(_ samples: [Float], gain: Float = 1) -> Data {
         var d = Data()
         func u32(_ v: UInt32) { var x = v.littleEndian; d.append(Data(bytes: &x, count: 4)) }
         func u16(_ v: UInt16) { var x = v.littleEndian; d.append(Data(bytes: &x, count: 2)) }
@@ -354,7 +362,11 @@ final class LiveVoice {
         d.append(contentsOf: Array("fmt ".utf8)); u32(16); u16(1); u16(1); u32(24000); u32(48000); u16(2); u16(16)
         d.append(contentsOf: Array("data".utf8)); u32(bytes)
         var pcm = [Int16](repeating: 0, count: samples.count)
-        for i in samples.indices { pcm[i] = Int16(max(-1, min(1, samples[i])) * 32767) }
+        for i in samples.indices {
+            var x = samples[i] * gain
+            if gain > 1 { x = tanh(x) }
+            pcm[i] = Int16(max(-1, min(1, x)) * 32767)
+        }
         pcm.withUnsafeBufferPointer { d.append(Data(buffer: $0)) }
         return d
     }

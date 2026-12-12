@@ -5,6 +5,12 @@ struct VoicePackView: View {
     @ObservedObject private var pack = VoicePack.shared
     @State private var speed = LiveVoice.speed
     @State private var keepUp = LiveVoice.keepUp
+    @State private var volume = LiveVoice.voiceVolume
+
+    private func sample(_ v: VoicePack.Voice) {
+        LiveVoice.shared.stop()
+        LiveVoice.shared.speak("Hi, I'm \(v.name). Engine running. Turn left in 300 meters. You earned $1,250.", test: true)
+    }
 
     var body: some View {
         List {
@@ -20,7 +26,9 @@ struct VoicePackView: View {
                 case .checking:
                     EmptyView()
                 case .ready:
-                    SVToggle("Use the Voice Pack", isOn: $pack.on, font: .title3.bold())
+                    SVPicker("Read the game with", selection: $pack.on,
+                             options: [(true, "Kokoro voice: \(pack.voice.name)"), (false, "Phone voice")])
+                        .font(.title3.bold())
                 }
             } footer: {
                 SVText(Self.about)
@@ -28,18 +36,39 @@ struct VoicePackView: View {
 
             if pack.state == .ready {
                 Section {
-                    SVPicker("Voice", selection: $pack.voiceID,
-                             options: VoicePack.voices.map { ($0.id, "\($0.name), \($0.about)") })
-                    SVButton("Hear this voice") {
-                        LiveVoice.shared.stop()
-                        LiveVoice.shared.speak("Hi, I'm \(pack.voice.name). Engine running. Turn left in 300 meters. You earned $1,250.", test: true)
+                    ForEach(VoicePack.voices) { v in
+                        let chosen = v.id == pack.voiceID
+                        Button {
+                            pack.voiceID = v.id
+                            sample(v)
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(v.name).font(.headline)
+                                    Text(v.about).font(.subheadline)
+                                }
+                                Spacer()
+                                if chosen { Image(systemName: "checkmark").accessibilityHidden(true) }
+                            }
+                        }
+                        .foregroundStyle(.primary)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(v.name), \(v.about)")
+                        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : [.isButton])
+                        .modifier(SVItemModifier(label: "\(v.name), \(v.about)", value: chosen ? "selected" : "",
+                                                 hint: "Double tap to choose this voice and hear it.", role: "button",
+                                                 traits: .button, activate: { pack.voiceID = v.id; sample(v) },
+                                                 increment: nil, decrement: nil))
                     }
+                    SVSlider("Voice volume", value: $volume, hint: "Turn it up to hear the voice over the radio and rain. Above half, the voice is boosted louder than normal.")
+                        .onChange(of: volume) { _, v in LiveVoice.voiceVolume = v }
+                    SVButton("Hear the volume") { sample(pack.voice) }
                     SVPicker("Speed", selection: $speed, options: LiveVoice.speeds)
                         .onChange(of: speed) { _, v in LiveVoice.speed = v }
                     SVToggle("Keep up", isOn: $keepUp, hint: "A new line replaces what the voice hasn't said yet, so it always talks about what's happening now.")
                         .onChange(of: keepUp) { _, v in LiveVoice.keepUp = v }
                 } header: {
-                    SVHeader("Voice")
+                    SVHeader("Choose a voice: double tap one to hear it")
                 }
                 if let report = pack.report {
                     Section { SVText(report) }
