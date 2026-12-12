@@ -1,0 +1,29 @@
+name: Self-voice probe
+
+# Checks, in the iPhone simulator with VoiceOver off, that the game can read and press its own SwiftUI
+# controls (the base of the self-voiced navigator).
+on:
+  push:
+    paths: ["tools/selfvoice-probe/**", "App/SelfVoice/AXCollector.swift", ".github/workflows/selfvoice-probe.yml"]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: tools/selfvoice-probe
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Run the probe test in the simulator
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9]+[A-Za-z ]*\(' | sed 's/ *($//')
+          echo "Simulator: $SIM"
+          xcodebuild test -project SelfVoiceProbe.xcodeproj -scheme ProbeApp \
+            -destination "platform=iOS Simulator,name=$SIM" CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "PROBE|VoiceOver running|error|failed|passed|Test Case" | head -150
