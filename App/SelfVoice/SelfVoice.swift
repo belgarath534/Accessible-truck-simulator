@@ -25,6 +25,29 @@ final class SelfVoice: NSObject {
             if !driving { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.refresh(announceChange: true) } }
         }
     }
+    /// Where the keyboard is, while it's up (touches there go to it).
+    private(set) var keyboardFrame: CGRect = .zero {
+        didSet { (window as? PassThroughWindow)?.keyboardFrame = keyboardFrame }
+    }
+
+    /// A text field was double tapped.
+    func startedTyping() {
+        speaker.say("Editing. The keyboard is in the bottom half of the screen; type or use dictation. Each letter is said back. Two-finger swipe left when you're done.")
+    }
+
+    /// Says back what was typed into a text field.
+    func echoTyping(old: String, new: String, editing: Bool) {
+        guard editing, isActive else { return }
+        if new.count > old.count, new.hasPrefix(old) {
+            let added = String(new.dropFirst(old.count))
+            speaker.say(added == " " ? "space" : added)
+        } else if new.count < old.count, old.hasPrefix(new) {
+            speaker.say("deleted " + String(old.dropFirst(new.count)))
+        } else if new != old {
+            speaker.say(new.isEmpty ? "empty" : new)
+        }
+    }
+
     /// Set while a drive is paused: resumes it.
     var resume: (() -> Void)?
 
@@ -50,6 +73,18 @@ final class SelfVoice: NSObject {
                                                queue: .main) { [weak self] _ in self?.update() }
         NotificationCenter.default.addObserver(forName: UIScene.didActivateNotification, object: nil,
                                                queue: .main) { [weak self] _ in self?.update() }
+        // The keyboard: touches on it go straight to it, so you can type (or dictate).
+        NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil,
+                                               queue: .main) { [weak self] n in
+            let f = (n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue ?? .zero
+            self?.keyboardFrame = f.minY >= UIScreen.main.bounds.maxY - 1 ? .zero : f
+        }
+        NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil,
+                                               queue: .main) { [weak self] _ in
+            guard let self, self.keyboardFrame != .zero else { return }
+            self.keyboardFrame = .zero
+            if self.window != nil { self.speaker.say("Keyboard closed.") }
+        }
         update()
     }
 
@@ -233,6 +268,11 @@ final class SelfVoice: NSObject {
     func back() {
         speaker.stop()
         if let resume { resume(); return }
+        // Typing: close the keyboard first.
+        if keyboardFrame != .zero {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            return
+        }
         // An alert: its Cancel (or only) button.
         if let alert {
             if let cancel = alert.actions.first(where: { $0.style == .cancel }) ?? (alert.actions.count == 1 ? alert.actions.first : nil) {
@@ -399,7 +439,10 @@ final class SelfVoice: NSObject {
 
 /// A window that only keeps the touches its layer wants.
 final class PassThroughWindow: UIWindow {
+    var keyboardFrame: CGRect = .zero
+
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if keyboardFrame != .zero, keyboardFrame.contains(convert(point, to: nil)) { return nil }
         let hit = super.hitTest(point, with: event)
         return hit === rootViewController?.view && (rootViewController?.view as? SelfVoiceView)?.passThrough == true ? nil : hit
     }

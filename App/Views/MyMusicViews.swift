@@ -40,41 +40,41 @@ struct RadioSourceSection: View {
     @State private var files: [URL] = MusicPlayer.shared.myFiles
     @State private var appleTitles: [String] = MusicPlayer.shared.appleMusicTitles
     @State private var message: String?
+    /// The self-voice asks before removing a song.
+    @State private var confirmRemove: URL?
 
     var body: some View {
         Section {
-            Picker("Radio plays", selection: $settings.radioSource) {
-                ForEach(RadioSource.allCases, id: \.self) { Text($0.label).tag($0) }
-            }
+            SVPicker("Radio plays", selection: $settings.radioSource, options: RadioSource.allCases.map { ($0, $0.label) })
             switch settings.radioSource {
             case .gameRadio:
                 EmptyView()
             case .myFiles:
-                Button("Add Music Files") { showingImporter = true }
-                    .accessibilityHint("Pick MP3, M4A or WAV files from the Files app, iCloud Drive or other storage. They're copied into the game.")
+                SVButton("Add Music Files", hint: "Pick MP3, M4A or WAV files from the Files app, iCloud Drive or other storage. They're copied into the game.") { showingImporter = true }
                 ForEach(files, id: \.self) { url in
                     Text(url.deletingPathExtension().lastPathComponent)
+                        .svButton(url.deletingPathExtension().lastPathComponent, hint: "Double tap to remove this song from the radio.") { confirmRemove = url }
                         .swipeActions {
                             Button("Remove", role: .destructive) { remove(url) }
                         }
                         .accessibilityAction(named: "Remove") { remove(url) }
                 }
             case .appleMusic:
-                Button(appleTitles.isEmpty ? "Choose Songs from Apple Music" : "Choose Different Songs") { chooseAppleMusic() }
-                    .accessibilityHint("Pick songs from your music library to play on the truck radio.")
-                ForEach(Array(appleTitles.enumerated()), id: \.offset) { Text($0.element) }
+                SVButton(appleTitles.isEmpty ? "Choose Songs from Apple Music" : "Choose Different Songs",
+                         hint: "Pick songs from your music library to play on the truck radio.") { chooseAppleMusic() }
+                ForEach(Array(appleTitles.enumerated()), id: \.offset) { SVText($0.element) }
             }
         } header: {
-            Text("Truck radio")
+            SVHeader("Truck radio")
         } footer: {
             switch settings.radioSource {
             case .gameRadio:
-                Text("The game's own songs, with the Big Rig Radio DJ between them.")
+                SVText("The game's own songs, with the Big Rig Radio DJ between them.")
             case .myFiles:
-                Text(files.isEmpty ? "No files yet: add some, or the radio stays quiet." :
+                SVText(files.isEmpty ? "No files yet: add some, or the radio stays quiet." :
                         "\(files.count) song\(files.count == 1 ? "" : "s"). Swipe or use the Remove action to take one out. The music gets quieter while the game talks.")
             case .appleMusic:
-                Text("Songs from your library. They need to be downloaded or in your Apple Music subscription. Apple doesn't let games turn this music down, so the game talks over it.")
+                SVText("Songs from your library. They need to be downloaded or in your Apple Music subscription. Apple doesn't let games turn this music down, so the game talks over it.")
             }
         }
         .sheet(isPresented: $showingPicker) {
@@ -90,6 +90,11 @@ struct RadioSourceSection: View {
                 files = MusicPlayer.shared.myFiles
                 message = "Added \(added) song\(added == 1 ? "" : "s") to the truck radio."
             }
+        }
+        .alert("Remove \(confirmRemove?.deletingPathExtension().lastPathComponent ?? "this song") from the radio?",
+               isPresented: Binding(get: { confirmRemove != nil }, set: { if !$0 { confirmRemove = nil } })) {
+            Button("Remove", role: .destructive) { if let url = confirmRemove { remove(url) } }
+            Button("Keep", role: .cancel) {}
         }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}

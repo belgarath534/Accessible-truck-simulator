@@ -9,17 +9,18 @@ struct CareerStatsView: View {
     var body: some View {
         List {
             Section {
-                ForEach(career.state.statsLines(units: settings.units), id: \.self) { Text($0) }
+                ForEach(career.state.statsLines(units: settings.units), id: \.self) { SVText($0) }
             }
             Section {
-                Text(career.state.raceStatus())
-                Text(career.state.streakDays > 0
+                SVText(career.state.raceStatus())
+                SVText(career.state.streakDays > 0
                      ? "Daily streak: \(career.state.streakDays) day\(career.state.streakDays == 1 ? "" : "s")."
                      : "No daily streak yet. Deliver a load today to start one.")
             } header: {
-                Text("This week")
+                SVHeader("This week")
             }
         }
         .navigationTitle("Career Stats")
+        .svScreen("Career Stats")
     }
 }

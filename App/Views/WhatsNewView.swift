@@ -14,6 +14,9 @@ enum Changelog {
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
         Version(number: "1.5", title: "Cars, Bikes and More", items: [
+            "Self-voicing: play the whole game with VoiceOver off. Turn on Self-voicing in Settings (or in the welcome setup) and the game reads every menu by itself: swipe right and left to move, double tap to choose, swipe up and down to change a setting, and two-finger swipe left to go back. When paused, a two-finger double tap or two-finger swipe up resumes the drive. Driving works exactly as before. Thanks for the idea!",
+            "The Voice Pack: a natural voice for everything the game says, made right on your phone by Kokoro. Download it once in Settings, Voice Pack (326 megabytes), then choose from nine voices, including Lewis from Dungeon Descent. It works without internet, and you can hear each voice before you pick it.",
+            "Numbers and money are read more naturally: $1,250 is read as 1,250 dollars, and mph as miles per hour.",
             "New vehicles: a Family Car, a Sports Car, a Pickup, a Motorcycle and a Four-Wheeler, each with its own engine sound, speed, brakes and handling. Find them in the Garage's new Cars and Bikes tab. Thanks for the idea!",
             "Cars, bikes and four-wheelers run courier jobs: parcels, documents, pizza, flowers and medicine. Pickups also haul hay, firewood and moving boxes. They drive past weigh stations and pull up without backing into a dock, and each has its own horn.",
             "The Garage has tabs now: Trucks, Cars and Bikes, and Extras for the Horn Shop and snow chains.",

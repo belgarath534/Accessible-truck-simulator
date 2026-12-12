@@ -9,59 +9,54 @@ struct VoicePackView: View {
     var body: some View {
         List {
             Section {
-                Text(status)
+                SVText(status)
                 switch pack.state {
                 case .unsupported:
                     EmptyView()
                 case .notDownloaded, .failed:
-                    Button("Download the Voice Pack, 326 megabytes") { pack.download() }
-                        .font(.title3.bold())
+                    SVButton("Download the Voice Pack, 326 megabytes", font: .title3.bold()) { pack.download() }
                 case .downloading:
-                    Button("Cancel the download", role: .destructive) { pack.cancel() }
+                    SVButton("Cancel the download", role: .destructive) { pack.cancel() }
                 case .checking:
                     EmptyView()
                 case .ready:
-                    Toggle("Use the Voice Pack", isOn: $pack.on)
-                        .font(.title3.bold())
+                    SVToggle("Use the Voice Pack", isOn: $pack.on, font: .title3.bold())
                 }
             } footer: {
-                Text("A natural voice that reads everything the game says, made on your phone by Kokoro, the same engine as Dungeon Descent's narrator Lewis. It downloads once (326 megabytes, Wi-Fi is best) and then works without internet. Without it, the game uses your phone's voice.")
+                SVText(Self.about)
             }
 
             if pack.state == .ready {
                 Section {
-                    Picker("Voice", selection: $pack.voiceID) {
-                        ForEach(VoicePack.voices) { v in
-                            Text("\(v.name), \(v.about)").tag(v.id)
-                        }
-                    }
-                    Button("Hear this voice") {
+                    SVPicker("Voice", selection: $pack.voiceID,
+                             options: VoicePack.voices.map { ($0.id, "\($0.name), \($0.about)") })
+                    SVButton("Hear this voice") {
                         LiveVoice.shared.stop()
                         LiveVoice.shared.speak("Hi, I'm \(pack.voice.name). Engine running. Turn left in 300 meters. You earned $1,250.", test: true)
                     }
-                    Picker("Speed", selection: $speed) {
-                        ForEach(LiveVoice.speeds, id: \.0) { s in Text(s.1).tag(s.0) }
-                    }
-                    .onChange(of: speed) { _, v in LiveVoice.speed = v }
-                    Toggle("Keep up", isOn: $keepUp)
+                    SVPicker("Speed", selection: $speed, options: LiveVoice.speeds)
+                        .onChange(of: speed) { _, v in LiveVoice.speed = v }
+                    SVToggle("Keep up", isOn: $keepUp, hint: "A new line replaces what the voice hasn't said yet, so it always talks about what's happening now.")
                         .onChange(of: keepUp) { _, v in LiveVoice.keepUp = v }
-                        .accessibilityHint("A new line replaces what the voice hasn't said yet, so it always talks about what's happening now.")
                 } header: {
-                    Text("Voice")
+                    SVHeader("Voice")
                 }
                 if let report = pack.report {
-                    Section { Text(report) }
+                    Section { SVText(report) }
                 }
                 Section {
-                    Button("Delete the Voice Pack", role: .destructive) { pack.delete() }
+                    SVButton("Delete the Voice Pack", role: .destructive) { pack.delete() }
                 } footer: {
-                    Text("Frees 326 megabytes. You can download it again any time.")
+                    SVText("Frees 326 megabytes. You can download it again any time.")
                 }
             }
         }
         .navigationTitle("Voice Pack")
+        .svScreen("Voice Pack")
         .onAppear { pack.refresh() }
     }
+
+    private static let about = "A natural voice that reads everything the game says, made on your phone by Kokoro, the same engine as Dungeon Descent's narrator Lewis. It downloads once (326 megabytes, Wi-Fi is best) and then works without internet. Without it, the game uses your phone's voice."
 
     private var status: String {
         switch pack.state {

@@ -11,24 +11,25 @@ struct AchievementsView: View {
     var body: some View {
         List {
             Section {
-                Text("\(earnedCount) of \(Achievement.allCases.count) earned.")
+                SVText("\(earnedCount) of \(Achievement.allCases.count) earned.")
                     .font(.title3.bold())
                 if gameCenter.isAuthenticated {
-                    Button("Open Game Center") { gameCenter.showDashboard(.achievements) }
-                    Button("Leaderboards") { gameCenter.showDashboard(.leaderboards) }
+                    SVButton("Open Game Center") { gameCenter.showDashboard(.achievements) }
+                    SVButton("Leaderboards") { gameCenter.showDashboard(.leaderboards) }
                 } else {
-                    Text("Sign in to Game Center in the Settings app to compare with friends. Achievements are saved in the game either way.")
+                    SVText("Sign in to Game Center in the Settings app to compare with friends. Achievements are saved in the game either way.")
                         .font(.footnote)
                 }
             }
-            Section("Earned") {
+            SVSection("Earned") {
                 ForEach(Achievement.allCases.filter { career.state.has($0) }, id: \.self) { row($0, earned: true) }
             }
-            Section("Not yet") {
+            SVSection("Not yet") {
                 ForEach(Achievement.allCases.filter { !career.state.has($0) }, id: \.self) { row($0, earned: false) }
             }
         }
         .navigationTitle("Achievements")
+        .svScreen("Achievements")
     }
 
     private func row(_ a: Achievement, earned: Bool) -> some View {
@@ -38,5 +39,6 @@ struct AchievementsView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(a.title), \(earned ? "earned" : "not yet earned"). \(a.detail)")
+        .svText("\(a.title), \(earned ? "earned" : "not yet earned"). \(a.detail)")
     }
 }

@@ -8,41 +8,35 @@ struct RaceMenuView: View {
     var body: some View {
         List {
             Section {
-                NavigationLink("Create a Race") { RaceSetupView(mode: .create) }
-                    .font(.title2.bold())
-                    .accessibilityHint("Pick the route and get a room code to give your friend.")
-                NavigationLink("Join a Race") { RaceJoinView() }
-                    .font(.title2)
-                    .accessibilityHint("Enter the room code your friend gave you.")
+                SVNavLink("Create a Race", hint: "Pick the route and get a room code to give your friend.", font: .title2.bold()) { RaceSetupView(mode: .create) }
+                SVNavLink("Join a Race", hint: "Enter the room code your friend gave you.", font: .title2) { RaceJoinView() }
             } header: {
-                Text("Race a friend")
+                SVHeader("Race a friend")
             } footer: {
-                Text("You both drive the same route at the same time, each in your own truck. The game tells you who's ahead, and when the other truck is near you can hear it, pass it, or bump into it. Fastest time wins, and each crash adds 15 seconds. Both players need Game Center and an internet connection.")
+                SVText("You both drive the same route at the same time, each in your own truck. The game tells you who's ahead, and when the other truck is near you can hear it, pass it, or bump into it. Fastest time wins, and each crash adds 15 seconds. Both players need Game Center and an internet connection.")
             }
             Section {
-                NavigationLink("Race \(RaceBot.name)") { RaceSetupView(mode: .practice) }
-                    .accessibilityHint("A practice race against a computer driver. No internet needed.")
+                SVNavLink("Race \(RaceBot.name)", hint: "A practice race against a computer driver. No internet needed.") { RaceSetupView(mode: .practice) }
             } header: {
-                Text("Practice")
+                SVHeader("Practice")
             }
             Section {
                 if streetVehicle {
-                    NavigationLink("Street Race against \(RaceBot.name)") { RaceSetupView(mode: .street) }
-                        .font(.title2)
-                        .accessibilityHint("\(RaceBot.name) brings his fastest car. No internet needed.")
+                    SVNavLink("Street Race against \(RaceBot.name)", hint: "\(RaceBot.name) brings his fastest car. No internet needed.", font: .title2) { RaceSetupView(mode: .street) }
                 } else {
-                    Text("Street races are for the sports car and the motorcycle. Buy one in the Garage's Cars and Bikes tab, and drive it.")
+                    SVText("Street races are for the sports car and the motorcycle. Buy one in the Garage's Cars and Bikes tab, and drive it.")
                 }
             } header: {
-                Text("Street Race")
+                SVHeader("Street Race")
             } footer: {
-                if career.state.streetRacesWon > 0 { Text("Street races won: \(career.state.streetRacesWon).") }
+                if career.state.streetRacesWon > 0 { SVText("Street races won: \(career.state.streetRacesWon).") }
             }
             if career.state.racesWon > 0 {
-                Section { Text("Online races won: \(career.state.racesWon).") }
+                Section { SVText("Online races won: \(career.state.racesWon).") }
             }
         }
         .navigationTitle("Online Race")
+        .svScreen("Online Race")
     }
 
     /// Street races need the sports car or the motorcycle.
@@ -69,41 +63,34 @@ struct RaceSetupView: View {
 
     var body: some View {
         Form {
-            Section("Route") {
-                Picker("From", selection: $from) {
-                    ForEach(towns, id: \.id) { Text($0.name).tag($0.id) }
-                }
-                Picker("To", selection: $to) {
-                    ForEach(towns.filter { $0.id != from }, id: \.id) { Text($0.name).tag($0.id) }
-                }
+            SVSection("Route") {
+                SVPicker("From", selection: $from, options: towns.map { ($0.id, $0.name) })
+                SVPicker("To", selection: $to, options: towns.filter { $0.id != from }.map { ($0.id, $0.name) })
                 if mode != .street {
-                    Picker("Cargo", selection: $cargoName) {
-                        ForEach(Cargo.catalog, id: \.name) { Text($0.name).tag($0.name) }
-                    }
+                    SVPicker("Cargo", selection: $cargoName, options: Cargo.catalog.map { ($0.name, $0.name) })
                 }
-                if let job = setup?.job { Text("Distance: \(settings.units.distance(job.distance)).") }
+                if let job = setup?.job { SVText("Distance: \(settings.units.distance(job.distance)).") }
             }
             if mode == .practice {
                 Section {
-                    Picker("\(RaceBot.name)'s speed", selection: $level) {
-                        ForEach(RaceBot.Level.allCases, id: \.self) { Text($0.name).tag($0) }
-                    }
+                    SVPicker("\(RaceBot.name)'s speed", selection: $level, options: RaceBot.Level.allCases.map { ($0, $0.name) })
                 } footer: {
-                    Text("Easy and Normal drive slower and crash once on the way. Hard is fast and never crashes.")
+                    SVText("Easy and Normal drive slower and crash once on the way. Hard is fast and never crashes.")
                 }
             }
             if mode == .street {
                 Section {
-                    Text("\(RaceBot.name) drives a tuned street car this time: much faster than his truck, and he never crashes. You'll need to stay near the top of your speed. Each crash adds 15 seconds.")
+                    SVText("\(RaceBot.name) drives a tuned street car this time: much faster than his truck, and he never crashes. You'll need to stay near the top of your speed. Each crash adds 15 seconds.")
                 }
             }
             Section {
-                Button(mode == .create ? "Create Race" : mode == .street ? "Start Street Race" : "Start Practice Race") { start() }
+                SVButton(mode == .create ? "Create Race" : mode == .street ? "Start Street Race" : "Start Practice Race") { start() }
                     .font(.title2.bold())
                     .disabled(setup?.job == nil)
             }
         }
         .navigationTitle(mode == .create ? "Create a Race" : mode == .street ? "Street Race" : "Practice Race")
+        .svScreen(mode == .create ? "Create a Race" : mode == .street ? "Street Race" : "Practice Race")
         .onAppear {
             if from.isEmpty { from = career.state.currentTown }
             if to.isEmpty || to == from { to = towns.first { $0.id != from }?.id ?? "" }
@@ -149,17 +136,22 @@ struct RaceJoinView: View {
                 TextField("Room code", text: $text)
                     .keyboardType(.numberPad)
                     .focused($focused)
-                    .accessibilityHint("The four numbers your friend got when they created the race.")
-                Button("Join Race") {
+                    .modifier(SVItemModifier(label: "Room code", value: text.isEmpty ? "empty" : text,
+                                             hint: "The four numbers your friend got when they created the race. Double tap to type.",
+                                             role: "text field", traits: [],
+                                             activate: { focused = true; SelfVoice.shared.startedTyping() }, increment: nil, decrement: nil))
+                    .onChange(of: text) { old, new in SelfVoice.shared.echoTyping(old: old, new: new, editing: focused) }
+                SVButton("Join Race") {
                     if let code = RaceCode.parse(text) { link = RaceLink(code: code, creator: false, setup: nil) }
                 }
                 .font(.title2.bold())
                 .disabled(RaceCode.parse(text) == nil)
             } footer: {
-                Text("Your friend creates the race and tells you the four-number room code. You'll drive the route they picked.")
+                SVText("Your friend creates the race and tells you the four-number room code. You'll drive the route they picked.")
             }
         }
         .navigationTitle("Join a Race")
+        .svScreen("Join a Race")
         .onAppear { focused = true }
         .navigationDestination(item: Binding(get: { link.map(LinkBox.init) }, set: { link = $0?.link })) { box in
             RaceLobbyView(link: box.link) { link = nil }
@@ -181,17 +173,17 @@ struct RaceLobbyView: View {
     var body: some View {
         List {
             Section {
-                Text(headline)
+                SVText(headline)
                     .font(.title2.bold())
                     .accessibilityFocused($focused)
-                ForEach(details, id: \.self) { Text($0) }
+                ForEach(details, id: \.self) { SVText($0) }
             }
             Section {
                 if link.phase == .ready {
-                    Button("Start Race") { startDriving() }
+                    SVButton("Start Race") { startDriving() }
                         .font(.title2.bold())
                 }
-                Button(link.phase == .finished ? "Done" : "Leave") {
+                SVButton(link.phase == .finished ? "Done" : "Leave") {
                     link.leave()
                     close()
                 }
@@ -199,11 +191,15 @@ struct RaceLobbyView: View {
         }
         .navigationTitle(link.isStreet ? "Street Race" : link.isPractice ? "Practice Race" : "Online Race")
         .navigationBarBackButtonHidden(true)
+        .svScreen(link.isStreet ? "Street Race" : link.isPractice ? "Practice Race" : "Online Race")
         .onAppear {
             if !link.isPractice { link.findMatch() }
             focusSoon()
         }
-        .onChange(of: link.phase) { _, _ in focusSoon() }
+        .onChange(of: link.phase) { _, _ in
+            focusSoon()
+            if SelfVoice.shared.isActive { SelfVoice.announce(headline) }
+        }
         .onChange(of: outcome) { _, new in
             guard let new, !announcedOutcome else { return }
             announcedOutcome = true

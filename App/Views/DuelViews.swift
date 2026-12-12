@@ -21,39 +21,35 @@ struct DuelSetupView: View {
         Form {
             Section {
                 Stepper("Players: \(playerCount)", value: $playerCount, in: 2...Duel.maxPlayers)
+                    .svAdjustable("Players: \(playerCount)", value: "", up: { playerCount = min(Duel.maxPlayers, playerCount + 1) },
+                                  down: { playerCount = max(2, playerCount - 1) })
                 ForEach(0..<playerCount, id: \.self) { i in
-                    TextField("Player \(i + 1) name", text: binding(i))
+                    SVTextField("Player \(i + 1) name", text: binding(i))
                         .textInputAutocapitalization(.words)
-                        .accessibilityLabel("Player \(i + 1) name")
                 }
             } header: {
-                Text("Players")
+                SVHeader("Players")
             } footer: {
-                Text("Everyone drives on this phone, one after another.")
+                SVText("Everyone drives on this phone, one after another.")
             }
-            Section("Route") {
-                Picker("From", selection: $from) {
-                    ForEach(towns, id: \.id) { Text($0.name).tag($0.id) }
-                }
-                Picker("To", selection: $to) {
-                    ForEach(towns.filter { $0.id != from }, id: \.id) { Text($0.name).tag($0.id) }
-                }
-                Picker("Cargo", selection: $cargoName) {
-                    ForEach(Cargo.catalog, id: \.name) { Text($0.name).tag($0.name) }
-                }
+            SVSection("Route") {
+                SVPicker("From", selection: $from, options: towns.map { ($0.id, $0.name) })
+                SVPicker("To", selection: $to, options: towns.filter { $0.id != from }.map { ($0.id, $0.name) })
+                SVPicker("Cargo", selection: $cargoName, options: Cargo.catalog.map { ($0.name, $0.name) })
                 if let job = makeJob() {
-                    Text("Distance: \(settings.units.distance(job.distance)).")
+                    SVText("Distance: \(settings.units.distance(job.distance)).")
                 }
             }
             Section {
-                Button("Start Duel") { start() }
+                SVButton("Start Duel") { start() }
                     .font(.title2.bold())
                     .disabled(makeJob() == nil)
             } footer: {
-                Text("Same route, same traffic, same weather for everyone. The clock starts when you start moving and stops at the drop-off. Fastest time wins, and each crash adds \(Int(Duel.crashPenalty)) seconds. Uses the truck you drive in the Garage, in new condition with a full tank. Nothing is paid or saved to your career.")
+                SVText("Same route, same traffic, same weather for everyone. The clock starts when you start moving and stops at the drop-off. Fastest time wins, and each crash adds \(Int(Duel.crashPenalty)) seconds. Uses the truck you drive in the Garage, in new condition with a full tank. Nothing is paid or saved to your career.")
             }
         }
         .navigationTitle("Duel Mode")
+        .svScreen("Duel Mode")
         .onAppear(perform: setUp)
         .navigationDestination(isPresented: $showDuel) {
             DuelPlayView(duel: $duel, close: { showDuel = false })
@@ -103,44 +99,43 @@ struct DuelPlayView: View {
             if let duel {
                 if let player = duel.current {
                     Section {
-                        Text("Pass the phone to \(player.name).")
+                        SVText("Pass the phone to \(player.name).")
                             .font(.title.bold())
                             .accessibilityFocused($focused)
-                        Text("Player \(duel.turn + 1) of \(duel.players.count). \(duel.job.cargo.name) from \(duel.job.originName ?? "") to \(duel.job.destinationName ?? "").")
+                        SVText("Player \(duel.turn + 1) of \(duel.players.count). \(duel.job.cargo.name) from \(duel.job.originName ?? "") to \(duel.job.destinationName ?? "").")
                         if let best = duel.standings.first, let total = best.total {
-                            Text("Time to beat: \(Duel.clock(total)), by \(best.name).")
+                            SVText("Time to beat: \(Duel.clock(total)), by \(best.name).")
                         }
-                        Button("Start \(player.name)'s Turn") { startTurn() }
+                        SVButton("Start \(player.name)'s Turn") { startTurn() }
                             .font(.title2.bold())
                     }
                 } else {
                     Section {
-                        Text(duel.winner.map { "\($0.name) wins!" } ?? (duel.standings.contains { $0.total != nil } ? "It's a tie!" : "Nobody finished."))
+                        SVText(duel.winner.map { "\($0.name) wins!" } ?? (duel.standings.contains { $0.total != nil } ? "It's a tie!" : "Nobody finished."))
                             .font(.largeTitle.bold())
                             .accessibilityFocused($focused)
                         ForEach(Array(duel.standings.enumerated()), id: \.offset) { i, entry in
-                            Text("\(i + 1). " + Duel.line(entry))
+                            SVText("\(i + 1). " + Duel.line(entry))
                         }
                     } header: {
-                        Text("Results")
+                        SVHeader("Results")
                     }
                     Section {
-                        Button("Rematch, Same Route") { rematch() }
-                            .font(.title2.bold())
-                            .accessibilityHint("Same players and route, new traffic.")
-                        Button("New Duel", action: close)
+                        SVButton("Rematch, Same Route", hint: "Same players and route, new traffic.", font: .title2.bold()) { rematch() }
+                        SVButton("New Duel", action: close)
                     }
                 }
                 if !duel.isOver, duel.standings.count > 0 {
-                    Section("So far") {
+                    SVSection("So far") {
                         ForEach(Array(duel.standings.enumerated()), id: \.offset) { i, entry in
-                            Text("\(i + 1). " + Duel.line(entry))
+                            SVText("\(i + 1). " + Duel.line(entry))
                         }
                     }
                 }
             }
         }
         .navigationTitle("Duel")
+        .svScreen("Duel")
         .navigationBarBackButtonHidden(duel.map { $0.turn > 0 && !$0.isOver } ?? false)
         .onAppear { focus() }
         .fullScreenCover(item: $driving, onDismiss: finishTurn) { mode in

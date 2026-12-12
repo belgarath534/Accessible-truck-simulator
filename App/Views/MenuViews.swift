@@ -31,7 +31,7 @@ struct MainMenuView: View {
     @EnvironmentObject private var career: CareerStore
     @State private var drive: DriveMode?
     /// The pages opened from the main menu, so the self-voice can open them too.
-    @State private var path: [MenuPage] = []
+    @State private var path = NavigationPath()
     @State private var showingJobs = false
     @State private var driverReport: String?
     /// A new drive picked while a saved drive exists: asks first.
@@ -172,6 +172,7 @@ struct MainMenuView: View {
             }
             .navigationTitle("Truck Sim")
             .svScreen("Main menu")
+            .svNavigationRoutes()
             .navigationDestination(for: MenuPage.self) { page in
                 switch page {
                 case .jobBoard: JobBoardView { job in start(.job(job)) }
@@ -192,6 +193,7 @@ struct MainMenuView: View {
             .onAppear { atMainMenu = true }
             .onDisappear { atMainMenu = false }
         }
+        .environment(\.svPush, { path.append($0) })
         .sheet(isPresented: Binding(get: { showWhatsNew }, set: { if !$0 { settings.whatsNewSeen = Changelog.current } })) {
             NavigationStack { WhatsNewView { settings.whatsNewSeen = Changelog.current } }
         }
@@ -255,68 +257,66 @@ struct JobBoardView: View {
         List {
             Section {
                 if career.truck.trailers > 1 {
-                    Text("You're driving the Road Train: two trailers, so every job carries double the cargo and pays 60 percent more.")
+                    SVText("You're driving the Road Train: two trailers, so every job carries double the cargo and pays 60 percent more.")
                 }
                 let level = career.state.reputationLevel
-                Text("Reputation: \(level.title), \(career.state.reputation) points.")
+                SVText("Reputation: \(level.title), \(career.state.reputation) points.")
                     .font(.headline)
                 if let next = level.next {
-                    Text("\(next.threshold - career.state.reputation) more points to \(next.title). Deliver on time, without crashes, and stop on the mark to earn more.")
+                    SVText("\(next.threshold - career.state.reputation) more points to \(next.title). Deliver on time, without crashes, and stop on the mark to earn more.")
                 }
                 if level < .respected {
-                    Text(level < .reliable ? "Oversize loads and contracts open at Reliable. Hazmat opens at Respected."
+                    SVText(level < .reliable ? "Oversize loads and contracts open at Reliable. Hazmat opens at Respected."
                                            : "Hazmat loads open at Respected.")
                 }
             }
             Section {
                 let challenge = career.state.weeklyChallenge()
                 if career.state.weeklyDone() {
-                    Text("Done! You won \(Phrases.money(challenge.prize)) this week. A new challenge starts on Monday.")
+                    SVText("Done! You won \(Phrases.money(challenge.prize)) this week. A new challenge starts on Monday.")
                 } else {
-                    Text("\(challenge.description) \(career.state.weeklyProgress()) of \(challenge.target) so far. Prize: \(Phrases.money(challenge.prize)). A new challenge starts every Monday.")
+                    SVText("\(challenge.description) \(career.state.weeklyProgress()) of \(challenge.target) so far. Prize: \(Phrases.money(challenge.prize)). A new challenge starts every Monday.")
                 }
             } header: {
-                Text("This week's challenge")
+                SVHeader("This week's challenge")
             }
             Section {
-                Text(career.state.raceStatus())
-                Text("Daily streak: the first delivery each day pays a bonus, and more for every day in a row, up to \(Phrases.money(CareerState.streakBonus(days: 7))). Your streak: \(career.state.streakDays) day\(career.state.streakDays == 1 ? "" : "s").")
+                SVText(career.state.raceStatus())
+                SVText("Daily streak: the first delivery each day pays a bonus, and more for every day in a row, up to \(Phrases.money(CareerState.streakBonus(days: 7))). Your streak: \(career.state.streakDays) day\(career.state.streakDays == 1 ? "" : "s").")
             } header: {
-                Text("Race with \(Rival.name)")
+                SVHeader("Race with \(Rival.name)")
             }
             if let mission = career.state.nextStoryMission {
                 Section {
                     if mission.from == career.state.currentTown {
-                        Text("\(mission.title) is first on the board. Deliver it on time for a \(Phrases.money(mission.bonus)) story bonus.")
+                        SVText("\(mission.title) is first on the board. Deliver it on time for a \(Phrases.money(mission.bonus)) story bonus.")
                     } else {
-                        Text("\(mission.title) is waiting for you in \(WorldMap.standard.node(mission.from)?.name ?? "another town"). Drive there with a job or Free Drive to start it.")
+                        SVText("\(mission.title) is waiting for you in \(WorldMap.standard.node(mission.from)?.name ?? "another town"). Drive there with a job or Free Drive to start it.")
                     }
                 } header: {
-                    Text("Story mission \(mission.id) of \(StoryMission.all.count)")
+                    SVHeader("Story mission \(mission.id) of \(StoryMission.all.count)")
                 }
             } else if let locked = career.state.lockedStoryMission {
                 Section {
-                    Text("The next story mission, \(locked.title), opens when you're \(locked.level.title).")
+                    SVText("The next story mission, \(locked.title), opens when you're \(locked.level.title).")
                 } header: {
-                    Text("Story mission \(locked.id) of \(StoryMission.all.count)")
+                    SVHeader("Story mission \(locked.id) of \(StoryMission.all.count)")
                 }
             }
             if let contract = career.state.contract {
                 Section {
-                    Text("\(contract.client): \(contract.cargoName.lowercased()), \(contract.done) of \(contract.total) delivered. Bonus when all are on time: \(Phrases.money(contract.bonus)).")
-                    Text("The contract job is first on the board. A late delivery breaks the contract.")
-                    Button("Give Up the Contract", role: .destructive) { confirmAbandon = true }
-                        .accessibilityHint("Costs 15 reputation points.")
+                    SVText("\(contract.client): \(contract.cargoName.lowercased()), \(contract.done) of \(contract.total) delivered. Bonus when all are on time: \(Phrases.money(contract.bonus)).")
+                    SVText("The contract job is first on the board. A late delivery breaks the contract.")
+                    SVButton("Give Up the Contract", role: .destructive, hint: "Costs 15 reputation points.") { confirmAbandon = true }
                 } header: {
-                    Text("Your contract")
+                    SVHeader("Your contract")
                 }
             } else if let offer = career.state.contractOffer {
                 Section {
-                    Text("\(offer.client) wants \(offer.total) loads of \(offer.cargoName.lowercased()) delivered, each on time. Bonus: \(Phrases.money(offer.bonus)) on top of the pay.")
-                    Button("Accept the Contract") { career.acceptContract() }
-                        .accessibilityHint("Its first job goes to the top of the board. A late delivery breaks the contract and costs reputation.")
+                    SVText("\(offer.client) wants \(offer.total) loads of \(offer.cargoName.lowercased()) delivered, each on time. Bonus: \(Phrases.money(offer.bonus)) on top of the pay.")
+                    SVButton("Accept the Contract", hint: "Its first job goes to the top of the board. A late delivery breaks the contract and costs reputation.") { career.acceptContract() }
                 } header: {
-                    Text("Contract offer")
+                    SVHeader("Contract offer")
                 }
             }
             Section {
@@ -332,30 +332,29 @@ struct JobBoardView: View {
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(phrases.job(job) + " " + fuelText(job))
-                    .accessibilityHint("Starts this delivery.")
+                    .svButton(phrases.job(job) + " " + fuelText(job), hint: "Starts this delivery.") { start(job) }
                 }
             } header: {
-                Text("Available jobs")
+                SVHeader("Available jobs")
             } footer: {
-                Text("Heavy loads accelerate slowly and need more room to brake. Fragile loads are damaged more by crashes. Urgent loads have tighter time limits but pay more.")
+                SVText("Heavy loads accelerate slowly and need more room to brake. Fragile loads are damaged more by crashes. Urgent loads have tighter time limits but pay more.")
             }
             Section {
                 let cost = career.state.yardFillCost(for: career.baseTruck)
                 let electric = career.truck.isElectric
-                Text("\(electric ? "Battery" : "Fuel"): \(Int((career.fuelLiters / career.truck.fuelCapacityLiters * 100).rounded())) percent.")
+                SVText("\(electric ? "Battery" : "Fuel"): \(Int((career.fuelLiters / career.truck.fuelCapacityLiters * 100).rounded())) percent.")
                 if cost > 0 {
-                    Button("\(electric ? "Charge" : "Fill Up") at the Yard for \(Phrases.money(cost))") {
+                    SVButton("\(electric ? "Charge" : "Fill Up") at the Yard for \(Phrases.money(cost))", hint: "Truck stops on the road are cheaper.") {
                         _ = career.fillAtYard(career.baseTruck)
                     }
-                    .accessibilityHint("Truck stops on the road are cheaper.")
                 }
             }
             Section {
-                Button("Get New Jobs") { career.refreshBoard() }
-                    .accessibilityHint("Replaces all three jobs with new ones.")
+                SVButton("Get New Jobs", hint: "Replaces all three jobs with new ones.") { career.refreshBoard() }
             }
         }
         .navigationTitle("Job Board")
+        .svScreen("Job Board")
         .confirmationDialog("Give up the contract with \(career.state.contract?.client ?? "this client")? You lose 15 reputation points and the bonus.",
                             isPresented: $confirmAbandon, titleVisibility: .visible) {
             Button("Give Up the Contract", role: .destructive) { career.abandonContract() }
@@ -369,212 +368,181 @@ struct ControlsHelpView: View {
 
     var body: some View {
         List {
-            Section("Driving") {
+            SVSection("Driving") {
                 switch settings.steeringMode {
                 case .tilt:
-                    Text("Hold the phone sideways, at any angle: upright, tilted back or flat. Lower the right end to steer right, the left end to steer left. However you hold it when you start the engine counts as straight (and again when you resume from pause), and small tilts you hold without meaning to slowly become the new straight, so the truck doesn't creep across the lane.")
-                    Text("Hold anywhere on the right half of the screen to accelerate. The longer you hold, the harder you press.")
-                    Text("Hold anywhere on the left half of the screen to brake.")
+                    SVText("Hold the phone sideways, at any angle: upright, tilted back or flat. Lower the right end to steer right, the left end to steer left. However you hold it when you start the engine counts as straight (and again when you resume from pause), and small tilts you hold without meaning to slowly become the new straight, so the truck doesn't creep across the lane.")
+                    SVText("Hold anywhere on the right half of the screen to accelerate. The longer you hold, the harder you press.")
+                    SVText("Hold anywhere on the left half of the screen to brake.")
                 case .joystick:
-                    Text("Put one finger anywhere and keep it down. Slide up to accelerate, down to brake, left or right to steer. Lift your finger to coast and straighten the wheel.")
-                    Text("Cruise control: once you're at the speed you want, tap once with one finger, even with another finger still steering. The truck holds that speed while you steer, and small slides up or down don't change it. Slide up firmly to go faster for a moment. Tap again, or slide down firmly to brake, to turn it off.")
+                    SVText("Put one finger anywhere and keep it down. Slide up to accelerate, down to brake, left or right to steer. Lift your finger to coast and straighten the wheel.")
+                    SVText("Cruise control: once you're at the speed you want, tap once with one finger, even with another finger still steering. The truck holds that speed while you steer, and small slides up or down don't change it. Slide up firmly to go faster for a moment. Tap again, or slide down firmly to brake, to turn it off.")
                 }
-                Text("You can change between tilt and joystick steering in Settings.")
+                SVText("You can change between tilt and joystick steering in Settings.")
             }
-            Section("Gestures") {
+            SVSection("Gestures") {
                 ForEach(GestureMap.help, id: \.self) { item in
                     VStack(alignment: .leading) {
-                        Text(item.gesture).font(.headline)
-                        Text(item.action)
+                        SVText(item.gesture).font(.headline)
+                        SVText(item.action)
                     }
                     .accessibilityElement(children: .combine)
                 }
             }
-            Section("What you will hear") {
-                Text("The engine gets louder and higher as RPM rises, and you'll hear a hiss on each gear change.")
-                Text("Drifting toward the edge of your lane: soft beeps in that ear, faster and higher the further you drift.")
-                Text("Too far: a rumble strip on that side, with strong vibration. Go further and you leave the road and crash.")
-                Text("Curves are announced ahead of time with a suggested speed. In a curve you must steer, or the truck drifts to the outside.")
-                Text("Speed is called out every 10 kilometers or miles per hour.")
-                Text("On a Practice Drive you hear the distance left at 10, 5, 2 and 1 kilometers. At 400 meters you're told to slow down; stop at the drop-off to finish. The three-finger tap also tells you the distance left, and the pause menu shows how far you've driven, how far is left, your time and crashes.")
+            SVSection("What you will hear") {
+                SVText("The engine gets louder and higher as RPM rises, and you'll hear a hiss on each gear change.")
+                SVText("Drifting toward the edge of your lane: soft beeps in that ear, faster and higher the further you drift.")
+                SVText("Too far: a rumble strip on that side, with strong vibration. Go further and you leave the road and crash.")
+                SVText("Curves are announced ahead of time with a suggested speed. In a curve you must steer, or the truck drifts to the outside.")
+                SVText("Speed is called out every 10 kilometers or miles per hour.")
+                SVText("On a Practice Drive you hear the distance left at 10, 5, 2 and 1 kilometers. At 400 meters you're told to slow down; stop at the drop-off to finish. The three-finger tap also tells you the distance left, and the pause menu shows how far you've driven, how far is left, your time and crashes.")
             }
-            Section("Money and jobs") {
-                Text("The Job Board offers three deliveries. Each one tells you the cargo, distance, pay, time limit and weight. Drive to the drop-off and stop there to deliver.")
-                Text("Bonuses: 10 percent for arriving on time, 10 percent for no crashes, and 5 percent for a perfect stop. Being late takes money off, and each crash damages the cargo: 5 percent of the pay, 10 percent for fragile cargo, never more than 40 percent.")
-                Text("Heavy cargo makes the truck slower to speed up and longer to stop, and it burns more fuel.")
-                Text("In the last 150 meters before the drop-off you'll hear a beacon, like a parking sensor: the beeps get faster as you get closer and turn into a steady tone right at the drop-off. Stop there for the perfect-stop bonus. If you go past it, the beeps drop lower.")
-                Text("While driving a job, the three-finger tap tells you the distance and time left. You'll hear reminders at 5 minutes and 1 minute.")
-                Text("Free Drive pays a little for every kilometer. Pause and choose End Drive and Get Paid, or Quit to Main Menu, which also pays. Each crash costs a repair fee.")
+            SVSection("Money and jobs") {
+                SVText("The Job Board offers three deliveries. Each one tells you the cargo, distance, pay, time limit and weight. Drive to the drop-off and stop there to deliver.")
+                SVText("Bonuses: 10 percent for arriving on time, 10 percent for no crashes, and 5 percent for a perfect stop. Being late takes money off, and each crash damages the cargo: 5 percent of the pay, 10 percent for fragile cargo, never more than 40 percent.")
+                SVText("Heavy cargo makes the truck slower to speed up and longer to stop, and it burns more fuel.")
+                SVText("In the last 150 meters before the drop-off you'll hear a beacon, like a parking sensor: the beeps get faster as you get closer and turn into a steady tone right at the drop-off. Stop there for the perfect-stop bonus. If you go past it, the beeps drop lower.")
+                SVText("While driving a job, the three-finger tap tells you the distance and time left. You'll hear reminders at 5 minutes and 1 minute.")
+                SVText("Free Drive pays a little for every kilometer. Pause and choose End Drive and Get Paid, or Quit to Main Menu, which also pays. Each crash costs a repair fee.")
             }
-            Section("The map and GPS") {
-                Text("Seven places: Millbrook, your home yard; Cedar Falls in lumber country, up the mountain Highway 9; Ridgeport, a port town; Ironton, with its mines and steel mill; Bayview, with its farms; Silver Lake, a lake town in the mountains, up Highway 21 from Cedar Falls or Ridge Road from Ridgeport; and Central Junction, where Interstate 40 meets the roads to Ridgeport and Ironton.")
-                Text("Interstate 40 is fast, with a 100 kilometer per hour limit and gentle curves. Country roads are 80 with more curves. Mountain roads are 60 with sharp curves. Towns are 50: you'll hear when you enter and leave them.")
-                Text("On a job, the GPS tells you each turn at 1 kilometer and again at 300 meters. Signal left or right before the junction to turn, or no signal to go straight. Take a wrong turn and the GPS recalculates a new route.")
-                Text("In Free Drive, the GPS lists the choices before each junction. The three-finger tap tells you what's ahead, and a three-finger swipe down tells you what's around you: traffic, deer, hills, weigh stations and the weather.")
-                Text("After a delivery you're in the destination town, and the Job Board shows jobs from there.")
+            SVSection("The map and GPS") {
+                SVText("Seven places: Millbrook, your home yard; Cedar Falls in lumber country, up the mountain Highway 9; Ridgeport, a port town; Ironton, with its mines and steel mill; Bayview, with its farms; Silver Lake, a lake town in the mountains, up Highway 21 from Cedar Falls or Ridge Road from Ridgeport; and Central Junction, where Interstate 40 meets the roads to Ridgeport and Ironton.")
+                SVText("Interstate 40 is fast, with a 100 kilometer per hour limit and gentle curves. Country roads are 80 with more curves. Mountain roads are 60 with sharp curves. Towns are 50: you'll hear when you enter and leave them.")
+                SVText("On a job, the GPS tells you each turn at 1 kilometer and again at 300 meters. Signal left or right before the junction to turn, or no signal to go straight. Take a wrong turn and the GPS recalculates a new route.")
+                SVText("In Free Drive, the GPS lists the choices before each junction. The three-finger tap tells you what's ahead, and a three-finger swipe down tells you what's around you: traffic, deer, hills, weigh stations and the weather.")
+                SVText("After a delivery you're in the destination town, and the Job Board shows jobs from there.")
             }
-            Section("Traffic and lanes") {
-                Text("Roads have two lanes. You drive in the right one. On country and mountain roads the left lane is oncoming traffic; on Interstate 40 the left lane goes your way and is for passing.")
-                Text("You hear each vehicle in 3D: oncoming traffic comes at you on your left, rushes past and fades behind. Drift over the center line with someone coming and they honk, and you'll hear Oncoming traffic, get back in your lane. Hitting them is a crash.")
-                Text("Slower vehicles appear ahead in your lane: you'll hear Slow pickup ahead, with its distance and speed. Slow down behind it, or pass. To pass, signal left and steer into the left lane, then signal right and steer back. On two-lane roads only pass when you can't hear oncoming traffic.")
-                Text("The lane beeps guide you to the lane you mean to be in: your own, or the left lane after you signal left. Traffic can be turned off in Settings.")
+            SVSection("Traffic and lanes") {
+                SVText("Roads have two lanes. You drive in the right one. On country and mountain roads the left lane is oncoming traffic; on Interstate 40 the left lane goes your way and is for passing.")
+                SVText("You hear each vehicle in 3D: oncoming traffic comes at you on your left, rushes past and fades behind. Drift over the center line with someone coming and they honk, and you'll hear Oncoming traffic, get back in your lane. Hitting them is a crash.")
+                SVText("Slower vehicles appear ahead in your lane: you'll hear Slow pickup ahead, with its distance and speed. Slow down behind it, or pass. To pass, signal left and steer into the left lane, then signal right and steer back. On two-lane roads only pass when you can't hear oncoming traffic.")
+                SVText("The lane beeps guide you to the lane you mean to be in: your own, or the left lane after you signal left. Traffic can be turned off in Settings.")
             }
-            Section("Police and speed limits") {
-                Text("Police cars park in every town and along the interstate and country roads. Not every spot has a cop every time. When you pass one you'll hear a police radio crackle.")
-                Text("Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, the fine is much bigger.")
-                Text("Tickets come off your pay. The dashboard, two-finger double tap, tells you the speed limit where you are.")
+            SVSection("Police and speed limits") {
+                SVText("Police cars park in every town and along the interstate and country roads. Not every spot has a cop every time. When you pass one you'll hear a police radio crackle.")
+                SVText("Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, the fine is much bigger.")
+                SVText("Tickets come off your pay. The dashboard, two-finger double tap, tells you the speed limit where you are.")
             }
-            Section("Fuel and truck stops") {
-                Text("Fuel stays in your truck between drives. A full tank lasts about an hour of driving. The dashboard, two-finger double tap, says how far your fuel will take you.")
-                Text("Truck stops are on Interstate 40 and the longer country roads, and there are three on the practice loop. When your fuel is under half you'll hear one coming, and the three-finger tap always tells you the distance to the next one.")
-                Text("To fill up: signal right before the truck stop and slow below 50 kilometers or 30 miles per hour as you reach it. Stop at the pump and wait while it fills. Press the gas to leave early.")
-                Text("You're warned at a quarter tank and at 10 percent. If you run out, a tow truck takes you to the next truck stop for $150 and puts in a quarter tank. That costs 2 minutes too. The Job Board tells you if you have enough fuel for each job.")
-                Text("Fuel at truck stops costs less than filling up at your yard in the Garage. Fuel and tow costs come off your pay.")
+            SVSection("Fuel and truck stops") {
+                SVText("Fuel stays in your truck between drives. A full tank lasts about an hour of driving. The dashboard, two-finger double tap, says how far your fuel will take you.")
+                SVText("Truck stops are on Interstate 40 and the longer country roads, and there are three on the practice loop. When your fuel is under half you'll hear one coming, and the three-finger tap always tells you the distance to the next one.")
+                SVText("To fill up: signal right before the truck stop and slow below 50 kilometers or 30 miles per hour as you reach it. Stop at the pump and wait while it fills. Press the gas to leave early.")
+                SVText("You're warned at a quarter tank and at 10 percent. If you run out, a tow truck takes you to the next truck stop for $150 and puts in a quarter tank. That costs 2 minutes too. The Job Board tells you if you have enough fuel for each job.")
+                SVText("Fuel at truck stops costs less than filling up at your yard in the Garage. Fuel and tow costs come off your pay.")
             }
-            Section("Keyboard and controller") {
-                Text(HardwareInput.keyHelp)
-                Text("In the menus: Command R continues a saved drive, Command F starts Free Drive, Command P a Practice Drive. Return resumes from the pause menu. On the results, Command R drives again and Escape goes to the main menu. With VoiceOver, its keyboard commands work everywhere; without it, turn on Full Keyboard Access in your iPhone's Accessibility settings to move through the menus with Tab and the arrow keys.")
-                Text("Controller: right trigger accelerate, left trigger brake, left stick steer, shoulder buttons for signals, A dashboard, X GPS, Y engine, B horn, Menu pause, D-pad up radio on or off, D-pad left and right to change songs, D-pad down what's around me, right and left stick clicks to shift up and down with the manual gearbox.")
-                Text("Controllers that can vibrate rumble with the engine, the rumble strip, bumps and crashes, the same as the phone. Turn vibration off in Settings if you don't want it.")
+            SVSection("Keyboard and controller") {
+                SVText(HardwareInput.keyHelp)
+                SVText("In the menus: Command R continues a saved drive, Command F starts Free Drive, Command P a Practice Drive. Return resumes from the pause menu. On the results, Command R drives again and Escape goes to the main menu. With VoiceOver, its keyboard commands work everywhere; without it, turn on Full Keyboard Access in your iPhone's Accessibility settings to move through the menus with Tab and the arrow keys.")
+                SVText("Controller: right trigger accelerate, left trigger brake, left stick steer, shoulder buttons for signals, A dashboard, X GPS, Y engine, B horn, Menu pause, D-pad up radio on or off, D-pad left and right to change songs, D-pad down what's around me, right and left stick clicks to shift up and down with the manual gearbox.")
+                SVText("Controllers that can vibrate rumble with the engine, the rumble strip, bumps and crashes, the same as the phone. Turn vibration off in Settings if you don't want it.")
             }
         }
         .navigationTitle("How to Drive")
+        .svScreen("How to Drive")
     }
 }
 
 struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
 
+    private static let assistFooter = "Steering assist Low, Medium or High: steering moves the truck sideways, and when you let go the truck eases back to the middle of your lane (most with High). Curves push you toward the outside, so steer into them, harder when you're faster. Leaving the road slowly puts you on the gravel shoulder; leaving it fast is a crash. Off: realistic steering, much harder by ear."
+    private static let accessibilityFooter = "Driving buttons work with Voice Control (say \"Tap Faster\"), Switch Control and Full Keyboard Access. Faster and Slower change your speed by 10 and hold it, like cruise control; Steer Left and Steer Right nudge the truck. They turn on by themselves when Switch Control is running. Captions start on if Closed Captions is on in your iPhone's Accessibility settings. The driving screen also follows Larger Text, Increase Contrast and Reduce Motion."
+    private static let musicFooter = "While driving, three-finger swipe up turns the radio on or off, and three-finger swipe left or right changes the song. The radio gets quieter whenever the game speaks."
+    private static let screenFooter = "Driving is always sideways. Menus, the pause menu and the results can be upright, sideways, or follow how you hold the phone."
+
     var body: some View {
         Form {
-            Section("Steering") {
-                Picker("Steering method", selection: $settings.steeringMode) {
-                    Text("Tilt the phone").tag(TouchSteeringMode.tilt)
-                    Text("One-finger joystick").tag(TouchSteeringMode.joystick)
-                }
+            Section {
+                SVPicker("Steering method", selection: $settings.steeringMode,
+                         options: [(.tilt, "Tilt the phone"), (.joystick, "One-finger joystick")])
                 if settings.steeringMode == .tilt {
-                    Stepper("Tilt for full lock: \(Int(settings.tiltRange)) degrees", value: $settings.tiltRange, in: 10...60, step: 5)
-                    Toggle("Invert tilt", isOn: $settings.invertTilt)
+                    SVStepper(label: "Tilt for full lock: \(Int(settings.tiltRange)) degrees", value: $settings.tiltRange, range: 10...60, step: 5)
+                    SVToggle("Invert tilt", isOn: $settings.invertTilt)
                 }
-                Picker("Steering assist", selection: $settings.assist) {
-                    Text("Off").tag(SteeringAssist.off)
-                    Text("Low").tag(SteeringAssist.low)
-                    Text("Medium").tag(SteeringAssist.medium)
-                    Text("High").tag(SteeringAssist.high)
-                }
+                SVPicker("Steering assist", selection: $settings.assist,
+                         options: [(.off, "Off"), (.low, "Low"), (.medium, "Medium"), (.high, "High")])
+            } header: {
+                SVHeader("Steering")
             }
             Section {
-                Toggle("Traffic", isOn: $settings.traffic)
-                    .accessibilityHint("Other vehicles on the map's roads. The practice loop never has traffic.")
-                Toggle("Radio voices: dispatcher and CB", isOn: $settings.radioVoices)
-                    .accessibilityHint("The dispatcher calls in at the start of jobs, and other truckers talk on the CB radio.")
-                Toggle("Back into the loading dock", isOn: $settings.docking)
-                    .accessibilityHint("After stopping at a delivery's drop-off, back the trailer into the dock by ear for a bonus.")
-                Toggle("Deer on the road", isOn: $settings.wildlife)
-                    .accessibilityHint("Deer sometimes step onto country and mountain roads, more at night. Honk to scare them off, or slow down.")
-                Toggle("Tiredness and naps", isOn: $settings.tiredness)
-                    .accessibilityHint("On long drives you get tired, and later start to drift. Stop at a truck stop for a quick nap and a well-rested bonus on your next delivery.")
-                Toggle("Weather", isOn: $settings.weather)
-                    .accessibilityHint("Rain and storms on some drives: slippery roads, rain sounds and a pay bonus. Off means clear skies every time.")
-                Toggle("Lane guidance beeps", isOn: $settings.laneGuidanceTone)
-                Toggle("Call out speed", isOn: $settings.announceSpeed)
-                Toggle("Manual gearbox", isOn: $settings.manualGearbox)
-                    .accessibilityHint("Shift yourself: three-finger swipe right to shift up, left to shift down. X and Z on a keyboard, stick clicks on a controller. Songs move to four-finger swipes.")
-                Toggle("Announce gear changes", isOn: $settings.announceGears)
-                Picker("Speech", selection: $settings.speechOutput) {
-                    Text("Game voice").tag(SpeechOutput.gameVoice)
-                    Text("Through VoiceOver").tag(SpeechOutput.voiceOver)
-                }
-                NavigationLink("Voice Pack: a natural voice (Kokoro)") { VoicePackView() }
-                    .accessibilityHint("Download a natural voice that reads the game, and choose from nine voices.")
-                Toggle("Self-voicing when VoiceOver is off", isOn: $settings.selfVoicing)
-                    .accessibilityHint("Play the whole game with VoiceOver off. The game reads its own menus: swipe right and left to move, double tap to choose, two-finger swipe left to go back. Driving works as always.")
-                Toggle("Vibration", isOn: $settings.haptics)
-                VStack(alignment: .leading) {
-                    Text("Game volume")
-                    Slider(value: $settings.volume, in: 0...1)
-                        .accessibilityLabel("Game volume")
-                }
-                VStack(alignment: .leading) {
-                    Text("Beep volume")
-                    Slider(value: $settings.beepVolume, in: 0...1)
-                        .accessibilityLabel("Beep volume")
-                        .accessibilityHint("Lane guidance, the drop-off beeps and the backup alarm. Turn it up to hear them over rain and storms.")
-                }
-                VStack(alignment: .leading) {
-                    Text("Weather volume")
-                    Slider(value: $settings.weatherVolume, in: 0...1)
-                        .accessibilityLabel("Weather volume")
-                        .accessibilityHint("Rain, wipers, wet tires and thunder, compared with the rest of the game. Starts at half.")
-                }
+                SVToggle("Traffic", isOn: $settings.traffic, hint: "Other vehicles on the map's roads. The practice loop never has traffic.")
+                SVToggle("Radio voices: dispatcher and CB", isOn: $settings.radioVoices, hint: "The dispatcher calls in at the start of jobs, and other truckers talk on the CB radio.")
+                SVToggle("Back into the loading dock", isOn: $settings.docking, hint: "After stopping at a delivery's drop-off, back the trailer into the dock by ear for a bonus.")
+                SVToggle("Deer on the road", isOn: $settings.wildlife, hint: "Deer sometimes step onto country and mountain roads, more at night. Honk to scare them off, or slow down.")
+                SVToggle("Tiredness and naps", isOn: $settings.tiredness, hint: "On long drives you get tired, and later start to drift. Stop at a truck stop for a quick nap and a well-rested bonus on your next delivery.")
+                SVToggle("Weather", isOn: $settings.weather, hint: "Rain and storms on some drives: slippery roads, rain sounds and a pay bonus. Off means clear skies every time.")
+                SVToggle("Lane guidance beeps", isOn: $settings.laneGuidanceTone)
+                SVToggle("Call out speed", isOn: $settings.announceSpeed)
+                SVToggle("Manual gearbox", isOn: $settings.manualGearbox, hint: "Shift yourself: three-finger swipe right to shift up, left to shift down. X and Z on a keyboard, stick clicks on a controller. Songs move to four-finger swipes.")
+                SVToggle("Announce gear changes", isOn: $settings.announceGears)
+                SVPicker("Speech", selection: $settings.speechOutput,
+                         options: [(.gameVoice, "Game voice"), (.voiceOver, "Through VoiceOver")])
+                SVNavLink("Voice Pack: a natural voice (Kokoro)", hint: "Download a natural voice that reads the game, and choose from nine voices.") { VoicePackView() }
+                SVToggle("Self-voicing when VoiceOver is off", isOn: $settings.selfVoicing, hint: "Play the whole game with VoiceOver off. The game reads its own menus: swipe right and left to move, double tap to choose, two-finger swipe left to go back. Driving works as always.")
+                SVToggle("Vibration", isOn: $settings.haptics)
+                SVSlider("Game volume", value: $settings.volume)
+                SVSlider("Beep volume", value: $settings.beepVolume, hint: "Lane guidance, the drop-off beeps and the backup alarm. Turn it up to hear them over rain and storms.")
+                SVSlider("Weather volume", value: $settings.weatherVolume, hint: "Rain, wipers, wet tires and thunder, compared with the rest of the game. Starts at half.")
             } header: {
-                Text("Audio and feedback")
+                SVHeader("Audio and feedback")
             } footer: {
-                Text("Steering assist Low, Medium or High: steering moves the truck sideways, and when you let go the truck eases back to the middle of your lane (most with High). Curves push you toward the outside, so steer into them, harder when you're faster. Leaving the road slowly puts you on the gravel shoulder; leaving it fast is a crash. Off: realistic steering, much harder by ear.")
+                SVText(Self.assistFooter)
             }
             Section {
-                Toggle("Captions", isOn: $settings.captions)
-                    .accessibilityHint("Shows everything the game says as text on the driving screen.")
-                Toggle("Driving buttons", isOn: $settings.drivingButtons)
-                    .accessibilityHint("Big on-screen buttons for every action: engine, faster, slower, stop, steering, signals, dashboard, GPS, horn and pause.")
+                SVToggle("Captions", isOn: $settings.captions, hint: "Shows everything the game says as text on the driving screen.")
+                SVToggle("Driving buttons", isOn: $settings.drivingButtons, hint: "Big on-screen buttons for every action: engine, faster, slower, stop, steering, signals, dashboard, GPS, horn and pause.")
             } header: {
-                Text("Accessibility")
+                SVHeader("Accessibility")
             } footer: {
-                Text("Driving buttons work with Voice Control (say \"Tap Faster\"), Switch Control and Full Keyboard Access. Faster and Slower change your speed by 10 and hold it, like cruise control; Steer Left and Steer Right nudge the truck. They turn on by themselves when Switch Control is running. Captions start on if Closed Captions is on in your iPhone's Accessibility settings. The driving screen also follows Larger Text, Increase Contrast and Reduce Motion.")
+                SVText(Self.accessibilityFooter)
             }
             RadioSourceSection()
             Section {
-                Toggle("Music in the menus", isOn: $settings.menuMusic)
-                Toggle("Radio on when you start driving", isOn: $settings.radioOnStart)
-                VStack(alignment: .leading) {
-                    Text("Music volume")
-                    Slider(value: $settings.musicVolume, in: 0...1)
-                        .accessibilityLabel("Music volume")
-                }
+                SVToggle("Music in the menus", isOn: $settings.menuMusic)
+                SVToggle("Radio on when you start driving", isOn: $settings.radioOnStart)
+                SVSlider("Music volume", value: $settings.musicVolume)
             } header: {
-                Text("Music and radio")
+                SVHeader("Music and radio")
             } footer: {
-                Text("While driving, three-finger swipe up turns the radio on or off, and three-finger swipe left or right changes the song. The radio gets quieter whenever the game speaks.")
-            }
-            Section("Units") {
-                Picker("Units", selection: $settings.units) {
-                    Text("Metric").tag(UnitSystem.metric)
-                    Text("Imperial").tag(UnitSystem.imperial)
-                }
+                SVText(Self.musicFooter)
             }
             Section {
-                Picker("Menus", selection: $settings.menuOrientation) {
-                    ForEach(MenuOrientation.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                Button("Run the Setup Again") { settings.setupDone = false }
-                    .accessibilityHint("The welcome screen that asks which settings suit you.")
+                SVPicker("Units", selection: $settings.units, options: [(.metric, "Metric"), (.imperial, "Imperial")])
             } header: {
-                Text("Screen")
+                SVHeader("Units")
+            }
+            Section {
+                SVPicker("Menus", selection: $settings.menuOrientation, options: MenuOrientation.allCases.map { ($0, $0.label) })
+                SVButton("Run the Setup Again", hint: "The welcome screen that asks which settings suit you.") { settings.setupDone = false }
+            } header: {
+                SVHeader("Screen")
             } footer: {
-                Text("Driving is always sideways. Menus, the pause menu and the results can be upright, sideways, or follow how you hold the phone.")
+                SVText(Self.screenFooter)
             }
         }
         .navigationTitle("Settings")
+        .svScreen("Settings")
     }
 }
 
 struct CreditsView: View {
     var body: some View {
         List {
-            Section("Music") {
-                Text("Menu theme and radio songs were made for Accessible Truck Sim with ElevenLabs Music.")
+            SVSection("Music") {
+                SVText("Menu theme and radio songs were made for Accessible Truck Sim with ElevenLabs Music.")
             }
-            Section("Voices") {
-                Text("The dispatcher, the radio DJ and the CB truckers speak with Piper, an open-source voice maker, using the public-domain voices Kristin and Joe.")
+            SVSection("Voices") {
+                SVText("The dispatcher, the radio DJ and the CB truckers speak with Piper, an open-source voice maker, using the public-domain voices Kristin and Joe.")
             }
-            Section("Voice Pack") {
-                Text("Kokoro-82M by hexgrad, Apache 2.0 license, run with ONNX Runtime by Microsoft (MIT). Pronunciation by MisakiSwift (Apache 2.0) and MLX by Apple (MIT).")
+            SVSection("Voice Pack") {
+                SVText("Kokoro-82M by hexgrad, Apache 2.0 license, run with ONNX Runtime by Microsoft (MIT). Pronunciation by MisakiSwift (Apache 2.0) and MLX by Apple (MIT).")
             }
-            Section("Sound") {
-                Text("Engine, starter, shutdown and air brake sounds were made with ElevenLabs Sound Effects. Road noise, rumble strips, lane guidance beeps and indicator clicks are generated live in the game.")
+            SVSection("Sound") {
+                SVText("Engine, starter, shutdown and air brake sounds were made with ElevenLabs Sound Effects. Road noise, rumble strips, lane guidance beeps and indicator clicks are generated live in the game.")
             }
         }
         .navigationTitle("Credits")
+        .svScreen("Credits")
     }
 }
 
@@ -617,79 +585,73 @@ struct GarageView: View {
         List {
             Section {
                 tabBar
-                Text("Bank: \(Phrases.money(career.money))")
+                SVText("Bank: \(Phrases.money(career.money))")
                 switch tab {
                 case .trucks:
-                    Text("Trucks haul freight from town to town. Buy one to drive it, or give it to a driver for your company.")
+                    SVText("Trucks haul freight from town to town. Buy one to drive it, or give it to a driver for your company.")
                 case .vehicles:
-                    Text("Cars, bikes and four-wheelers run courier jobs: parcels, documents, pizza and more. Pickups carry bigger loads. Each has its own horn.")
+                    SVText("Cars, bikes and four-wheelers run courier jobs: parcels, documents, pizza and more. Pickups carry bigger loads. Each has its own horn.")
                 case .extras:
-                    NavigationLink("Horn Shop") { HornShopView() }
-                        .accessibilityHint("Your horn: \(career.state.horn.title). Train, ship and musical horns for every truck.")
+                    SVNavLink("Horn Shop", hint: "Your horn: \(career.state.horn.title). Train, ship and musical horns for every truck.") { HornShopView() }
                     if career.state.hasChains {
-                        Text("Snow chains: yours. They go on by themselves when it snows.")
+                        SVText("Snow chains: yours. They go on by themselves when it snows.")
                     } else {
-                        Button("Buy Snow Chains for \(Phrases.money(CareerState.chainsPrice))") {
+                        SVButton("Buy Snow Chains for \(Phrases.money(CareerState.chainsPrice))", hint: "For snowy winter days: much better grip and braking, but a top speed of \(phrases.units.speed(DrivingSession.chainsSpeed)) \(phrases.units.speedUnitSpoken).") {
                             switch career.buyChains() {
                             case .bought: announce("Snow chains bought. They fit every truck and go on by themselves when it snows: much better grip, but a top speed of \(phrases.units.speed(DrivingSession.chainsSpeed)) \(phrases.units.speedUnitSpoken).")
                             case let .notEnoughMoney(short): announce("Not enough money. You need \(Phrases.money(short)) more.")
                             case .alreadyOwned: break
                             }
                         }
-                        .accessibilityHint("For snowy winter days: much better grip and braking, but a top speed of \(phrases.units.speed(DrivingSession.chainsSpeed)) \(phrases.units.speedUnitSpoken).")
                     }
                 }
             }
             ForEach(tab.list, id: \.id) { truck in
                 Section {
-                    Text(phrases.truck(career.upgraded(truck)))
+                    SVText(phrases.truck(career.upgraded(truck)))
                     if career.state.owns(truck) {
                         let capacity = career.upgraded(truck).fuelCapacityLiters
                         let percent = Int((career.state.fuelLiters(for: truck) / capacity * 100).rounded())
                         let fillCost = career.state.yardFillCost(for: truck)
-                        Text("\(truck.isElectric ? "Battery" : "Fuel"): \(percent) percent.")
+                        SVText("\(truck.isElectric ? "Battery" : "Fuel"): \(percent) percent.")
                         if fillCost > 0 {
-                            Button("\(truck.isElectric ? "Charge" : "Fill Up") at the Yard for \(Phrases.money(fillCost))") {
+                            SVButton("\(truck.isElectric ? "Charge" : "Fill Up") at the Yard for \(Phrases.money(fillCost))", hint: "Truck stops on the road are cheaper.") {
                                 let full = career.fillAtYard(truck)
                                 let what = truck.isElectric ? "Battery full" : "Tank full"
                                 announce(full ? "\(what). \(Phrases.money(career.money)) left in the bank."
                                               : "Not enough money to fill up completely. Got what you could afford.")
                             }
-                            .accessibilityHint("Truck stops on the road are cheaper.")
                         }
                         NameField(label: "Name this truck", current: career.state.nickname(for: truck)) { name in
                             career.setNickname(name, for: truck)
                         }
                         let condition = Int(career.state.condition(of: truck).rounded())
-                        Text("Condition: \(condition) percent." + (condition < 50 ? " Worn: it's lost some power, and tires blow out more often." : ""))
+                        SVText("Condition: \(condition) percent." + (condition < 50 ? " Worn: it's lost some power, and tires blow out more often." : ""))
                         if career.state.serviceCost(truck) > 0 {
-                            Button("Service It for \(Phrases.money(career.state.serviceCost(truck)))") {
+                            SVButton("Service It for \(Phrases.money(career.state.serviceCost(truck)))", hint: "Back to 100 percent: full power and fewer blowouts. Miles and crashes wear trucks down.") {
                                 announce(career.service(truck)
                                     ? "Serviced: the \(truck.name) is like new. \(Phrases.money(career.money)) left in the bank."
                                     : "Not enough money for a service.")
                             }
-                            .accessibilityHint("Back to 100 percent: full power and fewer blowouts. Miles and crashes wear trucks down.")
                         }
-                        NavigationLink("Upgrades") { UpgradesView(truck: truck) }
-                            .accessibilityHint("Engine, brakes, tires and fuel tank for the \(truck.name).")
+                        SVNavLink("Upgrades", hint: "Engine, brakes, tires and fuel tank for the \(truck.name).", id: truck.id) { UpgradesView(truck: truck) }
                     }
                     if let driver = career.driver(using: truck) {
-                        Text("\(driver.name) drives this truck for your company.")
+                        SVText("\(driver.name) drives this truck for your company.")
                     }
                     if career.truck.id == truck.id {
-                        Text("You're driving this \(truck.kind.noun).").font(.headline)
+                        SVText("You're driving this \(truck.kind.noun).").font(.headline)
                     } else if career.state.owns(truck) {
-                        Button("Drive This \(truck.kind.noun.capitalized)") {
+                        SVButton("Drive This \(truck.kind.noun.capitalized)") {
                             career.select(truck)
                             announce("You're now driving the \(truck.name).")
                         }
                     } else {
-                        Button("Buy for \(Phrases.money(truck.price))") { buy(truck) }
-                            .accessibilityHint(career.money >= truck.price
+                        SVButton("Buy for \(Phrases.money(truck.price))", hint: career.money >= truck.price
                                 ? "You'll start driving it right away."
-                                : "You need \(Phrases.money(truck.price - career.money)) more.")
+                                : "You need \(Phrases.money(truck.price - career.money)) more.") { buy(truck) }
                     }
-                    Button(preview.playingTruckID == truck.id ? "Stop Engine" : "Hear the Engine") {
+                    SVButton(preview.playingTruckID == truck.id ? "Stop Engine" : "Hear the Engine") {
                         if preview.playingTruckID == truck.id { preview.stop() } else { preview.play(career.upgraded(truck), volume: settings.volume) }
                     }
                 } header: {
@@ -698,10 +660,12 @@ struct GarageView: View {
                         Text(truck.kind.icon).accessibilityHidden(true)
                         Text(career.state.nickname(for: truck).map { "\($0): \(title)" } ?? title)
                     }
+                    .svHeader(career.state.nickname(for: truck).map { "\($0): \(title)" } ?? title)
                 }
             }
         }
         .navigationTitle("Garage")
+        .svScreen("Garage")
         .onDisappear { preview.stop() }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}
@@ -734,6 +698,15 @@ struct GarageView: View {
                 .accessibilityLabel(t.title)
                 .accessibilityHint("Tab \(i + 1) of \(Tab.allCases.count)")
                 .accessibilityAddTraits(on ? [.isSelected] : [])
+                .modifier(SVItemModifier(label: t.title, value: on ? "selected" : "", hint: "Tab \(i + 1) of \(Tab.allCases.count)",
+                                         role: "tab", traits: .button,
+                                         activate: {
+                                             preview.stop()
+                                             tab = t
+                                             SelfVoice.announce("\(t.title). " + (t == .extras
+                                                 ? "The Horn Shop and snow chains."
+                                                 : "\(t.list.count) to choose from."))
+                                         }, increment: nil, decrement: nil))
             }
         }
         .accessibilityElement(children: .contain)
@@ -769,27 +742,27 @@ struct UpgradesView: View {
         let levels = career.state.upgradeLevels(for: truck)
         List {
             Section {
-                Text("Bank: \(Phrases.money(career.money))")
-                Button(preview.playingTruckID == truck.id ? "Stop Engine" : "Hear the Engine") {
+                SVText("Bank: \(Phrases.money(career.money))")
+                SVButton(preview.playingTruckID == truck.id ? "Stop Engine" : "Hear the Engine") {
                     if preview.playingTruckID == truck.id { preview.stop() } else { preview.play(career.upgraded(truck), volume: settings.volume) }
                 }
             }
             ForEach(UpgradeKind.allCases, id: \.self) { kind in
                 let level = levels[kind]
                 Section {
-                    Text("Level \(level) of \(UpgradeKind.maxLevel). \(kind.effect).")
+                    SVText("Level \(level) of \(UpgradeKind.maxLevel). \(kind.effect).")
                     if let price = kind.price(after: level) {
-                        Button("Upgrade to level \(level + 1) for \(Phrases.money(price))") { buy(kind) }
-                            .accessibilityHint(career.money >= price ? "" : "You need \(Phrases.money(price - career.money)) more.")
+                        SVButton("Upgrade to level \(level + 1) for \(Phrases.money(price))", hint: career.money >= price ? "" : "You need \(Phrases.money(price - career.money)) more.") { buy(kind) }
                     } else {
-                        Text("Fully upgraded.").font(.headline)
+                        SVText("Fully upgraded.").font(.headline)
                     }
                 } header: {
-                    Text("\(kind.name), level \(level)")
+                    SVHeader("\(kind.name), level \(level)")
                 }
             }
         }
         .navigationTitle("\(truck.name) Upgrades")
+        .svScreen("\(truck.name) Upgrades")
         .onDisappear { preview.stop() }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}
@@ -819,73 +792,68 @@ struct CompanyView: View {
         let phrases = Phrases(units: .metric)
         List {
             Section {
-                Text("Bank: \(Phrases.money(career.money))")
+                SVText("Bank: \(Phrases.money(career.money))")
                 NameField(label: "Company name", current: career.state.companyName) { career.setCompanyName($0) }
-                Text("Drivers deliver jobs in your trucks and earn money for the company, even while the game is closed, for up to 8 hours at a time. Each driver needs a truck other than the one you drive. You can rename any of your drivers, and new drivers never share a first or last name with someone you've already hired.")
+                SVText("Drivers deliver jobs in your trucks and earn money for the company, even while the game is closed, for up to 8 hours at a time. Each driver needs a truck other than the one you drive. You can rename any of your drivers, and new drivers never share a first or last name with someone you've already hired.")
             }
-            Section("Your drivers") {
+            SVSection("Your drivers") {
                 if career.state.drivers.isEmpty {
-                    Text("No drivers yet. Hire one below.")
+                    SVText("No drivers yet. Hire one below.")
                 }
                 ForEach(career.state.drivers) { driver in
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(phrases.driver(driver))
+                        SVText(phrases.driver(driver))
                         if let truckID = driver.truckID {
-                            Text("Driving the \(TruckSpec.withID(truckID).name). \(driver.jobsDone) jobs delivered, \(Phrases.money(driver.earned)) earned.")
+                            SVText("Driving the \(TruckSpec.withID(truckID).name). \(driver.jobsDone) jobs delivered, \(Phrases.money(driver.earned)) earned.")
                         } else {
-                            Text("Waiting for a truck. \(driver.jobsDone) jobs delivered, \(Phrases.money(driver.earned)) earned.")
+                            SVText("Waiting for a truck. \(driver.jobsDone) jobs delivered, \(Phrases.money(driver.earned)) earned.")
                         }
                     }
                     .accessibilityElement(children: .combine)
                     NameField(label: "Rename \(driver.name)", current: driver.name) { career.renameDriver(driver, to: $0) }
                     if let town = driver.brokeDownIn {
                         if driver.stuckUntil != nil {
-                            Text("\(driver.name) is broken down near \(town), waiting for a repair.")
+                            SVText("\(driver.name) is broken down near \(town), waiting for a repair.")
                         } else {
-                            Text("\(driver.name) called on the radio: their truck broke down near \(town).")
-                            Button("Send a Tow: \(Phrases.money(Driver.towCost))") { sendTow(driver) }
-                                .accessibilityHint("\(driver.name) is back on the road right away.")
-                            Button("Let Them Wait") { career.letWait(driver) }
-                                .accessibilityHint("Free, but \(driver.name) can't work for two hours.")
+                            SVText("\(driver.name) called on the radio: their truck broke down near \(town).")
+                            SVButton("Send a Tow: \(Phrases.money(Driver.towCost))", hint: "\(driver.name) is back on the road right away.") { sendTow(driver) }
+                            SVButton("Let Them Wait", hint: "Free, but \(driver.name) can't work for two hours.") { career.letWait(driver) }
                         }
                     }
                     if let raise = driver.raiseRequest {
-                        Text("\(driver.name) has the experience to become a \(driver.skill + 1)-star driver and asks for a raise of \(Phrases.money(raise)). Answer within \(driver.deliveriesUntilQuit ?? Driver.patience) more deliveries, or they may quit.")
-                        Button("Give \(driver.name) the Raise: \(Phrases.money(raise))") { giveRaise(driver) }
-                            .accessibilityHint("They become a \(driver.skill + 1)-star driver: faster, and they earn more for the company.")
-                        Button("Not Now") { career.declineRaise(driver) }
-                            .accessibilityHint("They keep working as they are and ask again after \(Driver.patience) more deliveries.")
+                        SVText("\(driver.name) has the experience to become a \(driver.skill + 1)-star driver and asks for a raise of \(Phrases.money(raise)). Answer within \(driver.deliveriesUntilQuit ?? Driver.patience) more deliveries, or they may quit.")
+                        SVButton("Give \(driver.name) the Raise: \(Phrases.money(raise))", hint: "They become a \(driver.skill + 1)-star driver: faster, and they earn more for the company.") { giveRaise(driver) }
+                        SVButton("Not Now", hint: "They keep working as they are and ask again after \(Driver.patience) more deliveries.") { career.declineRaise(driver) }
                     } else if let needed = Driver.deliveriesForRaise(skill: driver.skill) {
-                        Text("\(max(0, needed - driver.jobsDone)) more deliveries until \(driver.name) can move up a star.")
+                        SVText("\(max(0, needed - driver.jobsDone)) more deliveries until \(driver.name) can move up a star.")
                     }
                     ForEach(career.state.freeTrucks, id: \.id) { truck in
-                        Button("Give \(driver.name) the \(truck.name)") { career.assign(driver, to: truck) }
+                        SVButton("Give \(driver.name) the \(truck.name)") { career.assign(driver, to: truck) }
                     }
                     if driver.truckID != nil {
-                        Button("Park \(driver.name)'s truck") { career.assign(driver, to: nil) }
-                            .accessibilityHint("They stop working until you give them a truck again.")
+                        SVButton("Park \(driver.name)'s truck", hint: "They stop working until you give them a truck again.") { career.assign(driver, to: nil) }
                     }
-                    Button("Let \(driver.name) go", role: .destructive) { confirmFire = driver }
+                    SVButton("Let \(driver.name) go", role: .destructive) { confirmFire = driver }
                 }
             }
             Section {
                 ForEach(career.state.candidates) { candidate in
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(phrases.driver(candidate))
-                        Button("Hire for \(Phrases.money(candidate.hireFee))") { hire(candidate) }
+                        SVText(phrases.driver(candidate))
+                        SVButton("Hire for \(Phrases.money(candidate.hireFee))") { hire(candidate) }
                     }
                 }
             } header: {
-                Text("Drivers looking for work")
+                SVHeader("Drivers looking for work")
             } footer: {
-                Text("Better drivers cost more to hire but deliver faster. You still earn the most by driving yourself.")
+                SVText("Better drivers cost more to hire but deliver faster. You still earn the most by driving yourself.")
             }
             Section {
                 ForEach(WorldMap.standard.towns.filter { $0.id != CareerState.homeTown }, id: \.id) { town in
                     if career.state.hasDepot(in: town.id) {
-                        Text("\(town.name): your depot.")
+                        SVText("\(town.name): your depot.")
                     } else {
-                        Button("Buy a Depot in \(town.name): \(Phrases.money(CareerState.depotPrice))") {
+                        SVButton("Buy a Depot in \(town.name): \(Phrases.money(CareerState.depotPrice))") {
                             switch career.buyDepot(in: town.id) {
                             case .bought: message = "You own a depot in \(town.name) now. \(Phrases.money(career.money)) left in the bank."
                             case let .notEnoughMoney(short): message = "Not enough money. You need \(Phrases.money(short)) more. The bank can lend you some."
@@ -895,14 +863,14 @@ struct CompanyView: View {
                     }
                 }
             } header: {
-                Text("Depots")
+                SVHeader("Depots")
             } footer: {
-                Text("At your depots, fuel at the yard costs half, and jobs leaving that town pay 10 percent more.")
+                SVText("At your depots, fuel at the yard costs half, and jobs leaving that town pay 10 percent more.")
             }
             Section {
                 if career.state.loanOwed > 0 {
-                    Text("You owe the bank \(Phrases.money(career.state.loanOwed)). 15 percent of each delivery's pay goes to the bank until it's paid.")
-                    Button("Pay Off the Loan" + (career.money < career.state.loanOwed ? ": Pay What You Can" : "")) {
+                    SVText("You owe the bank \(Phrases.money(career.state.loanOwed)). 15 percent of each delivery's pay goes to the bank until it's paid.")
+                    SVButton("Pay Off the Loan" + (career.money < career.state.loanOwed ? ": Pay What You Can" : "")) {
                         let paid = career.repayLoan()
                         message = career.state.loanOwed == 0
                             ? "Loan paid off! Paid \(Phrases.money(paid))."
@@ -910,21 +878,21 @@ struct CompanyView: View {
                     }
                 } else {
                     ForEach(career.state.loanOptions, id: \.self) { amount in
-                        Button("Borrow \(Phrases.money(amount))") {
+                        SVButton("Borrow \(Phrases.money(amount))", hint: "You pay back \(Phrases.money(Int(Double(amount) * 1.1))), 15 percent of each delivery's pay.") {
                             if career.takeLoan(amount) {
                                 message = "The bank lent you \(Phrases.money(amount)). You owe \(Phrases.money(career.state.loanOwed)), paid back from your deliveries."
                             }
                         }
-                        .accessibilityHint("You pay back \(Phrases.money(Int(Double(amount) * 1.1))), 15 percent of each delivery's pay.")
                     }
                 }
             } header: {
-                Text("Bank")
+                SVHeader("Bank")
             } footer: {
-                Text("Loans cost 10 percent interest. Bigger loans open up as your reputation grows.")
+                SVText("Loans cost 10 percent interest. Bigger loans open up as your reputation grows.")
             }
         }
         .navigationTitle("Company")
+        .svScreen("Company")
         .onAppear { career.refreshDrivers() }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}

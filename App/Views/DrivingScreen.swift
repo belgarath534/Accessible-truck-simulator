@@ -118,9 +118,9 @@ struct PauseMenuView: View {
             Color.black.opacity(0.75).ignoresSafeArea()
             VStack(spacing: 20) {
                 VStack(spacing: 8) {
-                    Text("Paused")
+                    SVText("Paused")
                         .font(.largeTitle.bold())
-                    Text(status)
+                    SVText(status)
                         .font(.body)
                         .multilineTextAlignment(.center)
                 }
@@ -128,48 +128,45 @@ struct PauseMenuView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($focused)
-                Button("Resume Driving", action: resume)
+                SVButton("Resume Driving", hint: "Or two-finger double tap, or two-finger swipe up.", action: resume)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                 if let skipDocking {
-                    Button("Skip Docking", action: skipDocking)
+                    SVButton("Skip Docking", hint: "Finishes the delivery without backing into the dock. No docking bonus.", action: skipDocking)
                         .buttonStyle(.bordered)
-                        .accessibilityHint("Finishes the delivery without backing into the dock. No docking bonus.")
                 }
                 if let saveForLater {
-                    Button("Save and Continue Later", action: saveForLater)
+                    SVButton("Save and Continue Later", hint: "Saves this drive exactly where you are. Continue it from the main menu any time.", action: saveForLater)
                         .buttonStyle(.bordered)
-                        .accessibilityHint("Saves this drive exactly where you are. Continue it from the main menu any time.")
                 }
                 switch drive {
                 case .freeDrive:
-                    Button("End Drive and Get Paid", action: endFreeDrive)
+                    SVButton("End Drive and Get Paid", action: endFreeDrive)
                         .buttonStyle(.bordered)
-                    Button("Restart from the Start", action: restart)
+                    SVButton("Restart from the Start", hint: "Starts a new Free Drive. The distance so far is not paid.", action: restart)
                         .buttonStyle(.bordered)
-                        .accessibilityHint("Starts a new Free Drive. The distance so far is not paid.")
                 case .job:
-                    Button("Restart This Job", action: restart)
+                    SVButton("Restart This Job", action: restart)
                         .buttonStyle(.bordered)
-                    Button("Abandon Job", role: .destructive, action: quit)
+                    SVButton("Abandon Job", role: .destructive, hint: "Returns to the main menu. Unfinished jobs don't pay.", action: quit)
                         .buttonStyle(.bordered)
-                        .accessibilityHint("Returns to the main menu. Unfinished jobs don't pay.")
                 case let .duel(turn):
-                    Button(turn.raceRival == nil ? "Give Up This Turn" : "Leave the Race", role: .destructive, action: quit)
+                    SVButton(turn.raceRival == nil ? "Give Up This Turn" : "Leave the Race", role: .destructive,
+                             hint: turn.raceRival == nil ? "Ends your turn. It counts as not finished."
+                                                         : "You lose the race, and the other player is told you left.",
+                             action: quit)
                         .buttonStyle(.bordered)
-                        .accessibilityHint(turn.raceRival == nil ? "Ends your turn. It counts as not finished."
-                                                                 : "You lose the race, and the other player is told you left.")
                 case .practice, .trail:
-                    Button("Restart from the Start", action: restart)
+                    SVButton("Restart from the Start", action: restart)
                         .buttonStyle(.bordered)
                 case .tutorial, .advancedTutorial:
-                    Button("Start the Tutorial Over", action: restart)
+                    SVButton("Start the Tutorial Over", action: restart)
                         .buttonStyle(.bordered)
                 }
                 if drive.job == nil {
-                    Button("Quit to Main Menu", role: .destructive, action: quit)
+                    SVButton("Quit to Main Menu", role: .destructive,
+                             hint: drive == .freeDrive ? "You're paid for the distance driven so far." : "", action: quit)
                         .buttonStyle(.bordered)
-                        .accessibilityHint(drive == .freeDrive ? "You're paid for the distance driven so far." : "")
                 }
             }
             .font(.title2)
@@ -178,6 +175,7 @@ struct PauseMenuView: View {
         .accessibilityAction(.escape, resume)
         // VoiceOver's two-finger double tap resumes too.
         .accessibilityAction(.magicTap, resume)
+        .svScreen("Paused")
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focused = true }
         }
@@ -204,16 +202,16 @@ struct TripCompleteView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     VStack(spacing: 8) {
-                        Text(isTutorial ? "Tutorial Complete!" : isFreeDrive ? "Drive Ended" : "Delivered!")
+                        SVText(isTutorial ? "Tutorial Complete!" : isFreeDrive ? "Drive Ended" : "Delivered!")
                             .font(.largeTitle.bold())
                         if isTutorial {
-                            Text(isAdvancedTutorial
+                            SVText(isAdvancedTutorial
                                  ? "You've learned what's around me, pulling into a truck stop, and the engine brake on a steep hill. Duel Mode and Online Race are on the main menu, the Road Train is in the Garage, and the manual gearbox and Tiredness and naps are in Settings."
                                  : "You've learned the engine, pedals, steering, the dashboard, GPS, signals, curves, the horn and stopping. Take a job from the Job Board to start earning money, or try a Practice Drive. The controls are always in How to Drive on the main menu.")
                                 .font(.body)
                                 .multilineTextAlignment(.center)
                         } else {
-                        Text(isFreeDrive ? phrases.tripResults(summary.stats)
+                        SVText(isFreeDrive ? phrases.tripResults(summary.stats)
                                          : phrases.arrived(summary).replacingOccurrences(of: "Delivered! ", with: ""))
                             .font(.body)
                             .multilineTextAlignment(.center)
@@ -221,13 +219,13 @@ struct TripCompleteView: View {
                         if isTutorial {
                             EmptyView()
                         } else if let payout {
-                            Text(phrases.payout(payout))
+                            SVText(phrases.payout(payout))
                                 .font(.title3.bold())
                                 .multilineTextAlignment(.center)
-                            Text("Bank balance: \(Phrases.money(balance)).")
+                            SVText("Bank balance: \(Phrases.money(balance)).")
                                 .font(.body)
                         } else {
-                            Text("Practice drives don't pay. Take a job from the Job Board to earn money.")
+                            SVText("Practice drives don't pay. Take a job from the Job Board to earn money.")
                                 .font(.body)
                                 .multilineTextAlignment(.center)
                         }
@@ -237,11 +235,11 @@ struct TripCompleteView: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($focused)
                     if let driveAgain {
-                        Button("Drive Again", action: driveAgain)
+                        SVButton("Drive Again", action: driveAgain)
                             .buttonStyle(.borderedProminent)
                             .keyboardShortcut("r", modifiers: .command)
                     }
-                    Button("Main Menu", action: quit)
+                    SVButton("Main Menu", action: quit)
                         .buttonStyle(.bordered)
                         .keyboardShortcut(.cancelAction)
                 }
@@ -254,6 +252,7 @@ struct TripCompleteView: View {
             // The spoken summary plays first; then VoiceOver lands on the results.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { focused = true }
         }
+        .svScreen("Results")
     }
 }
 

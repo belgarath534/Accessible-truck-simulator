@@ -30,34 +30,34 @@ struct HornShopView: View {
     var body: some View {
         List {
             Section {
-                Text("Bank: \(Phrases.money(career.money))")
-                Text("Your horn: \(career.state.horn.title).")
+                SVText("Bank: \(Phrases.money(career.money))")
+                SVText("Your horn: \(career.state.horn.title).")
             } footer: {
-                Text("A horn fits every truck you own. Honk with a two-finger swipe up while driving, the Horn button, H on a keyboard or B on a controller.")
+                SVText("A horn fits every truck you own. Honk with a two-finger swipe up while driving, the Horn button, H on a keyboard or B on a controller.")
             }
             ForEach(Horn.allCases, id: \.self) { horn in
                 Section {
-                    Text(horn.detail)
-                    Button("Hear It") { preview.play(horn, volume: settings.volume) }
+                    SVText(horn.detail)
+                    SVButton("Hear It") { preview.play(horn, volume: settings.volume) }
                     if career.state.horn == horn {
-                        Text("On your trucks now.").font(.headline)
+                        SVText("On your trucks now.").font(.headline)
                     } else if career.state.ownsHorn(horn) {
-                        Button("Use This Horn") {
+                        SVButton("Use This Horn") {
                             career.selectHorn(horn)
                             message = "Your trucks now have the \(horn.title.lowercased())."
                         }
                     } else {
-                        Button("Buy for \(Phrases.money(horn.price))") { buy(horn) }
-                            .accessibilityHint(career.money >= horn.price
+                        SVButton("Buy for \(Phrases.money(horn.price))", hint: career.money >= horn.price
                                 ? "It goes on your trucks right away."
-                                : "You need \(Phrases.money(horn.price - career.money)) more.")
+                                : "You need \(Phrases.money(horn.price - career.money)) more.") { buy(horn) }
                     }
                 } header: {
-                    Text(horn.price == 0 ? horn.title : "\(horn.title), \(Phrases.money(horn.price))")
+                    SVHeader(horn.price == 0 ? horn.title : "\(horn.title), \(Phrases.money(horn.price))")
                 }
             }
         }
         .navigationTitle("Horn Shop")
+        .svScreen("Horn Shop")
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}
         }
@@ -81,9 +81,16 @@ struct NameField: View {
     let current: String?
     let save: (String) -> Void
     @State private var text = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
         TextField(label, text: $text)
+            .focused($focused)
+            .modifier(SVItemModifier(label: label, value: text.isEmpty ? "empty" : text,
+                                     hint: "Double tap to type a name. Up to \(CareerState.maxNameLength) letters.",
+                                     role: "text field", traits: [],
+                                     activate: { focused = true; SelfVoice.shared.startedTyping() }, increment: nil, decrement: nil))
+            .onChange(of: text) { old, new in SelfVoice.shared.echoTyping(old: old, new: new, editing: focused) }
             .textInputAutocapitalization(.words)
             .autocorrectionDisabled()
             .submitLabel(.done)

@@ -102,7 +102,7 @@ private struct SVScreenModifier: ViewModifier {
 }
 
 /// Registers one control or line of text, and keeps its place on screen up to date.
-private struct SVItemModifier: ViewModifier {
+struct SVItemModifier: ViewModifier {
     let label: String
     let value: String
     let hint: String

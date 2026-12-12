@@ -15,6 +15,7 @@ struct FeedbackView: View {
     @State private var email = ""
     @State private var sending = false
     @State private var status = ""
+    @FocusState private var messageFocused: Bool
 
     static let endpoint = URL(string: "https://formspree.io/f/mkjnkenn")!
 
@@ -29,31 +30,36 @@ struct FeedbackView: View {
     var body: some View {
         Form {
             Section {
-                Picker("What is it about?", selection: $kind) {
-                    ForEach(Kind.allCases) { Text($0.rawValue).tag($0) }
-                }
+                SVPicker("What is it about?", selection: $kind, options: Kind.allCases.map { ($0, $0.rawValue) })
                 TextEditor(text: $message)
                     .frame(minHeight: 140)
+                    .focused($messageFocused)
                     .accessibilityLabel("Your message")
-                    .accessibilityHint("Tell us what happened or what you'd like.")
-                TextField("Your email (optional)", text: $email)
+                    .modifier(SVItemModifier(label: "Your message", value: message.isEmpty ? "empty" : message,
+                                             hint: "Tell us what happened or what you'd like. Double tap to type.",
+                                             role: "text field", traits: [],
+                                             activate: { messageFocused = true; SelfVoice.shared.startedTyping() },
+                                             increment: nil, decrement: nil))
+                    .onChange(of: message) { old, new in SelfVoice.shared.echoTyping(old: old, new: new, editing: messageFocused) }
+                SVTextField("Your email (optional)", text: $email)
                     .keyboardType(.emailAddress)
                     .textContentType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .accessibilityHint("Add it if you'd like an answer.")
             } footer: {
-                Text("Send goes straight to the developer, with your game version filled in. No account needed. Add your email if you'd like an answer.")
+                SVText("Send goes straight to the developer, with your game version filled in. No account needed. Add your email if you'd like an answer.")
             }
             Section {
-                Button(sending ? "Sending..." : "Send") { send() }
+                SVButton(sending ? "Sending..." : "Send") { send() }
                     .disabled(sending || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 if !status.isEmpty {
-                    Text(status)
+                    SVText(status)
                 }
             }
         }
         .navigationTitle("Send Feedback")
+        .svScreen("Send Feedback")
     }
 
     private func send() {
