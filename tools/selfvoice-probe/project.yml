@@ -11,6 +11,7 @@ targets:
     sources:
       - ProbeApp
       - path: ../../App/SelfVoice/AXCollector.swift
+      - path: ../../App/SelfVoice/SVRegistry.swift
     info:
       path: ProbeApp/Info.plist
       properties:

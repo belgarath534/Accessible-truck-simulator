@@ -198,47 +198,53 @@ struct WhatsNewView: View {
             if let onDone {
                 Section {
                     Button("Let's Drive", action: onDone).font(.title3.bold())
+                        .svButton("Let's Drive", hint: "Closes What's New.", action: onDone)
                 }
             }
             ForEach(Changelog.versions) { version in
                 Section {
-                    ForEach(version.items, id: \.self) { Text($0) }
+                    ForEach(version.items, id: \.self) { Text($0).svText($0) }
                 } header: {
                     if version.number == Changelog.versions[0].number {
                         Text(version.heading)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityFocused($titleFocused)
+                            .svHeader(version.heading)
                     } else {
-                        Text(version.heading).accessibilityAddTraits(.isHeader)
+                        Text(version.heading).accessibilityAddTraits(.isHeader).svHeader(version.heading)
                     }
                 }
             }
             Section {
-                ForEach(Changelog.comingSoon, id: \.self) { Text($0) }
+                ForEach(Changelog.comingSoon, id: \.self) { Text($0).svText($0) }
             } header: {
-                Text("Coming soon").accessibilityAddTraits(.isHeader)
+                Text("Coming soon").accessibilityAddTraits(.isHeader).svHeader("Coming soon")
             } footer: {
                 Text("Have an idea or found a problem? We'd love to hear it: what players ask for shapes every update.")
+                    .svText("Have an idea or found a problem? We'd love to hear it: what players ask for shapes every update.")
             }
             Section {
                 Text("Accessible Truck Simulator went from nothing to the App Store in one day, November 7, 2026, tested build by build. Here's how it grew, newest first.")
+                    .svText("Accessible Truck Simulator went from nothing to the App Store in one day, November 7, 2026, tested build by build. Here's how it grew, newest first.")
             } header: {
-                Text("Before the App Store").accessibilityAddTraits(.isHeader)
+                Text("Before the App Store").accessibilityAddTraits(.isHeader).svHeader("Before the App Store")
             }
             ForEach(Changelog.earlyBuilds) { build in
                 Section {
-                    ForEach(build.items, id: \.self) { Text($0) }
+                    ForEach(build.items, id: \.self) { Text($0).svText($0) }
                 } header: {
-                    Text(build.heading).accessibilityAddTraits(.isHeader)
+                    Text(build.heading).accessibilityAddTraits(.isHeader).svHeader(build.heading)
                 }
             }
             if let onDone {
                 Section {
                     Button("Let's Drive", action: onDone).font(.title3.bold())
+                        .svButton("Let's Drive", hint: "Closes What's New.", action: onDone)
                 }
             }
         }
         .navigationTitle("What's New")
+        .svScreen("What's New")
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { titleFocused = true } }
     }
 }

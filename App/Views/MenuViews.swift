@@ -2,10 +2,36 @@ import SimCore
 import StoreKit
 import SwiftUI
 
+/// The pages the main menu opens.
+enum MenuPage: Hashable {
+    case jobBoard, company, garage, race, duel, trails
+    case whatsNew, achievements, stats, howToDrive, settings, feedback, credits
+
+    var title: String {
+        switch self {
+        case .jobBoard: return "Job Board"
+        case .company: return "Company"
+        case .garage: return "Garage"
+        case .race: return "Online Race"
+        case .duel: return "Duel Mode"
+        case .trails: return "Trail Rides"
+        case .whatsNew: return "What's New"
+        case .achievements: return "Achievements"
+        case .stats: return "Career Stats"
+        case .howToDrive: return "How to Drive"
+        case .settings: return "Settings"
+        case .feedback: return "Send Feedback"
+        case .credits: return "Credits"
+        }
+    }
+}
+
 struct MainMenuView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var career: CareerStore
     @State private var drive: DriveMode?
+    /// The pages opened from the main menu, so the self-voice can open them too.
+    @State private var path: [MenuPage] = []
     @State private var showingJobs = false
     @State private var driverReport: String?
     /// A new drive picked while a saved drive exists: asks first.
@@ -49,107 +75,120 @@ struct MainMenuView: View {
         driverReport = report
     }
 
+    private static let footer = "Jobs go from the town you're in to another town and pay the most, with bonuses for arriving on time, not crashing and a perfect stop. Free Drive roams the map and pays a little for every kilometer. Practice Drive is the practice loop and doesn't pay."
+
+    private var drivingLine: String {
+        "Driving: \(career.state.displayName(for: career.truck)). Fuel \(Int((career.fuelLiters / career.truck.fuelCapacityLiters * 100).rounded())) percent."
+    }
+
+    /// A big main-menu link, read the same by VoiceOver and the self-voice.
+    private func menuLink(_ page: MenuPage, _ hint: String) -> some View {
+        NavigationLink(value: page) {
+            Text(page.title).font(.title2)
+        }
+        .svLink(page.title, hint: hint) { path.append(page) }
+    }
+
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Section {
                     Text("Bank: \(Phrases.money(career.money))")
                         .font(.title2.bold())
                         .accessibilityLabel("Bank balance: \(Phrases.money(career.money))")
+                        .svText("Bank balance: \(Phrases.money(career.money))")
                     if career.state.jobsCompleted > 0 {
                         Text("Jobs delivered: \(career.state.jobsCompleted)")
+                            .svText("Jobs delivered: \(career.state.jobsCompleted)")
                     }
                     Text("You're in \(career.state.currentTownName). Reputation: \(career.state.reputationLevel.title).")
+                        .svText("You're in \(career.state.currentTownName). Reputation: \(career.state.reputationLevel.title).")
                     if let company = career.state.companyName {
                         Text(company).font(.headline).accessibilityAddTraits(.isHeader)
+                            .svHeader(company)
                     }
-                    Text("Driving: \(career.state.displayName(for: career.truck)). Fuel \(Int((career.fuelLiters / career.truck.fuelCapacityLiters * 100).rounded())) percent.")
+                    Text(drivingLine)
+                        .svText(drivingLine)
                 }
                 if career.savedDrive != nil {
                     Section {
                         Button("Continue Your Drive: \(savedDriveName)") { drive = career.prepareResume() }
                             .font(.title2.bold())
                             .keyboardShortcut("r", modifiers: .command)
-                            .accessibilityHint("Picks up your saved drive exactly where you left it.")
+                            .svButton("Continue Your Drive: \(savedDriveName)", hint: "Picks up your saved drive exactly where you left it.") {
+                                drive = career.prepareResume()
+                            }
                     }
                 }
                 if !settings.tutorialDone {
                     Section {
                         Button("Start Here: Tutorial") { drive = .tutorial }
                             .font(.title2.bold())
-                            .accessibilityHint("A guided first drive that teaches you every control, one step at a time.")
+                            .svButton("Start Here: Tutorial", hint: "A guided first drive that teaches you every control, one step at a time.") {
+                                drive = .tutorial
+                            }
                     }
                 }
                 Section {
                     Toggle("Turbo Mode", isOn: $settings.turbo)
                         .font(.title3.bold())
-                        .accessibilityHint("No speed limit, no police, and a bonus for your top speed on jobs and Free Drive. Burns fuel fast. Crashes cut the bonus.")
-                    NavigationLink {
-                        JobBoardView { job in start(.job(job)) }
-                    } label: {
+                        .svToggle("Turbo Mode", isOn: $settings.turbo, hint: "No speed limit, no police, and a bonus for your top speed on jobs and Free Drive. Burns fuel fast. Crashes cut the bonus.")
+                    NavigationLink(value: MenuPage.jobBoard) {
                         Text("Job Board").font(.title2.bold())
                     }
-                    .accessibilityHint("Pick a delivery. Jobs pay the most.")
+                    .svLink("Job Board", hint: "Pick a delivery. Jobs pay the most.") { path.append(.jobBoard) }
                     Button("Free Drive") { start(.freeDrive) }
                         .font(.title2)
                         .keyboardShortcut("f", modifiers: .command)
-                        .accessibilityHint("Roam the map from \(career.state.currentTownName) as long as you like. Pays \(Phrases.money(Int(Payout.freeDriveRatePerKm))) per kilometer.")
-                    NavigationLink {
-                        CompanyView()
-                    } label: {
-                        Text("Company").font(.title2)
-                    }
-                    .accessibilityHint("Hire drivers who deliver for you, even while the game is closed.")
-                    NavigationLink {
-                        GarageView()
-                    } label: {
-                        Text("Garage").font(.title2)
-                    }
-                    .accessibilityHint("Buy trucks, hear their engines and choose which one to drive.")
-                    NavigationLink {
-                        RaceMenuView()
-                    } label: {
-                        Text("Online Race").font(.title2)
-                    }
-                    .accessibilityHint("Race a friend over the internet with a room code, or practice against a computer driver.")
-                    NavigationLink {
-                        DuelSetupView()
-                    } label: {
-                        Text("Duel Mode").font(.title2)
-                    }
-                    .accessibilityHint("Two to four players on one phone drive the same route. Fastest time wins. No internet needed.")
-                    NavigationLink {
-                        TrailsView { trail in start(.trail(trail)) }
-                    } label: {
-                        Text("Trail Rides").font(.title2)
-                    }
-                    .accessibilityHint("Off-road dirt trails for the four-wheeler, with a prize for a fast time.")
+                        .svButton("Free Drive", hint: "Roam the map from \(career.state.currentTownName) as long as you like. Pays \(Phrases.money(Int(Payout.freeDriveRatePerKm))) per kilometer.") { start(.freeDrive) }
+                    menuLink(.company, "Hire drivers who deliver for you, even while the game is closed.")
+                    menuLink(.garage, "Buy trucks, hear their engines and choose which one to drive.")
+                    menuLink(.race, "Race a friend over the internet with a room code, or practice against a computer driver.")
+                    menuLink(.duel, "Two to four players on one phone drive the same route. Fastest time wins. No internet needed.")
+                    menuLink(.trails, "Off-road dirt trails for the four-wheeler, with a prize for a fast time.")
                     Button("Practice Drive") { start(.practice) }
                         .font(.title2)
                         .keyboardShortcut("p", modifiers: .command)
-                        .accessibilityHint("One lap of the country road, then stop at the drop-off. No pay.")
+                        .svButton("Practice Drive", hint: "One lap of the country road, then stop at the drop-off. No pay.") { start(.practice) }
                     if settings.tutorialDone {
                         Button("Advanced Tutorial: Newer Features") { drive = .advancedTutorial }
                             .font(.title2)
-                            .accessibilityHint("A guided drive for the newer features: what's around me, truck stops and naps, and the engine brake on a steep hill, plus a quick tour of everything else that's new.")
+                            .svButton("Advanced Tutorial: Newer Features", hint: "A guided drive for the newer features: what's around me, truck stops and naps, and the engine brake on a steep hill, plus a quick tour of everything else that's new.") {
+                                drive = .advancedTutorial
+                            }
                         Button("Tutorial") { drive = .tutorial }
                             .font(.title2)
-                            .accessibilityHint("The guided first drive again: every control, one step at a time.")
+                            .svButton("Tutorial", hint: "The guided first drive again: every control, one step at a time.") { drive = .tutorial }
                     }
                 } footer: {
-                    Text("Jobs go from the town you're in to another town and pay the most, with bonuses for arriving on time, not crashing and a perfect stop. Free Drive roams the map and pays a little for every kilometer. Practice Drive is the practice loop and doesn't pay.")
+                    Text(Self.footer).svText(Self.footer)
                 }
                 Section {
-                    NavigationLink("What's New") { WhatsNewView() }
-                    NavigationLink("Achievements") { AchievementsView() }
-                    NavigationLink("Career Stats") { CareerStatsView() }
-                    NavigationLink("How to Drive") { ControlsHelpView() }
-                    NavigationLink("Settings") { SettingsView() }
-                    NavigationLink("Send Feedback") { FeedbackView() }
-                    NavigationLink("Credits") { CreditsView() }
+                    ForEach([MenuPage.whatsNew, .achievements, .stats, .howToDrive, .settings, .feedback, .credits], id: \.self) { page in
+                        NavigationLink(page.title, value: page)
+                            .svLink(page.title) { path.append(page) }
+                    }
                 }
             }
             .navigationTitle("Truck Sim")
+            .svScreen("Main menu")
+            .navigationDestination(for: MenuPage.self) { page in
+                switch page {
+                case .jobBoard: JobBoardView { job in start(.job(job)) }
+                case .company: CompanyView()
+                case .garage: GarageView()
+                case .race: RaceMenuView()
+                case .duel: DuelSetupView()
+                case .trails: TrailsView { trail in start(.trail(trail)) }
+                case .whatsNew: WhatsNewView()
+                case .achievements: AchievementsView()
+                case .stats: CareerStatsView()
+                case .howToDrive: ControlsHelpView()
+                case .settings: SettingsView()
+                case .feedback: FeedbackView()
+                case .credits: CreditsView()
+                }
+            }
             .onAppear { atMainMenu = true }
             .onDisappear { atMainMenu = false }
         }

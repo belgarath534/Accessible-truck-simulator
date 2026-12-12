@@ -39,6 +39,8 @@ final class SelfVoice: NSObject {
     private var timer: Timer?
     private var started = false
     private let haptic = UISelectionFeedbackGenerator()
+    /// Says what a button does after its name (like VoiceOver's hints). Off in Settings to hear just names.
+    var speakHints: Bool { UserDefaults.standard.object(forKey: "selfVoiceHints") as? Bool ?? true }
 
     /// Once, at launch.
     func start() {
@@ -102,18 +104,44 @@ final class SelfVoice: NSObject {
 
     // MARK: Reading the screen
 
+    /// An alert on top, if there is one.
+    private var alert: UIAlertController? { topController() as? UIAlertController }
+
+    /// What's on the screen now: an alert's title and buttons, the self-voiced screen on top, or, for a screen
+    /// that isn't self-voiced, whatever UIKit shows.
+    private func currentItems() -> [AXItem] {
+        if let alert { return SVAlerts.items(alert) }
+        let registered = SVRegistry.shared.items()
+        if !registered.isEmpty { return registered }
+        return AXCollector.items(in: appWindows)
+    }
+
+    /// Which screen is showing: an alert, or the self-voiced screen on top.
+    private var screenID: String {
+        if let alert { return "alert:" + (alert.title ?? "") }
+        return SVRegistry.shared.top?.id.uuidString ?? "none"
+    }
+
+    /// The name said when a screen opens.
+    private var screenName: String? { alert == nil ? SVRegistry.shared.top?.name : nil }
+
     /// Reads the screen again. A different screen (a new page, an alert) is announced, like VoiceOver does.
     func refresh(announceChange: Bool) {
         guard window != nil, !driving else { return }
-        items = AXCollector.items(in: appWindows)
-        let sig = items.prefix(4).map(\.key).joined(separator: "/")
+        items = currentItems()
+        let sig = screenID
         if sig != signature {
             let changed = !signature.isEmpty
             signature = sig
             if changed || focusKey == nil, announceChange || focusKey == nil {
-                // A new screen: start at the top.
+                // A new screen: say its name, then start at the top.
                 focusKey = items.first?.key
-                if let first = items.first { land(on: first, interrupt: true) }
+                let name = screenName.map { $0 + ". " } ?? ""
+                if let first = items.first {
+                    land(on: first, interrupt: true, prefix: name)
+                } else {
+                    speaker.say(name + "This screen doesn't read by itself yet. Two-finger swipe left to go back.")
+                }
             }
         }
         if let key = focusKey, !items.contains(where: { $0.key == key }), let first = items.first {
@@ -125,18 +153,18 @@ final class SelfVoice: NSObject {
     private var focusIndex: Int? { items.firstIndex { $0.key == focusKey } }
     private var focused: AXItem? { focusIndex.map { items[$0] } }
 
-    private func land(on item: AXItem, interrupt: Bool = true) {
+    private func land(on item: AXItem, interrupt: Bool = true, prefix: String = "") {
         focusKey = item.key
         layer?.focusFrame = item.frame
         haptic.selectionChanged()
-        speaker.say(item.spoken, interrupt: interrupt)
+        speaker.say(prefix + item.spoken + (item.hint.isEmpty || !speakHints ? "" : ". " + item.hint), interrupt: interrupt)
         reveal(item)
     }
 
     // MARK: Gestures
 
     func move(_ step: Int) {
-        items = AXCollector.items(in: appWindows)
+        items = currentItems()
         guard !items.isEmpty else { speaker.say("Nothing here."); return }
         let index = focusIndex ?? (step > 0 ? -1 : items.count)
         let next = index + step
@@ -144,7 +172,7 @@ final class SelfVoice: NSObject {
         // Past the end of what's loaded: scroll a page and look again (long lists load as they scroll).
         let before = items.map(\.key)
         if scrollPage(forward: step > 0, near: focused) {
-            items = AXCollector.items(in: appWindows)
+            items = currentItems()
             if let current = focusKey, let i = items.firstIndex(where: { $0.key == current }), items.indices.contains(i + step) {
                 land(on: items[i + step]); return
             }
@@ -157,7 +185,7 @@ final class SelfVoice: NSObject {
     }
 
     func explore(at point: CGPoint) {
-        items = AXCollector.items(in: appWindows)
+        items = currentItems()
         let hits = items.filter { $0.frame.contains(point) }
         guard let hit = hits.min(by: { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }),
               hit.key != focusKey else { return }
@@ -177,9 +205,8 @@ final class SelfVoice: NSObject {
         // The screen may change: look again soon, and say the new value of a switch.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             guard let self else { return }
-            self.items = AXCollector.items(in: self.appWindows)
-            let sig = self.items.prefix(4).map(\.key).joined(separator: "/")
-            if sig == self.signature, let same = self.items.first(where: { $0.label == item.label && $0.frame == item.frame }) {
+            self.items = self.currentItems()
+            if self.screenID == self.signature, let same = self.items.first(where: { $0.label == item.label && $0.frame == item.frame }) {
                 self.focusKey = same.key
                 if same.value != item.value { self.speaker.say(same.value.isEmpty ? same.spoken : same.value) }
             } else {
@@ -195,7 +222,7 @@ final class SelfVoice: NSObject {
         if up { item.element.accessibilityIncrement() } else { item.element.accessibilityDecrement() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
             guard let self else { return }
-            self.items = AXCollector.items(in: self.appWindows)
+            self.items = self.currentItems()
             if let now = self.items.first(where: { $0.label == item.label }) {
                 self.focusKey = now.key
                 self.speaker.say(now.value.isEmpty ? now.label : now.value, interrupt: true)
@@ -206,6 +233,17 @@ final class SelfVoice: NSObject {
     func back() {
         speaker.stop()
         if let resume { resume(); return }
+        // An alert: its Cancel (or only) button.
+        if let alert {
+            if let cancel = alert.actions.first(where: { $0.style == .cancel }) ?? (alert.actions.count == 1 ? alert.actions.first : nil) {
+                SVAlerts.press(cancel, in: alert)
+                afterBack()
+            } else {
+                boundary()
+                speaker.say("Choose one of the buttons.")
+            }
+            return
+        }
         refreshItemsKeepingFocus()
         // The escape action first (what VoiceOver's scrub does), on the item and everything that holds it.
         var target: NSObject? = focused?.element
@@ -235,7 +273,7 @@ final class SelfVoice: NSObject {
 
     func twoFingerVertical(up: Bool) {
         if let resume { resume(); return }
-        items = AXCollector.items(in: appWindows)
+        items = currentItems()
         let start = up ? 0 : (focusIndex ?? 0)
         let text = items[min(start, items.count)...].prefix(40).map(\.spoken).joined(separator: ". ")
         speaker.say(text.isEmpty ? "Nothing here." : text, interrupt: true)
@@ -245,7 +283,7 @@ final class SelfVoice: NSObject {
         if scrollPage(forward: forward, near: focused) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
                 guard let self else { return }
-                self.items = AXCollector.items(in: self.appWindows)
+                self.items = self.currentItems()
                 if let first = self.items.first(where: { self.isOnScreen($0) && !$0.isHeader }) ?? self.items.first {
                     self.land(on: first)
                 }
@@ -261,9 +299,12 @@ final class SelfVoice: NSObject {
     // MARK: Helpers
 
     private func refreshItemsKeepingFocus() {
-        items = AXCollector.items(in: appWindows)
+        items = currentItems()
         if focused == nil, let first = items.first { focusKey = first.key }
     }
+
+    /// The bump you feel at the end of a list, or at the end of a picker's choices.
+    func boundaryFeedback() { boundary() }
 
     private func boundary() {
         UINotificationFeedbackGenerator().notificationOccurred(.warning)

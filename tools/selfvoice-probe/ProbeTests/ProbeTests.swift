@@ -3,10 +3,11 @@ import UIKit
 import XCTest
 @testable import ProbeApp
 
+/// With VoiceOver off (as in the simulator), the self-voiced controls register themselves and can be pressed.
 final class ProbeTests: XCTestCase {
     func spin(_ seconds: Double = 0.6) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
 
-    func testReadsAndPressesSwiftUIControlsWithVoiceOverOff() throws {
+    func testSelfVoicedControlsWithVoiceOverOff() throws {
         print("VoiceOver running: \(UIAccessibility.isVoiceOverRunning)")
         let model = ProbeModel()
         let window = UIWindow(frame: UIScreen.main.bounds)
@@ -14,63 +15,73 @@ final class ProbeTests: XCTestCase {
         window.makeKeyAndVisible()
         spin(1.5)
 
-        var items = AXCollector.items(in: window)
-        print("PROBE found \(items.count) items:")
-        for it in items { print("PROBE  - \(it.spoken)   [\(it.frame.integral)]") }
-        let labels = items.map(\.label)
-        XCTAssertTrue(labels.contains("Main Menu"), "title")
-        XCTAssertTrue(labels.contains("Job Board"))
-        XCTAssertTrue(labels.contains("Turbo Mode"))
-        XCTAssertTrue(labels.contains { $0.hasPrefix("Players") })
-        XCTAssertTrue(labels.contains("Settings"))
+        func items() -> [AXItem] { SVRegistry.shared.items() }
+        var list = items()
+        print("PROBE screen \(SVRegistry.shared.top?.name ?? "none"), \(list.count) items:")
+        for it in list.prefix(12) { print("PROBE  - \(it.spoken)   [\(it.frame.integral)]") }
+        XCTAssertEqual(SVRegistry.shared.top?.name, "Main menu")
+        XCTAssertEqual(list.first?.label, "Bank balance: $1,250", "reading order starts at the top")
+        let labels = list.map(\.label)
+        for want in ["Job Board", "Turbo Mode", "Speed units", "Settings", "Ask"] { XCTAssertTrue(labels.contains(want), want) }
 
         // Press a button.
-        let job = try XCTUnwrap(items.first { $0.label == "Job Board" })
-        XCTAssertTrue(job.element.accessibilityActivate(), "activate returned false")
+        let job = try XCTUnwrap(list.first { $0.label == "Job Board" })
+        XCTAssertEqual(job.spoken, "Job Board, button")
+        XCTAssertTrue(job.element.accessibilityActivate())
         spin()
         XCTAssertEqual(model.pressed, ["Job Board"])
 
-        // Flip the switch.
-        let turbo = try XCTUnwrap(items.first { $0.label == "Turbo Mode" })
-        print("PROBE turbo value before: \(turbo.value), traits \(turbo.traits.rawValue)")
+        // Flip the switch, and it says its new value.
+        let turbo = try XCTUnwrap(items().first { $0.label == "Turbo Mode" })
+        XCTAssertEqual(turbo.spoken, "Turbo Mode, off, switch button")
         _ = turbo.element.accessibilityActivate()
         spin()
-        XCTAssertTrue(model.turbo, "toggle didn't flip")
+        XCTAssertTrue(model.turbo)
+        XCTAssertEqual(items().first { $0.label == "Turbo Mode" }?.value, "on")
 
-        // Step the stepper up.
-        items = AXCollector.items(in: window)
-        let stepper = try XCTUnwrap(items.first { $0.label.hasPrefix("Players") })
-        print("PROBE stepper: \(stepper.spoken)")
-        stepper.element.accessibilityIncrement()
+        // Picker: swipe up for the next choice.
+        let units = try XCTUnwrap(items().first { $0.label == "Speed units" })
+        units.element.accessibilityIncrement()
         spin()
-        XCTAssertEqual(model.players, 3, "increment didn't work")
+        XCTAssertEqual(model.units, 1)
+        XCTAssertEqual(items().first { $0.label == "Speed units" }?.value, "Kilometers per hour")
 
-        // Open the link, then see the new screen.
-        items = AXCollector.items(in: window)
-        let settings = try XCTUnwrap(items.first { $0.label == "Settings" })
-        _ = settings.element.accessibilityActivate()
+        // Open the link: the new screen takes over.
+        _ = try XCTUnwrap(items().first { $0.label == "Settings" }).element.accessibilityActivate()
         spin(1.2)
-        items = AXCollector.items(in: window)
-        print("PROBE after Settings: \(items.map(\.spoken))")
-        XCTAssertTrue(items.contains { $0.label == "Settings screen" }, "didn't navigate")
+        list = items()
+        print("PROBE after Settings: \(SVRegistry.shared.top?.name ?? "none") \(list.map(\.spoken))")
+        XCTAssertEqual(SVRegistry.shared.top?.name, "Settings")
+        XCTAssertEqual(list.map(\.label), ["Settings screen"])
 
-        // Back: the escape action, like VoiceOver's two-finger scrub.
-        var escaped = false
-        for it in items where !escaped { escaped = it.element.accessibilityPerformEscape() }
-        if !escaped, let nav = findNav(window.rootViewController) { nav.popViewController(animated: false); escaped = true }
+        // Back, the way the self-voice does it: pop the navigation controller.
+        let nav = try XCTUnwrap(findNav(window.rootViewController))
+        nav.popViewController(animated: false)
         spin(1.2)
-        items = AXCollector.items(in: window)
-        print("PROBE after back (escaped \(escaped)): \(items.prefix(6).map(\.spoken))")
-        XCTAssertTrue(items.contains { $0.label == "Job Board" }, "didn't go back")
+        print("PROBE after back: \(SVRegistry.shared.top?.name ?? "none"), path \(model.path.count)")
+        XCTAssertEqual(SVRegistry.shared.top?.name, "Main menu")
+        XCTAssertTrue(model.path.isEmpty)
 
-        // Lazy list: rows far down aren't there until scrolled.
-        print("PROBE last row present: \(items.contains { $0.label == "Item 39" })")
+        // An alert: read from UIKit, and its button pressed.
+        _ = try XCTUnwrap(items().first { $0.label == "Ask" }).element.accessibilityActivate()
+        spin(1.2)
+        let alert = try XCTUnwrap(window.rootViewController?.presentedViewController as? UIAlertController, "no alert")
+        let alertItems = SVAlerts.items(alert)
+        print("PROBE alert: \(alertItems.map(\.spoken))")
+        XCTAssertEqual(alertItems.map(\.label), ["Start a new drive?", "Your saved drive will be lost.", "Start New Drive", "Keep"])
+        _ = alertItems[2].element.accessibilityActivate()
+        spin(1.5)
+        XCTAssertEqual(model.pressed.last, "New", "alert button didn't run")
+        XCTAssertFalse(model.asking, "alert didn't close")
+
+        // Far rows of a long list come in as it scrolls.
+        print("PROBE last row registered: \(items().contains { $0.label == "Item 39" })")
     }
 
     func findNav(_ vc: UIViewController?) -> UINavigationController? {
         guard let vc else { return nil }
         if let nav = vc as? UINavigationController { return nav }
         for child in vc.children { if let n = findNav(child) { return n } }
-        return findNav(vc.presentedViewController)
+        return nil
     }
 }

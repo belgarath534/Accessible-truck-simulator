@@ -10,6 +10,8 @@ struct AXItem {
     let traits: UIAccessibilityTraits
     /// Where it is on the screen.
     let frame: CGRect
+    /// Said instead of the role from the traits: "switch button".
+    var customRole: String? = nil
 
     var isAdjustable: Bool { traits.contains(.adjustable) }
     var isHeader: Bool { traits.contains(.header) }
@@ -24,6 +26,7 @@ struct AXItem {
     }
 
     var role: String? {
+        if let customRole { return customRole }
         if traits.contains(.adjustable) { return "adjustable" }
         if traits.contains(.header) { return "heading" }
         if traits.contains(.link) { return "link" }
@@ -36,7 +39,8 @@ struct AXItem {
     }
 
     /// A stable-ish name to find the same item again after the screen refreshes.
-    var key: String { label + "|" + (isAdjustable ? "" : value) }
+    /// (Not the value: flipping a switch keeps your place on it.)
+    var key: String { label + "|" + String(traits.rawValue) }
 }
 
 /// Reads what's on the screen, in reading order, the way VoiceOver does: it follows each view's

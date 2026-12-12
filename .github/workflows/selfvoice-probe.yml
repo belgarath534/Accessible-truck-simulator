@@ -4,7 +4,7 @@ name: Self-voice probe
 # controls (the base of the self-voiced navigator).
 on:
   push:
-    paths: ["tools/selfvoice-probe/**", "App/SelfVoice/AXCollector.swift", ".github/workflows/selfvoice-probe.yml"]
+    paths: ["tools/selfvoice-probe/**", "App/SelfVoice/AXCollector.swift", "App/SelfVoice/SVRegistry.swift", ".github/workflows/selfvoice-probe.yml"]
   workflow_dispatch:
 
 jobs:
