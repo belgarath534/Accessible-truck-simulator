@@ -7,6 +7,8 @@ import UIKit
 /// Runs one driving session: the game loop, input from every source, and feedback.
 final class DrivingController: NSObject, ObservableObject {
     @Published private(set) var isPaused = false
+    /// Inside the truck stop store (the drive is paused meanwhile) (1.5).
+    @Published private(set) var inStore = false
     /// Set when the trip is finished; the results screen shows it.
     @Published private(set) var finished: TripSummary?
     /// Trip status for the pause menu, refreshed when pausing.
@@ -268,6 +270,7 @@ final class DrivingController: NSObject, ObservableObject {
 
     func resume() {
         guard isPaused else { return }
+        inStore = false
         pausedByInterruption = false
         isPaused = false
         lastTime = 0
@@ -539,6 +542,8 @@ final class DrivingController: NSObject, ObservableObject {
             // Tutorial: a one-finger double tap starts the engine too, for when VoiceOver takes the three-finger one.
             if gesture == .tap(fingers: 1, count: 2), (tutorial as? Tutorial)?.waitingForEngine == true,
                session.truck.engine == .off { perform(.toggleEngine); continue }
+            // At a truck stop, stopped: a one-finger double tap goes inside the store.
+            if gesture == .tap(fingers: 1, count: 2) { openStore(); continue }
             if let action = GestureMap.action(for: gesture) { perform(action) }
         }
         guard !isPaused, finished == nil else { return }
@@ -580,6 +585,20 @@ final class DrivingController: NSObject, ObservableObject {
             MusicPlayer.shared.setPaused(true)
             finished = summary
         }
+    }
+
+    // MARK: Truck stop store
+
+    func openStore() {
+        guard !isPaused, finished == nil, session.isAtTruckStop, session.truck.speed < 0.5 else { return }
+        pause()
+        inStore = true
+        feedback.speech.speak("You walk into the truck stop store.", priority: .high)
+    }
+
+    func buy(_ item: StoreItem) {
+        let text = session.buy(item)
+        feedback.speech.speak(text, priority: .high)
     }
 
     // MARK: Free Drive dispatch

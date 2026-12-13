@@ -91,7 +91,7 @@ final class TruckLineupTests: XCTestCase {
     func testElectricWords() {
         let p = Phrases(units: .metric, electric: true)
         XCTAssertTrue(p.fuelLow(fraction: 0.2, nextStop: 1_000, urgent: false).hasPrefix("Battery low"))
-        XCTAssertEqual(p.refuelStarted, "Charging.")
+        XCTAssertTrue(p.refuelStarted.hasPrefix("Charging."))
         XCTAssertTrue(p.refueled(liters: 120, cost: 300).hasPrefix("Charged"))
         let s = DrivingSession(spec: .volt)
         let dash = p.dashboard(s.dashboard)

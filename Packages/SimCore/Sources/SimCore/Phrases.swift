@@ -117,7 +117,9 @@ public struct Phrases {
         tooFast ? "Too fast to take the truck stop exit. You missed it." : "You passed the truck stop."
     }
 
-    public var refuelStarted: String { electric ? "Charging." : "Filling up." }
+    public var refuelStarted: String {
+        (electric ? "Charging." : "Filling up.") + " Double tap with one finger to go inside the store for food and drinks."
+    }
 
     public func refueled(liters: Double, cost: Int) -> String {
         if electric { return "Charged: \(Int(liters.rounded())) kilowatt hours for \(Phrases.money(cost)). Back on the road when you're ready." }

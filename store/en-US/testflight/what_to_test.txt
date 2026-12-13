@@ -13,6 +13,7 @@ New:
 - Controller vibration, and tabs in the Garage.
 - Rename drivers (Company screen); new hires never repeat a first or last name.
 - Beep volume and Weather volume in Settings. Weather now starts at half as loud.
+- Truck stop store: while filling up, one-finger double tap goes inside. Coffee and energy drinks push tiredness back; a sit-down meal counts as a nap. "Back to the Truck" or two-finger swipe up leaves.
 - Free Drive dispatch: about every 4 minutes of driving (first after 1.5 minutes) the dispatcher offers a delivery to the town ahead. Honk (two-finger swipe up) within 20 seconds to take it; it pays when you reach that town. Settings, "Dispatch offers in Free Drive".
 - Phone calls, Siri or leaving the app pause the drive; coming back tells you how to resume.
 - Settings: "Cruise control tap" (joystick steering) turns the one-finger cruise tap off. "CB and dispatcher volume" slider under Radio voices.

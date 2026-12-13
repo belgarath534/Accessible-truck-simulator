@@ -53,6 +53,8 @@ struct DrivingScreen: View {
                         onExit()
                     }
                 )
+            } else if controller.inStore {
+                TruckStopStoreView(buy: controller.buy, leave: controller.resume)
             } else if controller.isPaused {
                 PauseMenuView(
                     status: controller.tripStatus,
@@ -97,6 +99,38 @@ struct DrivingScreen: View {
         }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
+    }
+}
+
+/// Inside the truck stop (1.5): drinks, snacks and sit-down meals while the tank fills.
+struct TruckStopStoreView: View {
+    let buy: (StoreItem) -> Void
+    let leave: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.85).ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 14) {
+                    SVHeader("Truck Stop Store")
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(.white)
+                    SVText("Coffee and energy drinks keep you awake longer. A sit-down meal is as good as a nap. It comes off your pay.")
+                        .font(.body)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                    ForEach(StoreItem.menu) { item in
+                        SVButton("\(item.name), \(Phrases.money(item.price))") { buy(item) }
+                            .buttonStyle(.bordered)
+                    }
+                    SVButton("Back to the Truck", hint: "Or two-finger double tap, or two-finger swipe up.", action: leave)
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
+                }
+                .padding(24)
+            }
+        }
+        .svScreen("Truck Stop Store")
     }
 }
 

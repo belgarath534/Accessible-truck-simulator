@@ -216,6 +216,9 @@ public struct Payout: Equatable, Sendable {
         if stats.weighStationFines > 0 {
             lines.append(Line(label: "Weigh station fine", amount: -stats.weighStationFines))
         }
+        if stats.storeCost > 0 {
+            lines.append(Line(label: "Food and drinks at truck stops", amount: -stats.storeCost))
+        }
         if stats.repairCost > 0 {
             lines.append(Line(label: "Roadside tire change", amount: -stats.repairCost))
         }
