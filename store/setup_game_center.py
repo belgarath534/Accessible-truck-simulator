@@ -103,11 +103,14 @@ else:
 existing = {a["attributes"]["vendorIdentifier"]: a
             for a in all_pages(f"/gameCenterDetails/{detail_id}/gameCenterAchievements", limit=200)}
 for a in json.loads((HERE / "achievements.json").read_text()):
+    # Game Center allows 1,000 points per app, and the live achievements already use them all (their points
+    # can't change once live), so 1.5's new ones stay in the game's own Achievements screen only.
+    if a.get("gameCenter") is False:
+        continue
     vendor = "trucksim." + a["id"]
     try:
         if vendor in existing:
             ach_id = existing[vendor]["id"]
-            # 1.5 moved a few points to make room for new achievements (the game's total stays at 1,000).
             if existing[vendor]["attributes"].get("points") != a["points"]:
                 call("PATCH", f"/gameCenterAchievements/{ach_id}", json={"data": {"type": "gameCenterAchievements",
                      "id": ach_id, "attributes": {"points": a["points"]}}})
