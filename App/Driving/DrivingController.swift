@@ -1,3 +1,4 @@
+import AVFoundation
 import QuartzCore
 import SimCore
 import SwiftUI
@@ -44,6 +45,10 @@ final class DrivingController: NSObject, ObservableObject {
     private var tutorialFinishedAt: CFTimeInterval?
 
     private var displayLink: CADisplayLink?
+    /// Phone calls, Siri, alarms and leaving the app pause the drive (1.5).
+    private var lifeObservers: [NSObjectProtocol] = []
+    /// The drive was paused by a call or by leaving the game, not by the player: say so when they're back.
+    private var pausedByInterruption = false
     private var lastTime: CFTimeInterval = 0
     private var accumulator: Double = 0
     private let fixedStep = 1.0 / 60
@@ -187,6 +192,7 @@ final class DrivingController: NSObject, ObservableObject {
         feedback.startingFuel = session.truck.fuelLiters
         feedback.start()
         hardware.start()
+        watchInterruptions()
 
         let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
@@ -214,7 +220,37 @@ final class DrivingController: NSObject, ObservableObject {
         feedback.stop()
         tilt.stop()
         hardware.stop()
+        lifeObservers.forEach(NotificationCenter.default.removeObserver)
+        lifeObservers = []
         UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    /// A phone call, Siri or an alarm (audio interruption), or leaving the game (the app switcher, Control Center,
+    /// a notification you open), pauses the drive so you don't crash while you're away. You resume it yourself.
+    private func watchInterruptions() {
+        guard lifeObservers.isEmpty, !ScreenshotMode.isOn else { return }
+        let nc = NotificationCenter.default
+        func interrupted() {
+            guard !isPaused, finished == nil else { return }
+            pause()
+            pausedByInterruption = true
+        }
+        lifeObservers.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            if raw == AVAudioSession.InterruptionType.began.rawValue { interrupted() }
+        })
+        lifeObservers.append(nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { _ in
+            interrupted()
+        })
+        lifeObservers.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self, self.pausedByInterruption, self.isPaused else { return }
+            self.pausedByInterruption = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                let how = UIAccessibility.isVoiceOverRunning || SelfVoice.shared.isActive
+                    ? "Two-finger double tap to resume." : "Press Resume Driving when you're ready."
+                self.feedback.speech.speak("The drive paused while you were away. " + how, priority: .high)
+            }
+        })
     }
 
     func pause() {
@@ -229,6 +265,7 @@ final class DrivingController: NSObject, ObservableObject {
 
     func resume() {
         guard isPaused else { return }
+        pausedByInterruption = false
         isPaused = false
         lastTime = 0
         accumulator = 0
@@ -492,6 +529,8 @@ final class DrivingController: NSObject, ObservableObject {
             if settings.manualGearbox, gesture == .swipe(fingers: 3, direction: .left) { perform(.shiftDown); continue }
             // With the phone as a steering wheel, a quick tap is a pedal blip, not cruise control.
             if gesture == .tap(fingers: 1, count: 1), settings.steeringMode == .tilt { continue }
+            // Cruise control's tap can be turned off in Settings (C on a keyboard still works).
+            if gesture == .tap(fingers: 1, count: 1), !settings.cruiseTap { continue }
             if let action = GestureMap.action(for: gesture) { perform(action) }
         }
         guard !isPaused, finished == nil else { return }

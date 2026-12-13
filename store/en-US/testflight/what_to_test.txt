@@ -13,6 +13,8 @@ New:
 - Controller vibration, and tabs in the Garage.
 - Rename drivers (Company screen); new hires never repeat a first or last name.
 - Beep volume and Weather volume in Settings. Weather now starts at half as loud.
+- Phone calls, Siri or leaving the app pause the drive; coming back tells you how to resume.
+- Settings: "Cruise control tap" (joystick steering) turns the one-finger cruise tap off. "CB and dispatcher volume" slider under Radio voices.
 - Keyboard: = and - for 10 faster or slower, Space cruise, K skip docking, / speaks all the keys. Command F, P and R in the menus.
 
 Tell us how the new sounds feel, whether taxi passengers talk too much or too little, and whether the street race and trails are too easy or too hard.

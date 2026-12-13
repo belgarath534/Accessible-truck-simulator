@@ -502,6 +502,10 @@ struct SettingsView: View {
                     SVStepper(label: "Tilt for full lock: \(Int(settings.tiltRange)) degrees", value: $settings.tiltRange, range: 10...60, step: 5)
                     SVToggle("Invert tilt", isOn: $settings.invertTilt)
                 }
+                if settings.steeringMode == .joystick {
+                    SVToggle("Cruise control tap", isOn: $settings.cruiseTap,
+                             hint: "A one-finger tap holds your speed. Turn it off if you set it by accident. C or Space on a keyboard still works.")
+                }
                 SVPicker("Steering assist", selection: $settings.assist,
                          options: [(.off, "Off"), (.low, "Low"), (.medium, "Medium"), (.high, "High")])
             } header: {
@@ -510,6 +514,9 @@ struct SettingsView: View {
             Section {
                 SVToggle("Traffic", isOn: $settings.traffic, hint: "Other vehicles on the map's roads. The practice loop never has traffic.")
                 SVToggle("Radio voices: dispatcher and CB", isOn: $settings.radioVoices, hint: "The dispatcher calls in at the start of jobs, and other truckers talk on the CB radio.")
+                if settings.radioVoices {
+                    SVSlider("CB and dispatcher volume", value: $settings.radioVoiceVolume, hint: "How loud the dispatcher and the CB truckers are.")
+                }
                 SVToggle("Back into the loading dock", isOn: $settings.docking, hint: "After stopping at a delivery's drop-off, back the trailer into the dock by ear for a bonus.")
                 SVToggle("Deer on the road", isOn: $settings.wildlife, hint: "Deer sometimes step onto country and mountain roads, more at night. Honk to scare them off, or slow down.")
                 SVToggle("Tiredness and naps", isOn: $settings.tiredness, hint: "On long drives you get tired, and later start to drift. Stop at a truck stop for a quick nap and a well-rested bonus on your next delivery.")

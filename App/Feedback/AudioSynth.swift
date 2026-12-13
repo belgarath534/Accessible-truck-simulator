@@ -18,6 +18,8 @@ final class SynthState {
     /// 1.5: the guidance beeps (lane, drop-off beacon, backup alarm) have their own volume, so they can be
     /// louder than the rain.
     var beepVolume: Float = 1
+    /// The dispatcher's and CB truckers' voices.
+    var radioVoiceVolume: Float = 0.9
     /// 1.5: rain, wipers, wet tyres and thunder, as a share of the game volume.
     var weatherVolume: Float = 0.5
     var signalOn = false
@@ -700,7 +702,7 @@ final class AudioSynth {
         guard let buffer else { return false }
         voiceBuffers[name] = buffer
         voicePlayer.stop()
-        voicePlayer.volume = state.volume * 0.9
+        voicePlayer.volume = min(1, state.volume * state.radioVoiceVolume)
         state.crackleSeconds = 0.35
         radioVoicePlaying = true
         voicePlayer.scheduleBuffer(buffer, at: nil) { [weak self] in

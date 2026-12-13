@@ -29,6 +29,9 @@ enum Changelog {
             "Rename your drivers in the Company screen, and new hires never share a first or last name with anyone you've already hired. Thanks for the idea!",
             "Beep volume: lane guidance, the drop-off beeps and the backup alarm have their own volume in Settings, so you can turn them up over the rain. Thanks for the idea!",
             "Quieter weather: rain, wipers, wet tires and thunder are half as loud as before, and Settings has a Weather volume slider to set it how you like.",
+            "Phone calls pause the drive: a call, Siri, or leaving the app pauses the game, and when you come back it tells you how to resume. Thanks for the idea!",
+            "Cruise control tap can be turned off: in Settings, with joystick steering, turn off Cruise control tap if you keep setting it by accident. C or Space on a keyboard still works. Thanks for the idea!",
+            "CB and dispatcher volume: the radio voices have their own volume slider in Settings, right under Radio voices. Thanks for the idea!",
             "More keyboard keys: equals and minus for 10 faster or slower, Space for cruise control, K to skip docking, and slash to hear every key. In the menus, Command F starts Free Drive, Command P a Practice Drive and Command R continues a saved drive. Thanks for the idea!",
         ]),
         Version(number: "1.4.2", title: "Apple Music Fix", items: [
