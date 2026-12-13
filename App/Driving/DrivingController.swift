@@ -92,7 +92,8 @@ final class DrivingController: NSObject, ObservableObject {
 
     private func makeTutorial() -> GuidedLesson? {
         switch drive {
-        case .tutorial: return Tutorial(mode: settings.steeringMode, units: settings.units)
+        case .tutorial: return Tutorial(mode: settings.steeringMode, units: settings.units,
+                                        voiceOver: UIAccessibility.isVoiceOverRunning)
         case .advancedTutorial: return AdvancedTutorial(units: settings.units)
         default: return nil
         }
@@ -531,6 +532,9 @@ final class DrivingController: NSObject, ObservableObject {
             if gesture == .tap(fingers: 1, count: 1), settings.steeringMode == .tilt { continue }
             // Cruise control's tap can be turned off in Settings (C on a keyboard still works).
             if gesture == .tap(fingers: 1, count: 1), !settings.cruiseTap { continue }
+            // Tutorial: a one-finger double tap starts the engine too, for when VoiceOver takes the three-finger one.
+            if gesture == .tap(fingers: 1, count: 2), (tutorial as? Tutorial)?.waitingForEngine == true,
+               session.truck.engine == .off { perform(.toggleEngine); continue }
             if let action = GestureMap.action(for: gesture) { perform(action) }
         }
         guard !isPaused, finished == nil else { return }

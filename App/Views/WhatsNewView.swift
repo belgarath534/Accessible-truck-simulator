@@ -31,6 +31,7 @@ enum Changelog {
             "Quieter weather: rain, wipers, wet tires and thunder are half as loud as before, and Settings has a Weather volume slider to set it how you like.",
             "Phone calls pause the drive: a call, Siri, or leaving the app pauses the game, and when you come back it tells you how to resume. Thanks for the idea!",
             "Cruise control tap can be turned off: in Settings, with joystick steering, turn off Cruise control tap if you keep setting it by accident. C or Space on a keyboard still works. Thanks for the idea!",
+            "Tutorial with VoiceOver: if VoiceOver takes the three-finger double tap and turns its speech off, the tutorial now tells you to do it once more, then start the engine with a one-finger double tap. Thanks for reporting it!",
             "CB and dispatcher volume: the radio voices have their own volume slider in Settings, right under Radio voices. Thanks for the idea!",
             "More keyboard keys: equals and minus for 10 faster or slower, Space for cruise control, K to skip docking, and slash to hear every key. In the menus, Command F starts Free Drive, Command P a Practice Drive and Command R continues a saved drive. Thanks for the idea!",
         ]),

@@ -79,6 +79,13 @@ final class DrivingTouchView: UIView {
         return true
     }
 
+    /// VoiceOver's double tap, when it reaches us instead of passing through: starts the engine if it's off.
+    override func accessibilityActivate() -> Bool {
+        guard let controller, controller.session.truck.engine == .off else { return false }
+        controller.perform(.toggleEngine)
+        return true
+    }
+
     override func accessibilityPerformEscape() -> Bool {
         controller?.perform(.pause)
         return true

@@ -41,9 +41,21 @@ public final class Tutorial {
     /// Time to let the dashboard or GPS reading finish before the next instruction.
     public static let listenSeconds: Double = 6
 
-    public init(mode: TouchSteeringMode, units: UnitSystem) {
+    /// With VoiceOver on, its own three-finger double tap (speech on and off) can win over the game's,
+    /// so the engine step also accepts a one-finger double tap and says so.
+    let voiceOver: Bool
+
+    public init(mode: TouchSteeringMode, units: UnitSystem, voiceOver: Bool = false) {
         self.mode = mode
         self.units = units
+        self.voiceOver = voiceOver
+    }
+
+    /// True while the tutorial is waiting for the engine, when a one-finger double tap starts it too.
+    public var waitingForEngine: Bool { step == .startEngine }
+
+    private var voiceOverEngineTip: String {
+        voiceOver ? " If VoiceOver says speech off, do it once more to turn its speech back on, then double tap with one finger instead." : ""
     }
 
     /// Steps the tutorial. `actions` are the gestures the player made since the last call.
@@ -149,7 +161,7 @@ public final class Tutorial {
         switch step {
         case .startEngine:
             let hold = mode == .tilt ? " Hold your phone sideways, like a steering wheel." : ""
-            return "First, start the engine.\(hold) Tap the screen twice with three fingers."
+            return "First, start the engine.\(hold) Tap the screen twice with three fingers.\(voiceOverEngineTip)"
         case .accelerate:
             return "Now let's move. To accelerate, \(accelerateWords). The engine gets louder as you speed up and the gears change by themselves. Get up to \(targetSpeedWords)."
         case .stayInLane:
@@ -191,7 +203,7 @@ public final class Tutorial {
     private func reminder(_ step: Step, session: DrivingSession) -> String {
         switch step {
         case .accelerate where session.truck.engine != .running:
-            return "The engine is off. Tap twice with three fingers to start it."
+            return "The engine is off. Tap twice with three fingers to start it.\(voiceOverEngineTip)"
         case .stayInLane where session.truck.speed < 3:
             return "Keep moving: \(accelerateWords). Then keep the truck in the middle of the lane."
         case .curve where session.truck.speed < 3:
