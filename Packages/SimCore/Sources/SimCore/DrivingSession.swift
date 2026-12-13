@@ -335,6 +335,10 @@ public final class DrivingSession {
         case .speakRoadAhead:
             var events: [SimEvent] = [.roadAhead(forWeather(road.nextCurve(after: truck.position, within: 3_000)), remaining: remaining,
                                                  timeLeft: timeLeft, truckStop: road.nextTruckStop(after: truck.position)?.distance)]
+            // The GPS tells you about a toll booth coming up too.
+            if let toll = road.tollBooths.map({ $0 - truck.position }).filter({ $0 > 0 && $0 < 5_000 }).min() {
+                events.append(.tollBoothCountdown(distance: toll, tooFast: truck.speed > DrivingSession.tollSpeed + DrivingSession.tollLeeway))
+            }
             if let navigator {
                 if navigator.destination != nil, let next = navigator.nextInstruction(at: truck.position) {
                     events.append(.navInstruction(next))
@@ -420,7 +424,10 @@ public final class DrivingSession {
     var deerTimer: Double = 120
     var tollsHandled: Set<Int> = []
     var tollsAnnounced: Set<Int> = []
-    var tollsWarned: Set<Int> = []
+    /// Toll booth countdown: how many of `tollCountdown` distances each booth has had called.
+    var tollsCounted: [Int: Int] = [:]
+    /// Metres before a toll booth where the distance is called out.
+    static let tollCountdown: [Double] = [500, 250, 100]
     var weighStationsHandled: Set<Int> = []
     var lastBrakeDecel = 0.0
     var hintedStop: Int?
@@ -900,7 +907,7 @@ public final class DrivingSession {
         policeDecided = [:]
         tollsHandled = []
         tollsAnnounced = []
-        tollsWarned = []
+        tollsCounted = [:]
         announcedHills = []
         announcedRamps = []
         usedRamps = []
@@ -927,11 +934,17 @@ public final class DrivingSession {
                 tollsAnnounced.insert(i)
                 events.append(.tollBoothAhead(distance: ahead))
             }
-            // Still too fast close to it: one more warning.
-            let warnAt = max(150, truck.speed * 8)
-            if ahead > 0 && ahead < warnAt && !tollsWarned.contains(i) && truck.speed > DrivingSession.tollSpeed + 1 {
-                tollsWarned.insert(i)
-                events.append(.tollBoothSlowDown)
+            // Counting down the last stretch, so you know how close it is and whether you're slow enough.
+            let counted = tollsCounted[i] ?? 0
+            if ahead > 0, counted < DrivingSession.tollCountdown.count, truck.speed > 1 {
+                // Skip marks already passed (say, when you only just turned onto the road).
+                var next = counted
+                while next + 1 < DrivingSession.tollCountdown.count && ahead < DrivingSession.tollCountdown[next + 1] { next += 1 }
+                if ahead < DrivingSession.tollCountdown[next] {
+                    tollsCounted[i] = next + 1
+                    events.append(.tollBoothCountdown(distance: ahead,
+                                                      tooFast: truck.speed > DrivingSession.tollSpeed + DrivingSession.tollLeeway))
+                }
             }
             if ahead <= 0 && ahead > -50 && !tollsHandled.contains(i) {
                 tollsHandled.insert(i)

@@ -13,7 +13,7 @@ New:
 - Controller vibration, and tabs in the Garage.
 - Rename drivers (Company screen); new hires never repeat a first or last name.
 - Beep volume and Weather volume in Settings. Weather now starts at half as loud.
-- Toll booths: earlier warning at high speed, says "miles per hour", and a second "Slow down!" warning if still too fast. Please try one in Turbo Mode.
+- Toll booths: earlier warning at high speed, says "miles per hour", and a countdown at about 1,600, 800 and 300 feet that says "Slow down!" or "Good speed". The three-finger GPS tap mentions the next toll. Please try one in Turbo Mode.
 - Truck stop store: while filling up, one-finger double tap goes inside. Coffee and energy drinks push tiredness back; a sit-down meal counts as a nap. "Back to the Truck" or two-finger swipe up leaves.
 - Free Drive dispatch: about every 4 minutes of driving (first after 1.5 minutes) the dispatcher offers a delivery to the town ahead. Honk (two-finger swipe up) within 20 seconds to take it; it pays when you reach that town. Settings, "Dispatch offers in Free Drive".
 - Phone calls, Siri or leaving the app pause the drive; coming back tells you how to resume.

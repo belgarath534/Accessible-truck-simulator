@@ -26,6 +26,7 @@ final class TollWarningTests: XCTestCase {
     func testTollPhrasesSayTheUnits() {
         let p = Phrases(units: .imperial)
         XCTAssertTrue(p.tollBoothAhead(800).contains("19 miles per hour"))
-        XCTAssertTrue(p.tollBoothSlowDown.contains("miles per hour"))
+        XCTAssertTrue(p.tollBoothCountdown(100, tooFast: true).contains("Slow down"))
+        XCTAssertTrue(p.tollBoothCountdown(100, tooFast: false).contains("Good speed"))
     }
 }

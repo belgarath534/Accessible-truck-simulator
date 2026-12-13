@@ -67,6 +67,8 @@ final class LivingWorldTests: XCTestCase {
         drive(s, to: 25 / 3.6)
         let events = cruise(s, at: 25 / 3.6, seconds: 300) { $0.contains { if case .tollPaid = $0 { return true }; return false } }
         XCTAssertTrue(events.contains { if case .tollBoothAhead = $0 { return true }; return false })
+        // Slow enough: the countdown says so, all three times.
+        XCTAssertEqual(events.filter { if case .tollBoothCountdown(_, false) = $0 { return true }; return false }.count, 3)
         XCTAssertTrue(events.contains(.tollPaid(cost: DrivingSession.tollCost)))
         XCTAssertEqual(s.stats.tollCost, DrivingSession.tollCost)
         XCTAssertEqual(s.stats.tickets, 0)
@@ -95,7 +97,7 @@ final class LivingWorldTests: XCTestCase {
         drive(s, to: 70 / 3.6)
         let events = cruise(s, at: 70 / 3.6, seconds: 120) { $0.contains { if case .ranToll = $0 { return true }; return false } }
         XCTAssertTrue(events.contains(.ranToll(fine: DrivingSession.tollFine)))
-        XCTAssertTrue(events.contains(.tollBoothSlowDown))
+        XCTAssertTrue(events.contains { if case .tollBoothCountdown(_, true) = $0 { return true }; return false })
         XCTAssertEqual(s.stats.tollCost, 0)
         XCTAssertEqual(s.stats.ticketCost, DrivingSession.tollFine)
     }
