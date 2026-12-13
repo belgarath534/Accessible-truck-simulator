@@ -72,6 +72,22 @@ final class LivingWorldTests: XCTestCase {
         XCTAssertEqual(s.stats.tickets, 0)
     }
 
+    func testFastTruckHearsTheTollSooner() {
+        var road = Road(segments: [.straight(8_000)], loops: false)
+        road.tollBooths = [6_000]
+        let s = DrivingSession(road: road, seed: 1)
+        s.turbo = true
+        drive(s, to: 60)
+        var firstAt: Double?
+        _ = cruise(s, at: 60, seconds: 200) { events in
+            if firstAt == nil, events.contains(where: { if case .tollBoothAhead = $0 { return true }; return false }) {
+                firstAt = 6_000 - s.truck.position
+            }
+            return firstAt != nil
+        }
+        XCTAssertGreaterThan(firstAt ?? 0, 1_500)
+    }
+
     func testBlowingThroughTheTollIsAFine() {
         var road = Road(segments: [.straight(5_000)], loops: false)
         road.tollBooths = [1_500]
@@ -79,6 +95,7 @@ final class LivingWorldTests: XCTestCase {
         drive(s, to: 70 / 3.6)
         let events = cruise(s, at: 70 / 3.6, seconds: 120) { $0.contains { if case .ranToll = $0 { return true }; return false } }
         XCTAssertTrue(events.contains(.ranToll(fine: DrivingSession.tollFine)))
+        XCTAssertTrue(events.contains(.tollBoothSlowDown))
         XCTAssertEqual(s.stats.tollCost, 0)
         XCTAssertEqual(s.stats.ticketCost, DrivingSession.tollFine)
     }

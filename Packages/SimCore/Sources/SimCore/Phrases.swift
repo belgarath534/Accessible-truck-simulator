@@ -222,7 +222,11 @@ public struct Phrases {
     }
 
     public func tollBoothAhead(_ distance: Double) -> String {
-        "Toll booth in \(units.distance(distance)). Slow below \(units.speed(DrivingSession.tollSpeed)) to pay \(Phrases.money(DrivingSession.tollCost))."
+        "Toll booth in \(units.distance(distance)). Slow below \(units.speed(DrivingSession.tollSpeed)) \(units.speedUnitSpoken) to pay \(Phrases.money(DrivingSession.tollCost))."
+    }
+
+    public var tollBoothSlowDown: String {
+        "Slow down! Toll booth just ahead. Get below \(units.speed(DrivingSession.tollSpeed)) \(units.speedUnitSpoken)."
     }
 
     public func tollPaid(_ cost: Int) -> String { "Toll paid: \(Phrases.money(cost)). Have a good drive." }

@@ -227,7 +227,11 @@ final class FeedbackCoordinator {
         case let .leftConstruction(limit):
             speech.speak(phrases.leftConstruction(speedLimit: limit), priority: .normal)
         case let .tollBoothAhead(distance):
-            speech.speak(phrases.tollBoothAhead(distance), priority: .normal)
+            // High: other talk mustn't cut this off, or you blow through the booth.
+            speech.speak(phrases.tollBoothAhead(distance), priority: .high)
+        case .tollBoothSlowDown:
+            speech.speak(phrases.tollBoothSlowDown, priority: .high)
+            haptics.tap(intensity: 0.8, sharpness: 0.6)
         case let .tollPaid(cost):
             audio.playEffect("fx_toll", volume: 0.8)
             speech.speak(phrases.tollPaid(cost), priority: .normal)

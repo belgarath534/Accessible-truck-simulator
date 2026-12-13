@@ -21,3 +21,11 @@ final class TruckStopStoreTests: XCTestCase {
         XCTAssertTrue(Payout.freeDrive(stats).lines.contains(Payout.Line(label: "Food and drinks at truck stops", amount: -15)))
     }
 }
+
+final class TollWarningTests: XCTestCase {
+    func testTollPhrasesSayTheUnits() {
+        let p = Phrases(units: .imperial)
+        XCTAssertTrue(p.tollBoothAhead(800).contains("19 miles per hour"))
+        XCTAssertTrue(p.tollBoothSlowDown.contains("miles per hour"))
+    }
+}

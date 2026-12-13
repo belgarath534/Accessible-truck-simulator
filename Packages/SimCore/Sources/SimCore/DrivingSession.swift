@@ -420,6 +420,7 @@ public final class DrivingSession {
     var deerTimer: Double = 120
     var tollsHandled: Set<Int> = []
     var tollsAnnounced: Set<Int> = []
+    var tollsWarned: Set<Int> = []
     var weighStationsHandled: Set<Int> = []
     var lastBrakeDecel = 0.0
     var hintedStop: Int?
@@ -899,6 +900,7 @@ public final class DrivingSession {
         policeDecided = [:]
         tollsHandled = []
         tollsAnnounced = []
+        tollsWarned = []
         announcedHills = []
         announcedRamps = []
         usedRamps = []
@@ -919,13 +921,22 @@ public final class DrivingSession {
     private func checkTolls(events: inout [SimEvent]) {
         for (i, booth) in road.tollBooths.enumerated() {
             let ahead = booth - truck.position
-            if ahead > 0 && ahead < 800 && !tollsAnnounced.contains(i) && truck.speed > 2 {
+            // Fast trucks hear about it sooner: about 30 seconds out, at least 800 metres.
+            let announceAt = min(3_000, max(800, truck.speed * 30))
+            if ahead > 0 && ahead < announceAt && !tollsAnnounced.contains(i) && truck.speed > 2 {
                 tollsAnnounced.insert(i)
                 events.append(.tollBoothAhead(distance: ahead))
             }
+            // Still too fast close to it: one more warning.
+            let warnAt = max(150, truck.speed * 8)
+            if ahead > 0 && ahead < warnAt && !tollsWarned.contains(i) && truck.speed > DrivingSession.tollSpeed + 1 {
+                tollsWarned.insert(i)
+                events.append(.tollBoothSlowDown)
+            }
             if ahead <= 0 && ahead > -50 && !tollsHandled.contains(i) {
                 tollsHandled.insert(i)
-                if truck.speed <= DrivingSession.tollSpeed {
+                // A little leeway: a mile or two per hour over still pays.
+                if truck.speed <= DrivingSession.tollSpeed + DrivingSession.tollLeeway {
                     stats.tollCost += DrivingSession.tollCost
                     events.append(.tollPaid(cost: DrivingSession.tollCost))
                 } else {

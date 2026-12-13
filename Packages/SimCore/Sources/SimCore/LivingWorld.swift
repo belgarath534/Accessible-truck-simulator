@@ -53,6 +53,8 @@ public extension DrivingSession {
     static let tollFine = 75
     /// Fastest you can go through a toll booth and still pay, m/s.
     static let tollSpeed = 30 / 3.6
+    /// How far over the toll speed still counts as slowing down (about 3 miles per hour).
+    static let tollLeeway = 1.4
     /// Hitting a deer faster than this is a crash; slower, it just jumps away, m/s.
     static let deerSafeSpeed = 15 / 3.6
     /// How far ahead (metres) a weigh station is announced: about half a mile.
