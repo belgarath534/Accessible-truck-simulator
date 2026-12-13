@@ -592,7 +592,7 @@ final class DrivingController: NSObject, ObservableObject {
         let moving = session.truck.engine == .running && session.truck.speed > 3
         guard let event = dispatch.update(dt: dt, moving: moving, townAhead: townAhead,
                                           townName: townAhead.flatMap { nav.map.node($0)?.name },
-                                          metresLeft: max(0, session.road.length - session.position),
+                                          metresLeft: max(0, session.road.totalLength - session.truck.position),
                                           lastTown: nav.lastTown) else { return }
         if case let .delivered(offer) = event { session.addDispatchDelivery(pay: offer.pay) }
         sayDispatch(event)
