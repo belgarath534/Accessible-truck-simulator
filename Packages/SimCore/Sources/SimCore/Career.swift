@@ -239,6 +239,9 @@ public struct Payout: Equatable, Sendable {
     public static func freeDrive(_ stats: TripStats) -> Payout {
         let pay = Int((stats.distance / 1_000 * freeDriveRatePerKm).rounded())
         var lines = [Line(label: "Driving pay", amount: pay)]
+        if stats.dispatchJobs > 0 {
+            lines.append(Line(label: "Dispatch deliveries, \(stats.dispatchJobs)", amount: stats.dispatchPay))
+        }
         if let turbo = turboBonus(stats) { lines.append(turbo) }
         if stats.crashes > 0 {
             // Repairs never cost more than the drive earned.

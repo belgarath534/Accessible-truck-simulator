@@ -29,6 +29,7 @@ enum Changelog {
             "Rename your drivers in the Company screen, and new hires never share a first or last name with anyone you've already hired. Thanks for the idea!",
             "Beep volume: lane guidance, the drop-off beeps and the backup alarm have their own volume in Settings, so you can turn them up over the rain. Thanks for the idea!",
             "Quieter weather: rain, wipers, wet tires and thunder are half as loud as before, and Settings has a Weather volume slider to set it how you like.",
+            "Dispatch in Free Drive: every few minutes the dispatcher offers a quick delivery to the town just ahead, like a pizza order, groceries or flowers. Honk within 20 seconds to take it, then drive into that town to get paid. Turn it off in Settings. Thanks for the idea!",
             "Phone calls pause the drive: a call, Siri, or leaving the app pauses the game, and when you come back it tells you how to resume. Thanks for the idea!",
             "Cruise control tap can be turned off: in Settings, with joystick steering, turn off Cruise control tap if you keep setting it by accident. C or Space on a keyboard still works. Thanks for the idea!",
             "Tutorial with VoiceOver: if VoiceOver takes the three-finger double tap and turns its speech off, the tutorial now tells you to do it once more, then start the engine with a one-finger double tap. Thanks for reporting it!",

@@ -59,6 +59,9 @@ public struct TripStats: Codable, Equatable, Sendable {
     public var repairCost = 0
     /// Taxi: times the passenger complained (1.5).
     public var passengerComplaints = 0
+    /// Free Drive: quick deliveries taken from the dispatcher, and what they paid (1.5).
+    public var dispatchJobs = 0
+    public var dispatchPay = 0
 
     public init() {}
 
@@ -66,6 +69,7 @@ public struct TripStats: Codable, Equatable, Sendable {
         case drivingTime, distance, crashes, topSpeed, tooFastWarnings, fuelUsedLiters, fuelBoughtLiters, fuelCost
         case tows, towCost, tickets, ticketCost, tollCost, deerScared, weighStationFines, turbo
         case livestockScares, oversizeWarnings, hazmatSpilled, repairCost, towCompleted, passengerComplaints
+        case dispatchJobs, dispatchPay
     }
 
     /// Saved drives from before tolls existed load fine.
@@ -93,6 +97,8 @@ public struct TripStats: Codable, Equatable, Sendable {
         repairCost = try c.decodeIfPresent(Int.self, forKey: .repairCost) ?? 0
         towCompleted = try c.decodeIfPresent(Bool.self, forKey: .towCompleted) ?? false
         passengerComplaints = try c.decodeIfPresent(Int.self, forKey: .passengerComplaints) ?? 0
+        dispatchJobs = try c.decodeIfPresent(Int.self, forKey: .dispatchJobs) ?? 0
+        dispatchPay = try c.decodeIfPresent(Int.self, forKey: .dispatchPay) ?? 0
     }
 
     public var averageSpeed: Double { drivingTime > 0 ? distance / drivingTime : 0 }

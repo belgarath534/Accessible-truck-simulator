@@ -104,6 +104,12 @@ public final class DrivingSession {
     public internal(set) var truck: TruckState
     public private(set) var time: Double = 0
     public internal(set) var stats = TripStats()
+
+    /// Free Drive: a dispatcher delivery was dropped off (1.5).
+    public func addDispatchDelivery(pay: Int) {
+        stats.dispatchJobs += 1
+        stats.dispatchPay += pay
+    }
     /// Set when the trip is finished; the simulation stops changing after that.
     public internal(set) var summary: TripSummary?
 

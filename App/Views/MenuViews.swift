@@ -517,6 +517,8 @@ struct SettingsView: View {
                 if settings.radioVoices {
                     SVSlider("CB and dispatcher volume", value: $settings.radioVoiceVolume, hint: "How loud the dispatcher and the CB truckers are.")
                 }
+                SVToggle("Dispatch offers in Free Drive", isOn: $settings.freeDriveDispatch,
+                         hint: "Every few minutes in Free Drive, the dispatcher offers a quick delivery to the next town, like pizza or groceries. Honk to take it.")
                 SVToggle("Back into the loading dock", isOn: $settings.docking, hint: "After stopping at a delivery's drop-off, back the trailer into the dock by ear for a bonus.")
                 SVToggle("Deer on the road", isOn: $settings.wildlife, hint: "Deer sometimes step onto country and mountain roads, more at night. Honk to scare them off, or slow down.")
                 SVToggle("Tiredness and naps", isOn: $settings.tiredness, hint: "On long drives you get tired, and later start to drift. Stop at a truck stop for a quick nap and a well-rested bonus on your next delivery.")

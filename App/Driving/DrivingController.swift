@@ -34,6 +34,8 @@ final class DrivingController: NSObject, ObservableObject {
     private let feedback: FeedbackCoordinator
     /// The guided first drive's teacher (nil for other drives).
     private var tutorial: GuidedLesson?
+    /// Free Drive: the dispatcher's quick delivery offers (1.5).
+    private let dispatch = FreeDriveDispatch()
     /// Gestures since the last frame, for the tutorial.
     private var recentActions: [DrivingAction] = []
     /// This drive was continued from a save.
@@ -477,6 +479,8 @@ final class DrivingController: NSObject, ObservableObject {
         }
         guard !isPaused, finished == nil else { return }
         if tutorial != nil { recentActions.append(action) }
+        // Free Drive: a honk takes the dispatcher's offer (and still honks).
+        if action == .horn, drive == .freeDrive, let event = dispatch.accept() { sayDispatch(event) }
         // Starting the engine: you're holding the phone the way you drive now, so that's straight.
         if action == .toggleEngine && session.truck.engine == .off { tilt.recenter() }
         switch action {
@@ -567,6 +571,7 @@ final class DrivingController: NSObject, ObservableObject {
         view?.setNeedsDisplay()
         updateTutorial(dt: dt, now: now)
         updateRace(dt: dt)
+        updateDispatch(dt: dt)
         if let summary = session.summary {
             settle(summary)
             if let payout { feedback.announcePayout(payout) }
@@ -575,6 +580,28 @@ final class DrivingController: NSObject, ObservableObject {
             MusicPlayer.shared.setPaused(true)
             finished = summary
         }
+    }
+
+    // MARK: Free Drive dispatch
+
+    private func updateDispatch(dt: Double) {
+        guard drive == .freeDrive, settings.freeDriveDispatch, finished == nil, !isPaused,
+              let nav = session.navigator else { return }
+        let end = nav.map.to(nav.edge)
+        let townAhead = nav.map.node(end)?.isTown == true ? end : nil
+        let moving = session.truck.engine == .running && session.truck.speed > 3
+        guard let event = dispatch.update(dt: dt, moving: moving, townAhead: townAhead,
+                                          townName: townAhead.flatMap { nav.map.node($0)?.name },
+                                          metresLeft: max(0, session.road.length - session.position),
+                                          lastTown: nav.lastTown) else { return }
+        if case let .delivered(offer) = event { session.addDispatchDelivery(pay: offer.pay) }
+        sayDispatch(event)
+    }
+
+    private func sayDispatch(_ event: FreeDriveDispatch.Event) {
+        let text = FreeDriveDispatch.text(for: event)
+        feedback.speech.speak(text, priority: .high)
+        showCaption(text)
     }
 
     // MARK: Captions
