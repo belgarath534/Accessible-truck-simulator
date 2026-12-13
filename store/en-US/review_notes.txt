@@ -11,3 +11,8 @@ The driving screen is a single VoiceOver element marked "allows direct interacti
 New in 1.4:
 - Online Race (main menu) uses Game Center real-time matchmaking. One player chooses Create a Race and gets a four-digit room code; the other chooses Join a Race and enters it; the code is used as the Game Center player group. Both then drive the same route at the same time. To review without a second device, use Practice: Race Robo Rick, which plays the same race against a computer driver offline.
 - Settings, Truck radio still lets players choose their own Apple Music songs or audio files; the music library permission is only requested if the player picks Apple Music.
+
+New in 1.5:
+- Self-voicing (Settings, "Self-voicing when VoiceOver is off"): with VoiceOver off, the app reads its own menus with AVSpeechSynthesizer. Swipe right or left to move, double tap to choose, two-finger swipe left to go back. It is off by default unless the player turns it on in the welcome setup.
+- Voice Pack (Settings, Voice Pack): an optional download of the open Kokoro-82M text-to-speech model (a 326 MB ONNX model file, data only, no executable code), from GitHub releases. Speech is generated on the device and works offline. Nothing about the player is sent anywhere.
+- Free Drive dispatch offers, a truck stop store (in-game money only, no real purchases), toll booth countdown, and the drive pauses for phone calls.

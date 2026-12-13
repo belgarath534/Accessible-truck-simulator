@@ -1,15 +1,23 @@
 Cars, Bikes and More
 
+• Self-voicing: play the whole game with VoiceOver off. Turn on Self-voicing in Settings, and every menu reads itself: swipe to move, double tap to choose, two-finger swipe left to go back.
+• The Voice Pack: an optional, natural voice for everything the game says, made right on your phone. Download it once in Settings, then pick from nine voices and set its volume. Works offline.
 • New vehicles: a Family Car, a Sports Car, a Pickup, a Motorcycle and a Four-Wheeler, each with its own engine sound, speed and handling. Find them in the Garage's new Cars and Bikes tab.
 • They run courier jobs: parcels, documents, pizza, flowers and medicine. Pickups also haul hay, firewood and moving boxes.
 • Taxi fares for the Family Car: passengers chat, complain about rough driving, and tip for a smooth ride.
 • Street Races against Robo Rick for the Sports Car and the Motorcycle, with a new Sports Car top speed leaderboard.
 • Trail Rides: three off-road dirt trails for the Four-Wheeler.
+• Free Drive dispatch: the dispatcher offers quick deliveries to the next town. Honk to take one.
+• Truck stop store: grab coffee, snacks or a sit-down meal while the tank fills.
+• Toll booths warn you sooner and count down the last stretch, so you know when to slow down.
+• Phone calls and Siri pause the drive.
+• Settings: turn off the cruise control tap, and a volume for the CB and dispatcher voices.
+• The tutorial works better with VoiceOver: a one-finger double tap also starts the engine.
+• Numbers and money are read more naturally.
 • New sounds for each vehicle: wind, squealing tires, exhaust pops and gravel.
 • Six new achievements.
 • Rename your drivers, and no more repeated driver names.
-• A separate volume for the guidance beeps, so you can hear them over the rain.
-• Quieter weather, with its own volume slider.
-• More Bluetooth keyboard keys while driving and in the menus.
+• A separate volume for the guidance beeps, and quieter weather with its own volume slider.
+• More Bluetooth keyboard keys, and controller vibration.
 • The Garage has tabs now: Trucks, Cars and Bikes, and Extras.
-• Controller vibration: Xbox, PlayStation and other controllers that can vibrate now rumble with the engine, the rumble strip, bumps and crashes.
+• Now requires iOS 18.
