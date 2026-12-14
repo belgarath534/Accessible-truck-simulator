@@ -426,6 +426,9 @@ public final class DrivingSession {
     var tollsAnnounced: Set<Int> = []
     /// Toll booth countdown: how many of `tollCountdown` distances each booth has had called.
     var tollsCounted: [Int: Int] = [:]
+    var landmarksPassed: Set<Int> = []
+    /// Points out schools, parks and farms as you pass (Settings, Places along the road).
+    public var landmarksEnabled = true
     /// Metres before a toll booth where the distance is called out.
     static let tollCountdown: [Double] = [500, 250, 100]
     var weighStationsHandled: Set<Int> = []
@@ -538,6 +541,7 @@ public final class DrivingSession {
         checkCurves(events: &events)
         checkMap(events: &events)
         checkTolls(events: &events)
+        checkLandmarks(events: &events)
         checkWeighStations(events: &events)
         checkTurboSpeed(events: &events)
         checkSpecialCargo(input: input, events: &events)
@@ -908,6 +912,7 @@ public final class DrivingSession {
         tollsHandled = []
         tollsAnnounced = []
         tollsCounted = [:]
+        landmarksPassed = []
         announcedHills = []
         announcedRamps = []
         usedRamps = []
@@ -920,6 +925,22 @@ public final class DrivingSession {
                                 length: road.totalLength, turn: result.choice.turn))
         if !result.onRoute, let remaining {
             events.append(.rerouted(remaining: remaining))
+        }
+    }
+
+    // MARK: - Places along the road
+
+    private func checkLandmarks(events: inout [SimEvent]) {
+        guard landmarksEnabled, truck.speed > 2 else { return }
+        for (i, mark) in road.landmarks.enumerated() where !landmarksPassed.contains(i) {
+            let ahead = mark.position - truck.position
+            // Just before you reach it: a few seconds' notice, at least 100 metres.
+            if ahead > 0 && ahead < max(100, truck.speed * 6) {
+                landmarksPassed.insert(i)
+                events.append(.passingLandmark(mark))
+            } else if ahead <= 0 {
+                landmarksPassed.insert(i)
+            }
         }
     }
 

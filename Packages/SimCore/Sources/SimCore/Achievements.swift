@@ -116,18 +116,19 @@ public enum Achievement: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    /// Game Center points (all together at most 1,000).
+    /// Game Center points, the same as App Store Connect (all together at most 1,000; live ones can't change).
     public var points: Int {
         switch self {
+        // 1.5's new ones: in the game only, as Game Center's 1,000 points are all used by the live ones.
+        case .fullGarage, .pizzaPro, .twoWheels, .fiveStars, .streetKing, .trailBlazer: return 0
         case .tutorial, .fillUp, .busted, .onTime, .newHorn, .speedDemon: return 10
-        case .pizzaPro, .twoWheels, .fiveStars, .streetKing, .trailBlazer: return 10
-        case .firstDelivery, .cleanRun, .firstUpgrade, .ohDeer, .fullGarage: return 20
+        case .firstDelivery, .cleanRun, .firstUpgrade, .ohDeer: return 20
         case .perfectStop, .heavyHauler, .handleWithCare, .deliveries10, .workhorse, .firstDriver: return 30
-        case .earned10k, .maxedOut: return 40
-        case .thousandKilometers: return 50
+        case .earned10k: return 40
+        case .thousandKilometers, .maxedOut: return 50
         case .deliveries50, .allTowns, .fleetOwner: return 60
-        case .roadKing, .earned50k: return 70
-        case .deliveries100, .collector: return 80
+        case .earned50k, .roadKing: return 80
+        case .deliveries100, .collector: return 100
         }
     }
 

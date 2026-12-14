@@ -13,6 +13,11 @@ public struct Surroundings: Equatable, Sendable {
     public var oncoming: Nearby?
     public var deer: Double?
     public var weighStation: Double?
+    public var tollBooth: Double?
+    public var truckStop: Double?
+    /// The next place beside the road (1.5.1).
+    public var landmark: Landmark?
+    public var landmarkDistance: Double?
     /// Percent; positive is uphill.
     public var gradePercent: Double = 0
     public var weather: Weather = .clear
@@ -36,6 +41,12 @@ public extension DrivingSession {
             .min { $0.position < $1.position }.map(nearby)
         if let d = deer, d.position > me, d.position - me < range * 2, !d.scared { s.deer = d.position - me }
         s.weighStation = road.weighStations.filter { $0 > me }.min().map { $0 - me }.flatMap { $0 < 5_000 ? $0 : nil }
+        s.tollBooth = road.tollBooths.filter { $0 > me }.min().map { $0 - me }.flatMap { $0 < 5_000 ? $0 : nil }
+        s.truckStop = road.nextTruckStop(after: me).map(\.distance).flatMap { $0 < 5_000 ? $0 : nil }
+        if let mark = road.landmarks.first(where: { $0.position > me && $0.position - me < 3_000 }) {
+            s.landmark = mark
+            s.landmarkDistance = mark.position - me
+        }
         s.gradePercent = (road.grade(at: me) * 100).rounded()
         return s
     }
@@ -58,6 +69,13 @@ public extension Phrases {
         if s.gradePercent >= 1 { parts.append("Going uphill, \(Int(s.gradePercent)) percent.") }
         else if s.gradePercent <= -1 { parts.append("Going downhill, \(Int(-s.gradePercent)) percent. Use the engine brake.") }
         if let w = s.weighStation { parts.append("Weigh station in \(units.distance(w)).") }
+        if let t = s.tollBooth {
+            parts.append("Toll booth in \(units.distance(t)). Slow below \(units.speed(DrivingSession.tollSpeed)) \(units.speedUnitSpoken) to pay.")
+        }
+        if let t = s.truckStop { parts.append("Truck stop in \(units.distance(t)).") }
+        if let m = s.landmark, let d = s.landmarkDistance {
+            parts.append("Coming up on your \(m.side.rawValue): \(m.name), \(units.distance(d)).")
+        }
         switch s.weather {
         case .clear: break
         case .rain: parts.append("It's raining.")

@@ -6,7 +6,7 @@ final class AchievementTests: XCTestCase {
         let ids = Achievement.allCases.map(\.gameCenterID)
         XCTAssertEqual(Set(ids).count, ids.count)
         XCTAssertLessThanOrEqual(Achievement.allCases.map(\.points).reduce(0, +), 1_000)
-        XCTAssertTrue(Achievement.allCases.allSatisfy { $0.points > 0 && $0.points <= 100 && !$0.title.isEmpty })
+        XCTAssertTrue(Achievement.allCases.allSatisfy { $0.points >= 0 && $0.points <= 100 && !$0.title.isEmpty })
         XCTAssertTrue(ids.allSatisfy { $0.count <= 100 })
     }
 

@@ -229,6 +229,8 @@ final class FeedbackCoordinator {
         case let .tollBoothAhead(distance):
             // High: other talk mustn't cut this off, or you blow through the booth.
             speech.speak(phrases.tollBoothAhead(distance), priority: .high)
+        case let .passingLandmark(mark):
+            speech.speak(phrases.passingLandmark(mark), priority: .normal)
         case let .tollBoothCountdown(distance, tooFast):
             speech.speak(phrases.tollBoothCountdown(distance, tooFast: tooFast), priority: .high)
             if tooFast { haptics.tap(intensity: 0.8, sharpness: 0.6) }

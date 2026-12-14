@@ -143,6 +143,8 @@ public enum SimEvent: Equatable, Sendable {
     case ranToll(fine: Int)
     /// How far the toll booth is, and whether you're still too fast for it.
     case tollBoothCountdown(distance: Double, tooFast: Bool)
+    /// Driving past a place beside the road (1.5.1).
+    case passingLandmark(Landmark)
     /// A weigh station ahead (metres): signal right and slow down to pull in.
     case weighStationAhead(distance: Double)
     /// Pulled in and weighed. `fine` is 0 when the truck passes, or the unsafe load fine.

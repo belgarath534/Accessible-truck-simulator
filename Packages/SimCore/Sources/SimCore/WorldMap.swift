@@ -91,6 +91,7 @@ public struct WorldMap: Sendable {
         }
         // Deer live along the country and mountain roads.
         r.hasWildlife = style != .interstate
+        addLandmarks(to: &r, from: node(from(e)), to: node(to(e)), edgeIndex: e.index, style: style)
         r.policeSpots.sort()
         return r
     }

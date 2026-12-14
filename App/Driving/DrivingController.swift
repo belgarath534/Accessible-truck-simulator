@@ -136,6 +136,7 @@ final class DrivingController: NSObject, ObservableObject {
         session.manualGearbox = settings.manualGearbox && !drive.isTutorial
         // Tiredness on real drives only: not the tutorial, the practice loop, duels or races.
         session.restEnabled = settings.tiredness && navigator != nil && !drive.isDuel && !ScreenshotMode.isOn
+        session.landmarksEnabled = settings.placesAlongRoad
         // Turbo Mode on jobs and Free Drive only: never the tutorial or the practice loop.
         session.turbo = settings.turbo && navigator != nil && !ScreenshotMode.isOn
         session.cargoKind = drive.job?.cargo.kind ?? .standard
@@ -501,6 +502,12 @@ final class DrivingController: NSObject, ObservableObject {
 
     private func handleRadio(_ action: DrivingAction) {
         let music = MusicPlayer.shared
+        if music.source == .otherApp {
+            // Spotify and other apps play on their own; games can't change their songs.
+            feedback.speech.speak("Your music app is the radio. Change songs or the volume in that app, or with your headphones.",
+                                  priority: .high)
+            return
+        }
         guard music.hasRadio else {
             feedback.speech.speak(MusicPlayer.shared.source == .gameRadio ? "No radio in this truck yet."
                                   : "No songs chosen for the radio yet. Add some in Settings, Truck radio.", priority: .high)

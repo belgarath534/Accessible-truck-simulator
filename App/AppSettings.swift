@@ -55,6 +55,8 @@ final class AppSettings: ObservableObject {
     @Published var cruiseTap: Bool { didSet { defaults.set(cruiseTap, forKey: "cruiseTap") } }
     /// 1.5: the dispatcher offers quick deliveries during Free Drive.
     @Published var freeDriveDispatch: Bool { didSet { defaults.set(freeDriveDispatch, forKey: "freeDriveDispatch") } }
+    /// 1.5.1: the game points out schools, parks and farms as you drive past.
+    @Published var placesAlongRoad: Bool { didSet { defaults.set(placesAlongRoad, forKey: "placesAlongRoad") } }
     /// Show what the game says as text while driving (for deaf and hard-of-hearing players).
     @Published var captions: Bool { didSet { defaults.set(captions, forKey: "captions") } }
     /// On-screen buttons for every driving action (Voice Control, Switch Control, or anyone who prefers buttons).
@@ -107,6 +109,7 @@ final class AppSettings: ObservableObject {
         radioVoiceVolume = d.object(forKey: "radioVoiceVolume") as? Double ?? 0.9
         cruiseTap = d.object(forKey: "cruiseTap") as? Bool ?? true
         freeDriveDispatch = d.object(forKey: "freeDriveDispatch") as? Bool ?? true
+        placesAlongRoad = d.object(forKey: "placesAlongRoad") as? Bool ?? true
         tutorialDone = d.object(forKey: "tutorialDone") as? Bool ?? false
         weather = d.object(forKey: "weather") as? Bool ?? true
         menuOrientation = MenuOrientation(rawValue: d.string(forKey: "menuOrientation") ?? "") ?? .portrait

@@ -1,24 +1,8 @@
-Version 1.5 test build.
+Version 1.5.1 test build.
 
 New:
-- Self-voicing: Settings, "Self-voicing when VoiceOver is off" (also in the welcome setup). Turn VoiceOver off and the game reads every menu itself: swipe right/left to move, double tap to choose, swipe up/down to change a setting, two-finger swipe left to go back. Paused: two-finger double tap or two-finger swipe up resumes.
-- Voice Pack: Settings, Voice Pack. Download Kokoro (326 MB) once, then double tap any of the nine voices to choose it and hear it (Lewis by default). Voice volume boosts it over the radio. Settings, "Voice that reads the game" switches between the phone voice, the Kokoro voice and VoiceOver at any time. Please report any crash or slowdown while it talks.
-- Numbers read naturally: "$1,250" is "1,250 dollars", mph is "miles per hour".
-- The game now needs iOS 18.
-- Cars and bikes: Garage, Cars and Bikes tab. Family Car, Sports Car, Pickup, Motorcycle and Four-Wheeler. They run courier jobs.
-- Taxi fares (Family Car): passengers chat, complain about hard braking and fast curves, and tip for a smooth ride.
-- Street Race (Online Race menu, in the Sports Car or on the Motorcycle) against a fast Robo Rick.
-- Trail Rides (main menu, Four-Wheeler): three dirt trails with bumps and hills.
-- New sounds: wind on the bike, squealing tires, exhaust pops, gravel on trails.
-- Controller vibration, and tabs in the Garage.
-- Rename drivers (Company screen); new hires never repeat a first or last name.
-- Beep volume and Weather volume in Settings. Weather now starts at half as loud.
-- Toll booths: earlier warning at high speed, says "miles per hour", and a countdown at about 1,600, 800 and 300 feet that says "Slow down!" or "Good speed". The three-finger GPS tap mentions the next toll. Please try one in Turbo Mode.
-- Truck stop store: while filling up, one-finger double tap goes inside. Coffee and energy drinks push tiredness back; a sit-down meal counts as a nap. "Back to the Truck" or two-finger swipe up leaves.
-- Free Drive dispatch: about every 4 minutes of driving (first after 1.5 minutes) the dispatcher offers a delivery to the town ahead. Honk (two-finger swipe up) within 20 seconds to take it; it pays when you reach that town. Settings, "Dispatch offers in Free Drive".
-- Phone calls, Siri or leaving the app pause the drive; coming back tells you how to resume.
-- Settings: "Cruise control tap" (joystick steering) turns the one-finger cruise tap off. "CB and dispatcher volume" slider under Radio voices.
-- Tutorial with VoiceOver: a one-finger double tap also starts the engine on the first step.
-- Keyboard: = and - for 10 faster or slower, Space cruise, K skip docking, / speaks all the keys. Command F, P and R in the menus.
+- Places along the road: schools, a college, hospital, library, parks in each town; farms, an orchard, a lake, a church and a diner on country roads. You hear "On your right: ..." as you pass. Settings, "Places along the road" turns it off.
+- Spotify on the radio: Settings, Truck radio, "Spotify or another music app". Press Open Spotify, start a playlist, come back and drive. The music keeps playing under the game. Change songs in Spotify or with your headphones.
+- Three-finger swipe down (what's around me) now includes the next toll booth with the speed to slow to, the next truck stop, and the next place along the road.
 
-Tell us how the new sounds feel, whether taxi passengers talk too much or too little, and whether the street race and trails are too easy or too hard.
+Tell us if the places talk too much or too little, and whether Spotify keeps playing through a whole drive.

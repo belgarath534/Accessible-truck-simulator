@@ -63,6 +63,10 @@ struct RadioSourceSection: View {
                 SVButton(appleTitles.isEmpty ? "Choose Songs from Apple Music" : "Choose Different Songs",
                          hint: "Pick songs from your music library to play on the truck radio.") { chooseAppleMusic() }
                 ForEach(Array(appleTitles.enumerated()), id: \.offset) { SVText($0.element) }
+            case .otherApp:
+                SVButton("Open Spotify", hint: "Start your playlist in Spotify, then come back to the game. It keeps playing while you drive.") {
+                    if let url = URL(string: "spotify:") { UIApplication.shared.open(url) }
+                }
             }
         } header: {
             SVHeader("Truck radio")
@@ -75,6 +79,8 @@ struct RadioSourceSection: View {
                         "\(files.count) song\(files.count == 1 ? "" : "s"). Swipe or use the Remove action to take one out. The music gets quieter while the game talks.")
             case .appleMusic:
                 SVText("Songs from your library. They need to be downloaded or in your Apple Music subscription. Apple doesn't let games turn this music down, so the game talks over it.")
+            case .otherApp:
+                SVText("Start a playlist in Spotify, YouTube Music, Pandora or any music app, then come back. It keeps playing under the engine and the game's voice. Change songs and the music volume in that app or with your headphones: Apple doesn't let games control another app's music.")
             }
         }
         .sheet(isPresented: $showingPicker) {

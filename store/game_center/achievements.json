@@ -25,10 +25,10 @@
   {"id": "oh_deer", "title": "Oh Deer", "detail": "Scare a deer off the road with your horn.", "points": 20, "group": "skill"},
   {"id": "new_horn", "title": "Make Some Noise", "detail": "Buy a horn at the horn shop.", "points": 10, "group": "business"},
   {"id": "speed_demon", "title": "Speed Demon", "detail": "Reach 150 miles per hour, about 240 kilometers per hour, in Turbo Mode.", "points": 10, "group": "skill"},
-  {"id": "full_garage", "title": "Full Garage", "detail": "Own every car, bike and four-wheeler.", "points": 20, "group": "career", "gameCenter": false},
-  {"id": "pizza_25", "title": "Pizza Pro", "detail": "Deliver 25 pizzas.", "points": 10, "group": "career", "gameCenter": false},
-  {"id": "two_wheels", "title": "Two Wheels", "detail": "Deliver a courier job on the motorcycle.", "points": 10, "group": "start", "gameCenter": false},
-  {"id": "five_stars", "title": "Five Stars", "detail": "Finish a taxi fare without a complaint or a crash.", "points": 10, "group": "skill", "gameCenter": false},
-  {"id": "street_king", "title": "Street King", "detail": "Beat Robo Rick in a street race.", "points": 10, "group": "skill", "gameCenter": false},
-  {"id": "trail_blazer", "title": "Trail Blazer", "detail": "Finish an off-road trail on the four-wheeler.", "points": 10, "group": "skill", "gameCenter": false}
+  {"id": "full_garage", "title": "Full Garage", "detail": "Own every car, bike and four-wheeler.", "points": 0, "group": "career", "gameCenter": false},
+  {"id": "pizza_25", "title": "Pizza Pro", "detail": "Deliver 25 pizzas.", "points": 0, "group": "career", "gameCenter": false},
+  {"id": "two_wheels", "title": "Two Wheels", "detail": "Deliver a courier job on the motorcycle.", "points": 0, "group": "start", "gameCenter": false},
+  {"id": "five_stars", "title": "Five Stars", "detail": "Finish a taxi fare without a complaint or a crash.", "points": 0, "group": "skill", "gameCenter": false},
+  {"id": "street_king", "title": "Street King", "detail": "Beat Robo Rick in a street race.", "points": 0, "group": "skill", "gameCenter": false},
+  {"id": "trail_blazer", "title": "Trail Blazer", "detail": "Finish an off-road trail on the four-wheeler.", "points": 0, "group": "skill", "gameCenter": false}
 ]

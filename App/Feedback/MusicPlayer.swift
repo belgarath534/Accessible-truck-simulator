@@ -10,12 +10,15 @@ enum RadioSource: String, CaseIterable {
     case myFiles
     /// Songs picked from the iPhone's music library (Apple Music).
     case appleMusic
+    /// Spotify, or any other music app, playing in the background: the game plays over it (1.5.1).
+    case otherApp
 
     var label: String {
         switch self {
         case .gameRadio: return "Big Rig Radio (the game's songs)"
         case .myFiles: return "My music files"
         case .appleMusic: return "Apple Music"
+        case .otherApp: return "Spotify or another music app"
         }
     }
 }
@@ -131,6 +134,7 @@ final class MusicPlayer: NSObject, AVAudioPlayerDelegate {
         case .gameRadio: return !radioTracks.isEmpty
         case .myFiles: return !myFiles.isEmpty
         case .appleMusic: return !appleMusicSongIDs.isEmpty
+        case .otherApp: return true
         }
     }
 
@@ -143,6 +147,8 @@ final class MusicPlayer: NSObject, AVAudioPlayerDelegate {
         switch source {
         case .appleMusic:
             return appleMusicPlayer.nowPlayingItem?.title
+        case .otherApp:
+            return nil
         case .myFiles:
             let files = myFiles
             guard files.indices.contains(radioIndex % max(1, files.count)) else { return nil }
@@ -166,6 +172,8 @@ final class MusicPlayer: NSObject, AVAudioPlayerDelegate {
         }
         guard let url = menuTracks.first else { return }
         prepareSession()
+        // With Spotify (or another app) as the radio, its music plays under the menus instead.
+        if source == .otherApp { return }
         play(url, loop: true)
         mode = .menu
     }
@@ -175,6 +183,13 @@ final class MusicPlayer: NSObject, AVAudioPlayerDelegate {
     func startRadio() {
         guard hasRadio, !ScreenshotMode.isOn else { return }
         prepareSession()
+        if source == .otherApp {
+            // The other app plays its own music; the game just stays out of its way.
+            player?.stop()
+            player = nil
+            mode = .radio
+            return
+        }
         if source == .appleMusic {
             player?.stop()
             player = nil
@@ -192,7 +207,7 @@ final class MusicPlayer: NSObject, AVAudioPlayerDelegate {
     }
 
     func nextSong() {
-        guard hasRadio else { return }
+        guard hasRadio, source != .otherApp else { return }
         if source == .appleMusic {
             if mode == .radio { appleMusicPlayer.skipToNextItem() } else { startRadio() }
             return
@@ -202,7 +217,7 @@ final class MusicPlayer: NSObject, AVAudioPlayerDelegate {
     }
 
     func previousSong() {
-        guard hasRadio else { return }
+        guard hasRadio, source != .otherApp else { return }
         if source == .appleMusic {
             if mode == .radio { appleMusicPlayer.skipToPreviousItem() } else { startRadio() }
             return
@@ -263,7 +278,7 @@ final class MusicPlayer: NSObject, AVAudioPlayerDelegate {
     /// interrupts the game and the engine, road and traffic sounds stop.
     static func activateSession() {
         let session = AVAudioSession.sharedInstance()
-        let mix = shared.source == .appleMusic
+        let mix = shared.source == .appleMusic || shared.source == .otherApp
         try? session.setCategory(.playback, mode: .default, options: mix ? [.mixWithOthers] : [])
         try? session.setActive(true)
     }

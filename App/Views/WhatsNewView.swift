@@ -13,6 +13,11 @@ enum Changelog {
 
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
+        Version(number: "1.5.1", title: "Places and Playlists", items: [
+            "Places along the road: drive past schools, a college, the hospital, the library, parks, farms, orchards and a lake. The game tells you which side they're on as you pass, and school zones remind you to watch for kids. Turn it off in Settings, Places along the road. Thanks for the idea!",
+            "Spotify on the truck radio: in Settings, Truck radio, choose Spotify or another music app, start your playlist, and it keeps playing under the engine while you drive. Thanks for the idea!",
+            "What's around me (three-finger swipe down) now tells you about the next toll booth and the speed to slow to, the next truck stop, and the next place along the road. Thanks for the idea!",
+        ]),
         Version(number: "1.5", title: "Cars, Bikes and More", items: [
             "Self-voicing: play the whole game with VoiceOver off. Turn on Self-voicing in Settings (or in the welcome setup) and the game reads every menu by itself: swipe right and left to move, double tap to choose, swipe up and down to change a setting, and two-finger swipe left to go back. When paused, a two-finger double tap or two-finger swipe up resumes the drive. Driving works exactly as before. Thanks for the idea!",
             "The Voice Pack: a natural voice for everything the game says, made right on your phone by Kokoro. Download it once in Settings, Voice Pack (326 megabytes), then choose from nine voices, including Lewis from Dungeon Descent. It works without internet, and you can hear each voice before you pick it.",

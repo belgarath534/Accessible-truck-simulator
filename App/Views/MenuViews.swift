@@ -517,6 +517,8 @@ struct SettingsView: View {
                 if settings.radioVoices {
                     SVSlider("CB and dispatcher volume", value: $settings.radioVoiceVolume, hint: "How loud the dispatcher and the CB truckers are.")
                 }
+                SVToggle("Places along the road", isOn: $settings.placesAlongRoad,
+                         hint: "The game tells you about schools, parks, farms and other places as you drive past them.")
                 SVToggle("Dispatch offers in Free Drive", isOn: $settings.freeDriveDispatch,
                          hint: "Every few minutes in Free Drive, the dispatcher offers a quick delivery to the next town, like pizza or groceries. Honk to take it.")
                 SVToggle("Back into the loading dock", isOn: $settings.docking, hint: "After stopping at a delivery's drop-off, back the trailer into the dock by ear for a bonus.")

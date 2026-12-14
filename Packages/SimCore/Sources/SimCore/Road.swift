@@ -90,6 +90,8 @@ public struct Road: Sendable {
     public var leftLaneSameDirection = false
     /// A dirt trail (1.5): less grip, bumps, and the sound of gravel.
     public var dirt = false
+    /// Places you drive past: schools, parks, farms (1.5.1).
+    public var landmarks: [Landmark] = []
 
     public init(segments: [RoadSegment], loops: Bool = true, speedLimit: Double = 80 / 3.6,
                 truckStops: [Double] = []) {

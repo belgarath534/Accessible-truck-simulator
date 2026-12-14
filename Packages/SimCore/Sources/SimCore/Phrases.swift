@@ -225,6 +225,10 @@ public struct Phrases {
         "Toll booth in \(units.distance(distance)). Slow below \(units.speed(DrivingSession.tollSpeed)) \(units.speedUnitSpoken) to pay \(Phrases.money(DrivingSession.tollCost))."
     }
 
+    public func passingLandmark(_ m: Landmark) -> String {
+        "On your \(m.side.rawValue): \(m.name)." + (m.note.map { " " + $0 } ?? "")
+    }
+
     public func tollBoothCountdown(_ distance: Double, tooFast: Bool) -> String {
         "Toll booth in \(units.distance(distance))." + (tooFast
             ? " Slow down! Get below \(units.speed(DrivingSession.tollSpeed)) \(units.speedUnitSpoken)."
