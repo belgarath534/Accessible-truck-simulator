@@ -16,7 +16,10 @@ public struct Tutorial: Sendable {
     private var lastReminder = 0.0
     private var startHeading = 0.0
 
-    public init() {}
+    /// How the player flies: the words change, the steps don't.
+    public let controls: ControlStyle
+
+    public init(controls: ControlStyle = .tilt) { self.controls = controls }
 
     public var isComplete: Bool { step == .done }
 
@@ -25,7 +28,8 @@ public struct Tutorial: Sendable {
     public static let completionMessage = "Tutorial complete! You started the engine, took off, climbed, turned, used the flaps and the autopilot. Next: Flight School lesson 3 teaches landing. Everything you learned is in Ground School and How to Fly on the main menu."
 
     /// What the teacher says when a step begins.
-    public static func instruction(_ step: Step) -> String {
+    public static func instruction(_ step: Step, _ controls: ControlStyle = .tilt) -> String {
+        if controls == .touch, let text = touchInstruction(step) { return text }
         switch step {
         case .engine:
             return "Welcome to your first flight. I'm your instructor, and I'll explain everything as we go. Hold the phone sideways in both hands, like a steering wheel. You're sitting in a small plane at the start of a runway. First, the engine. It spins the propeller on the nose, and the propeller pulls the plane forward. Tap twice with three fingers to start it."
@@ -64,8 +68,46 @@ public struct Tutorial: Sendable {
         }
     }
 
+    /// With the touch stick: a finger on the left half of the screen flies the plane.
+    static func touchInstruction(_ step: Step) -> String? {
+        switch step {
+        case .engine:
+            return "Welcome to your first flight. I'm your instructor, and I'll explain everything as we go. Hold the phone sideways, screen facing you, however is comfortable. You fly with one finger on the left half of the screen: put it down anywhere there and slide. Slide up to climb, down to go lower, left or right to turn. Lift your finger and the controls go back to the middle. Taps and swipes go on the right half. You're sitting in a small plane at the start of a runway. First, the engine. It spins the propeller on the nose, and the propeller pulls the plane forward. Tap twice with three fingers to start it."
+        case .takeoffRoll:
+            return "Now the takeoff. Wings lift the plane when air flows over them fast enough, so we speed up along the runway. Swipe up with two fingers for full throttle. If you hear beeping on one side, you're drifting that way: put a finger on the left half and slide it away from the beeps, to stay in the middle."
+        case .rotate:
+            return "Fast enough to fly! Put a finger on the left half of the screen and slide it gently up, and hold it there. That lifts the nose, and the wings carry us up."
+        case .climb:
+            return "We're flying! You just used the elevator, a flap on the tail that points the nose up or down. Nose up climbs but slows you down. Nose down descends and speeds you up. Those rising beeps mean we're climbing. Keep your finger a little way up and climb to 1,000 feet."
+        case .levelOff:
+            return "1,000 feet. Now level off. Lift your finger off the screen, and the nose comes back to level until the climbing beeps stop. Then swipe down with one finger on the right half three times, to bring the throttle to 70 percent. That's cruise power."
+        case .turn:
+            return "Nice and level. Now a turn. Planes turn by leaning, like a bike. Small flaps on the wings, called ailerons, roll the plane. Put a finger on the left half and slide it to the right, and hold it there. You'll hear a tone from the low wing. Keep turning until I say stop."
+        case .levelWings:
+            return "Stop the turn. Lift your finger, and the wings come back to level, until the wing tone goes quiet."
+        case .descend:
+            return "Wings level. Now let's go down. To descend, pilots reduce power. Swipe down with one finger on the right half until the throttle is at 30 percent, then slide a finger on the left half down a little. A low hum means we're descending."
+        default:
+            return nil
+        }
+    }
+
+    static func touchReminder(_ step: Step) -> String? {
+        switch step {
+        case .takeoffRoll: return "Swipe up with two fingers for full throttle, and slide a finger on the left half away from the beeps."
+        case .rotate: return "Slide a finger up on the left half of the screen to lift off."
+        case .climb: return "Keep your finger a little way up on the left half. Climb to 1,000 feet. Two-finger double tap tells you your height."
+        case .levelOff: return "Lift your finger to level off, and bring the throttle down to 70 percent with one-finger swipes down on the right half."
+        case .turn: return "Slide a finger on the left half to the right and hold it."
+        case .levelWings: return "Lift your finger until the wing tone stops."
+        case .descend: return "Throttle to 30 percent with one-finger swipes down on the right half, then slide a finger on the left half down a little."
+        default: return nil
+        }
+    }
+
     /// A short nudge when a step is taking a while.
-    public static func reminder(_ step: Step) -> String {
+    public static func reminder(_ step: Step, _ controls: ControlStyle = .tilt) -> String {
+        if controls == .touch, let text = touchReminder(step) { return text }
         switch step {
         case .engine: return "Tap twice with three fingers to start the engine."
         case .throttleUp: return "Swipe up once with one finger."
@@ -98,7 +140,7 @@ public struct Tutorial: Sendable {
             doneFor = nil
             lastReminder = 0
             startHeading = s.heading
-            lines.append(Self.instruction(step))
+            lines.append(Self.instruction(step, controls))
         }
         stepTime += dt
 
@@ -136,9 +178,9 @@ public struct Tutorial: Sendable {
         }
         if met {
             doneFor = 0
-        } else if stepTime - lastReminder > 28, !Self.reminder(step).isEmpty {
+        } else if stepTime - lastReminder > 28, !Self.reminder(step, controls).isEmpty {
             lastReminder = stepTime
-            lines.append(Self.reminder(step))
+            lines.append(Self.reminder(step, controls))
         }
         return lines
     }
@@ -195,6 +237,18 @@ public enum GroundSchool {
         Topic(title: "Wheels and brakes", text: "On the ground the plane rolls on three wheels. Turning the phone steers the nose wheel. Holding one finger still on the screen works the brakes."),
         Topic(title: "Autopilot", text: "A helper that holds your height and direction so you can rest. Move the controls firmly and it hands the plane back."),
     ]
+
+    /// The parts of the plane, in the words for how you fly.
+    public static func parts(_ controls: ControlStyle) -> [Topic] {
+        guard controls == .touch else { return parts }
+        let touch: [String: String] = [
+            "Yoke": "The plane's steering wheel. In this game, with the touch stick, it's one finger on the left half of the screen: slide up to raise the nose, down to lower it, left or right to lean the plane. Lift your finger to let go.",
+            "Elevator": "A flap on the tail that points the nose up or down. Sliding your finger up or down moves it. Nose up climbs and slows you down. Nose down descends and speeds you up.",
+            "Ailerons": "Small flaps near the wing tips. Sliding your finger left or right moves them: one wing rises and the other drops. That lean is called a bank, and a banked plane turns, like a bike leaning into a corner.",
+            "Wheels and brakes": "On the ground the plane rolls on three wheels. Sliding your finger left or right steers the nose wheel. Holding one finger still on the right half of the screen works the brakes.",
+        ]
+        return parts.map { Topic(title: $0.title, text: touch[$0.title] ?? $0.text) }
+    }
 
     public static let ideas: [Topic] = [
         Topic(title: "Airspeed, in knots", text: "How fast you move through the air. One knot is a bit more than one mile per hour. This plane lifts off at about 55 knots, cruises at about 105, and lands at about 65."),

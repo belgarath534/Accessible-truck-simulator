@@ -63,7 +63,7 @@ final class FlightController: NSObject, ObservableObject {
         self.settings = settings
         session = FlightSession(start: request.start, goal: request.goal,
                                 assist: request.isTutorial ? .easy : settings.assist)
-        tutorial = request.isTutorial ? Tutorial() : nil
+        tutorial = request.isTutorial ? Tutorial(controls: settings.controlMode.style) : nil
         reading = session.instruments
         super.init()
         prepareSession()
@@ -139,7 +139,9 @@ final class FlightController: NSObject, ObservableObject {
         yoke.recenter()
         speech.say("Resumed. Hold the phone level for a moment.", priority: .high)
         // In the tutorial, the instructor repeats what to do.
-        if let step = tutorial?.step, !Tutorial.reminder(step).isEmpty { speech.say(Tutorial.reminder(step)) }
+        if let step = tutorial?.step, !Tutorial.reminder(step, settings.controlMode.style).isEmpty {
+            speech.say(Tutorial.reminder(step, settings.controlMode.style))
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             guard let v = self?.view else { return }
             UIAccessibility.post(notification: .screenChanged, argument: v)
@@ -148,7 +150,7 @@ final class FlightController: NSObject, ObservableObject {
 
     func restart() {
         session = FlightSession(start: request.start, goal: request.goal, assist: assist)
-        tutorial = request.isTutorial ? Tutorial() : nil
+        tutorial = request.isTutorial ? Tutorial(controls: settings.controlMode.style) : nil
         recentActions = []
         prepareSession()
         pay = nil
@@ -229,10 +231,10 @@ final class FlightController: NSObject, ObservableObject {
             let orientation = view?.window?.windowScene?.interfaceOrientation ?? .landscapeRight
             (pitch, roll) = yoke.read(orientation: orientation)
         } else if let s = stick {
-            // Like a joystick: push up to lower the nose, pull down to raise it.
+            // Slide up to raise the nose and climb, down to lower it (Invert flips it, like a real stick).
             let range: CGFloat = 70
             roll = Double(max(-1, min(1, (s.now.x - s.start.x) / range)))
-            pitch = Double(max(-1, min(1, (s.now.y - s.start.y) / range)))
+            pitch = Double(max(-1, min(1, (s.start.y - s.now.y) / range)))
             if settings.invertPitch { pitch = -pitch }
         }
         return FlightInput(pitch: pitch, roll: roll, brake: brake)

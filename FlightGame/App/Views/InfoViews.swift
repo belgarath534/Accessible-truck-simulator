@@ -7,10 +7,10 @@ struct HowToFlyView: View {
     var body: some View {
         List {
             Section("Holding the phone") {
-                Text("Hold the phone sideways in both hands, like the yoke of a plane. The way you hold it when a flight starts counts as level.")
-                Text("Tilt the top edge back toward you to raise the nose and climb. Tip it forward, away from you, to lower the nose and descend.")
-                Text("Turn the phone like a steering wheel to bank: lower the right end to bank right. Banking turns the plane. On the runway, the same movement steers the nose wheel.")
-                Text("Can't tilt? In Settings, choose Touch stick: a finger on the left half of the screen is the stick. Push up for nose down, pull down for nose up, left and right to bank.")
+                Text("Hold the phone sideways, screen facing you, however is comfortable: in both hands, or flat on a table.")
+                Text("Touch stick (the standard way): one finger on the left half of the screen flies the plane. Put it down anywhere there and slide. Slide up to raise the nose and climb, down to lower it and descend, left or right to bank and turn. On the runway, sliding left or right steers the nose wheel. Lift your finger and the controls go back to the middle. All the taps and swipes go on the right half.")
+                Text("Tilt the phone (in Settings, Controls): hold the phone sideways in both hands, like a steering wheel. The way you hold it when a flight starts counts as level. Tip the top edge back toward you to climb, forward, away from you, to descend. Turn the phone like a steering wheel to bank: lower the right end to bank right. Two-finger tap makes the way you hold it now level.")
+                Text("Want it like a real plane, where pushing forward points the nose down? Turn on Invert nose up and down in Settings.")
             }
             Section("Gestures") {
                 ForEach(GestureMap.help, id: \.self) { h in
@@ -124,10 +124,12 @@ struct CreditsView: View {
 
 /// Ground School: what each part of the plane does, in plain words.
 struct GroundSchoolView: View {
+    @EnvironmentObject private var settings: FlightSettings
+
     var body: some View {
         List {
             Section("Parts of the plane") {
-                ForEach(GroundSchool.parts, id: \.self) { topic in
+                ForEach(GroundSchool.parts(settings.controlMode.style), id: \.self) { topic in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(topic.title).font(.headline)
                         Text(topic.text)

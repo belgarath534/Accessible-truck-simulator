@@ -86,3 +86,23 @@ final class TutorialTests: XCTestCase {
         XCTAssertTrue(GroundSchool.ideas.contains { $0.title == "Stall" })
     }
 }
+
+final class TouchControlsWordingTests: XCTestCase {
+    func testTouchWordsNeverMentionTilting() {
+        for step in Tutorial.Step.allCases {
+            let words = (Tutorial.instruction(step, .touch) + " " + Tutorial.reminder(step, .touch)).lowercased()
+            XCTAssertFalse(words.contains("tilt") || words.contains("turn the phone") || words.contains("tip the phone"), "\(step): \(words)")
+        }
+        for lesson in Lesson.all {
+            XCTAssertFalse(lesson.briefing(.touch).lowercased().contains("tilt"), "lesson \(lesson.id)")
+        }
+        for topic in GroundSchool.parts(.touch) {
+            XCTAssertFalse(topic.text.lowercased().contains("tilt"), topic.title)
+        }
+    }
+
+    func testTouchLinesHaveRecordings() {
+        XCTAssertEqual(VoiceLines.line(for: Tutorial.instruction(.rotate, .touch))?.id, "tutorial_rotate_touch")
+        XCTAssertEqual(VoiceLines.line(for: Lesson.all[0].briefing(.touch))?.id, "lesson_1_touch")
+    }
+}

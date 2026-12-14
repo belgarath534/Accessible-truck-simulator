@@ -8,13 +8,30 @@ public struct Lesson: Identifiable, Equatable, Sendable {
     public let briefing: String
     public let start: FlightStart
     public let goal: FlightGoal
+    /// The briefing for touch-stick flying, where it differs.
+    let touchBriefing: String?
+
+    public func briefing(_ controls: ControlStyle) -> String {
+        controls == .touch ? (touchBriefing ?? briefing) : briefing
+    }
+
+    init(id: Int, title: String, briefing: String, touchBriefing: String? = nil, start: FlightStart, goal: FlightGoal) {
+        self.id = id
+        self.title = title
+        self.briefing = briefing
+        self.touchBriefing = touchBriefing
+        self.start = start
+        self.goal = goal
+    }
 
     public static let all: [Lesson] = [
         Lesson(id: 1, title: "Takeoff",
                briefing: "Lesson 1, takeoff. You're lined up on Pine Valley's runway. Three-finger double tap starts the engine. Swipe up with two fingers for full throttle. Keep the centerline tone quiet by steering: turn the phone like a wheel. At 55 knots, tilt the top of the phone gently back toward you to lift the nose. Climb to 1,000 feet.",
+               touchBriefing: "Lesson 1, takeoff. You're lined up on Pine Valley's runway. Three-finger double tap starts the engine. Swipe up with two fingers for full throttle. Keep the centerline tone quiet by steering: put a finger on the left half of the screen and slide it away from the beeps. At 55 knots, slide that finger gently up to lift the nose. Climb to 1,000 feet.",
                start: .runway("pine"), goal: .reachAltitude(feet: 1_000)),
         Lesson(id: 2, title: "Turns",
                briefing: "Lesson 2, turns. You're flying east at 2,500 feet. Turn the phone like a wheel to bank, and the plane turns. The bank tone tells you which wing is low. Turn around to heading two seven zero, west, then level the wings and hold it for a few seconds.",
+               touchBriefing: "Lesson 2, turns. You're flying east at 2,500 feet. Put a finger on the left half of the screen and slide it sideways to bank, and the plane turns. The bank tone tells you which wing is low. Turn around to heading two seven zero, west, then lift your finger to level the wings and hold it for a few seconds.",
                start: .air(x: 3_000, y: 2_000, altitude: 762, heading: 90, speed: 52, throttle: 0.65, flaps: 0),
                goal: .turnTo(heading: 270)),
         Lesson(id: 3, title: "Landing",

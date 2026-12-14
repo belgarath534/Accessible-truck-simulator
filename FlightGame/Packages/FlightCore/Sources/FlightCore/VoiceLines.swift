@@ -24,11 +24,21 @@ public enum VoiceLines {
             lines.append(VoiceLine(id: "tutorial_\(step)", speaker: .instructor, text: Tutorial.instruction(step)))
             let hint = Tutorial.reminder(step)
             if !hint.isEmpty { lines.append(VoiceLine(id: "tutorial_\(step)_hint", speaker: .instructor, text: hint)) }
+            // The touch-stick words, where they differ.
+            if let touch = Tutorial.touchInstruction(step) {
+                lines.append(VoiceLine(id: "tutorial_\(step)_touch", speaker: .instructor, text: touch))
+            }
+            if let touch = Tutorial.touchReminder(step) {
+                lines.append(VoiceLine(id: "tutorial_\(step)_touch_hint", speaker: .instructor, text: touch))
+            }
         }
         lines.append(VoiceLine(id: "tutorial_retry", speaker: .instructor, text: Tutorial.retryText))
         lines.append(VoiceLine(id: "tutorial_complete", speaker: .instructor, text: Tutorial.completionMessage))
         for lesson in Lesson.all {
             lines.append(VoiceLine(id: "lesson_\(lesson.id)", speaker: .instructor, text: lesson.briefing))
+            if let touch = lesson.touchBriefing {
+                lines.append(VoiceLine(id: "lesson_\(lesson.id)_touch", speaker: .instructor, text: touch))
+            }
         }
 
         var events: [(String, FlightEvent)] = [

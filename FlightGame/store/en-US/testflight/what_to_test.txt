@@ -1,10 +1,8 @@
 Accessible Flight Simulator test build.
 
-New:
-- Pilot Jobs: paid flights with mail, cargo and passengers between airports. Earn money and rise from Student Pilot to Captain.
-- Passenger comfort: fly smoothly for tips; a rough ride costs you.
-- The Mechanic: hard landings and crashes wear your plane, a worn engine is weaker, and repairs cost money.
-- The control tower clears you for takeoff and landing over the radio.
-- One recorded voice, Joe: the instructor, the cockpit callouts and the tower. Nothing talks over anything else now, and in the tutorial only the instructor speaks.
+New: easier controls.
+- The touch stick is now the standard way to fly. Hold the phone sideways, however is comfortable. Put one finger anywhere on the left half of the screen and slide: up to climb, down to descend, left or right to turn (and to steer on the runway). Lift your finger and the controls go back to the middle. All the taps and swipes go on the right half.
+- The tutorial, Flight School lessons and Ground School explain the touch stick, with Joe's voice.
+- Prefer tilting the phone like a yoke? Settings, Controls, "Tilt the phone". Want it like a real plane, where pushing up points the nose down? Settings, "Invert nose up and down".
 
-Tell us whether the jobs feel fair, whether the pay and repair costs make sense, and how the tilt controls feel.
+Please try the first-flight tutorial and tell us: is it clear how to fly now? Is the stick too sensitive or not enough?

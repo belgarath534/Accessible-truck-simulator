@@ -7,7 +7,9 @@ enum ControlMode: String, CaseIterable {
     /// No tilting: a finger on the left half of the screen is the control stick.
     case touchStick
 
-    var name: String { self == .tilt ? "Tilt the phone" : "Touch stick" }
+    var name: String { self == .tilt ? "Tilt the phone" : "Touch stick: one finger on the left half" }
+    /// The words the instructor uses.
+    var style: ControlStyle { self == .tilt ? .tilt : .touch }
 }
 
 /// Player choices and the logbook, saved on the phone.
@@ -40,7 +42,7 @@ final class FlightSettings: ObservableObject {
     @Published private(set) var career: PilotCareer
 
     init() {
-        controlMode = ControlMode(rawValue: defaults.string(forKey: "controlMode") ?? "") ?? .tilt
+        controlMode = ControlMode(rawValue: defaults.string(forKey: "controlMode") ?? "") ?? .touchStick
         assist = FlightAssist(rawValue: defaults.string(forKey: "assist") ?? "") ?? .easy
         invertPitch = defaults.bool(forKey: "invertPitch")
         tiltRange = defaults.object(forKey: "tiltRange") as? Double ?? 22

@@ -63,7 +63,7 @@ struct LessonsView: View {
             ForEach(Lesson.all) { lesson in
                 Button {
                     start(FlightRequest(title: lesson.title, start: lesson.start, goal: lesson.goal, lesson: lesson,
-                                        briefing: lesson.briefing))
+                                        briefing: lesson.briefing(settings.controlMode.style)))
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Lesson \(lesson.id): \(lesson.title)").font(.headline)
