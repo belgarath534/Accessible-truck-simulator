@@ -40,9 +40,10 @@ public extension DrivingSession {
         s.oncoming = traffic.filter { $0.oncoming && $0.position > me && $0.position - me < range * 2 }
             .min { $0.position < $1.position }.map(nearby)
         if let d = deer, d.position > me, d.position - me < range * 2, !d.scared { s.deer = d.position - me }
-        s.weighStation = road.weighStations.filter { $0 > me }.min().map { $0 - me }.flatMap { $0 < 5_000 ? $0 : nil }
-        s.tollBooth = road.tollBooths.filter { $0 > me }.min().map { $0 - me }.flatMap { $0 < 5_000 ? $0 : nil }
-        s.truckStop = road.nextTruckStop(after: me).map(\.distance).flatMap { $0 < 5_000 ? $0 : nil }
+        let stops = DrivingSession.gpsStopRange
+        s.weighStation = road.weighStations.filter { $0 > me }.min().map { $0 - me }.flatMap { $0 < stops ? $0 : nil }
+        s.tollBooth = road.tollBooths.filter { $0 > me }.min().map { $0 - me }.flatMap { $0 < stops ? $0 : nil }
+        s.truckStop = road.nextTruckStop(after: me).map(\.distance).flatMap { $0 < stops ? $0 : nil }
         if let mark = road.landmarks.first(where: { $0.position > me && $0.position - me < 3_000 }) {
             s.landmark = mark
             s.landmarkDistance = mark.position - me

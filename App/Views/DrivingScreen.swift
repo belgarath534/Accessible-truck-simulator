@@ -22,6 +22,16 @@ struct DrivingScreen: View {
                     DrivingButtons(controller: controller)
                 }
             }
+            if controller.storeIsOpen && !controller.inStore && !showButtons {
+                VStack {
+                    Button(tr("Go Inside the Store")) { controller.openStore() }
+                        .font(.title2.weight(.bold))
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityHint(tr("Or one-finger double tap on the driving area."))
+                        .padding(.top, 24)
+                    Spacer()
+                }
+            }
             if controller.settings.captions && !controller.caption.isEmpty && controller.finished == nil {
                 VStack {
                     Spacer()
@@ -64,6 +74,10 @@ struct DrivingScreen: View {
                         controller.resume()
                         controller.perform(.skipDocking)
                     },
+                    goInside: controller.finished == nil && controller.session.canShop ? {
+                        controller.resume()
+                        controller.openStore()
+                    } : nil,
                     fourWheelDrive: controller.session.spec.hasFourWheelDrive ? controller.session.fourWheelDrive : nil,
                     toggleFourWheelDrive: {
                         controller.resume()
@@ -145,6 +159,8 @@ struct PauseMenuView: View {
     let resume: () -> Void
     /// Finishes a delivery without docking (nil unless backing into the dock).
     let skipDocking: (() -> Void)?
+    /// Stopped at a truck stop: go inside the store (nil elsewhere).
+    let goInside: (() -> Void)?
     /// Pickup and four-wheeler: whether four-wheel drive is on (nil for vehicles without it).
     let fourWheelDrive: Bool?
     let toggleFourWheelDrive: () -> Void
@@ -175,6 +191,10 @@ struct PauseMenuView: View {
                     .keyboardShortcut(.defaultAction)
                 if let skipDocking {
                     SVButton("Skip Docking", hint: "Finishes the delivery without backing into the dock. No docking bonus.", action: skipDocking)
+                        .buttonStyle(.bordered)
+                }
+                if let goInside {
+                    SVButton("Go Inside the Truck Stop Store", hint: "Food and drinks.", action: goInside)
                         .buttonStyle(.bordered)
                 }
                 if let fourWheelDrive {
@@ -316,7 +336,8 @@ struct DrivingButtons: View {
 
     private var items: [Item] {
         let c = controller
-        return [
+        let store = c.storeIsOpen ? [Item(id: "Truck Stop Store", hint: "Go inside the store.") { c.openStore() }] : []
+        return store + [
             Item(id: "Engine", hint: "Start or stop the engine.") { c.perform(.toggleEngine) },
             Item(id: "Faster", hint: "Speed up by 10 and hold that speed.") { c.buttonFaster() },
             Item(id: "Slower", hint: "Slow down by 10.") { c.buttonSlower() },

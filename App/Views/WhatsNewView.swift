@@ -18,10 +18,12 @@ enum Changelog {
             "Places along the road: drive past schools, a college, the hospital, the library, parks, farms, orchards and a lake. The game tells you which side they're on as you pass, and school zones remind you to watch for kids. Turn it off in Settings, Places along the road. Thanks for the idea!",
             "Spotify on the truck radio: in Settings, Truck radio, choose Spotify or another music app, start your playlist, and it keeps playing under the engine while you drive. Thanks for the idea!",
             "What's around me (three-finger swipe down) now tells you about the next toll booth and the speed to slow to, the next truck stop, and the next place along the road. Thanks for the idea!",
-            "Fixed: the truck stop store. A one-finger double tap now goes inside whenever you're stopped at a truck stop, even after the tank is full, and it works with VoiceOver on too. Thanks for reporting it!",
+            "Fixed: the truck stop store. A one-finger double tap now goes inside whenever you're stopped at a truck stop, even after the tank is full, and it works with VoiceOver on too. There's also a Go Inside button in the pause menu and on the screen. Thanks for reporting it!",
             "Quieter Cedar Falls: the sawmill no longer sounds like a hundred saw blades, and Settings has a new Town and background sounds slider for every town's sounds. Thanks to Thomas!",
             "Police chases: if you don't pull over for the siren, the police chase you. Stop to give up, or keep driving and the fine grows every kilometer. Lose them and you pay nothing, but crash and the fine doubles. Thanks for the idea!",
             "Four-wheel drive: the Pickup and the Four-Wheeler can switch between two- and four-wheel drive in the pause menu (or 4 on a keyboard). Four-wheel drive grips better on dirt, rain and snow, but uses more fuel. Thanks for the idea!",
+            "Company drivers: each driver is now one button. Choose it to rename them, give them a truck, answer a raise, or let them go. Thanks for the idea!",
+            "The GPS (three-finger tap) and What's around me (three-finger swipe down) now tell you about weigh stations, toll booths and truck stops up to 20 kilometers ahead. Thanks for the idea!",
             "Controller cruise control: with the automatic gearbox, click the left stick to set or cancel cruise control. Thanks for the idea!",
         ]),
         Version(number: "1.5", title: "Cars, Bikes and More", items: [

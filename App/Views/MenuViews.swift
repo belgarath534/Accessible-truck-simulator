@@ -867,39 +867,10 @@ struct CompanyView: View {
                     SVText("No drivers yet. Hire one below.")
                 }
                 ForEach(career.state.drivers) { driver in
-                    VStack(alignment: .leading, spacing: 6) {
-                        SVText(phrases.driver(driver))
-                        if let truckID = driver.truckID {
-                            SVText("Driving the \(TruckSpec.withID(truckID).name). \(driver.jobsDone) jobs delivered, \(Phrases.money(driver.earned)) earned.")
-                        } else {
-                            SVText("Waiting for a truck. \(driver.jobsDone) jobs delivered, \(Phrases.money(driver.earned)) earned.")
-                        }
+                    SVNavLink("\(driver.name), \(driver.stars). \(DriverView.status(driver))",
+                              hint: "Rename, change their truck, or let them go.", id: driver.id.uuidString) {
+                        DriverView(driverID: driver.id)
                     }
-                    .accessibilityElement(children: .combine)
-                    NameField(label: "Rename \(driver.name)", current: driver.name) { career.renameDriver(driver, to: $0) }
-                    if let town = driver.brokeDownIn {
-                        if driver.stuckUntil != nil {
-                            SVText("\(driver.name) is broken down near \(town), waiting for a repair.")
-                        } else {
-                            SVText("\(driver.name) called on the radio: their truck broke down near \(town).")
-                            SVButton("Send a Tow: \(Phrases.money(Driver.towCost))", hint: "\(driver.name) is back on the road right away.") { sendTow(driver) }
-                            SVButton("Let Them Wait", hint: "Free, but \(driver.name) can't work for two hours.") { career.letWait(driver) }
-                        }
-                    }
-                    if let raise = driver.raiseRequest {
-                        SVText("\(driver.name) has the experience to become a \(driver.skill + 1)-star driver and asks for a raise of \(Phrases.money(raise)). Answer within \(driver.deliveriesUntilQuit ?? Driver.patience) more deliveries, or they may quit.")
-                        SVButton("Give \(driver.name) the Raise: \(Phrases.money(raise))", hint: "They become a \(driver.skill + 1)-star driver: faster, and they earn more for the company.") { giveRaise(driver) }
-                        SVButton("Not Now", hint: "They keep working as they are and ask again after \(Driver.patience) more deliveries.") { career.declineRaise(driver) }
-                    } else if let needed = Driver.deliveriesForRaise(skill: driver.skill) {
-                        SVText("\(max(0, needed - driver.jobsDone)) more deliveries until \(driver.name) can move up a star.")
-                    }
-                    ForEach(career.state.freeTrucks, id: \.id) { truck in
-                        SVButton("Give \(driver.name) the \(truck.name)") { career.assign(driver, to: truck) }
-                    }
-                    if driver.truckID != nil {
-                        SVButton("Park \(driver.name)'s truck", hint: "They stop working until you give them a truck again.") { career.assign(driver, to: nil) }
-                    }
-                    SVButton("Let \(driver.name) go", role: .destructive) { confirmFire = driver }
                 }
             }
             Section {
@@ -1016,6 +987,98 @@ extension PlayerVehicle {
         case .sportsCar: return "🏎️"
         case .motorcycle: return "🏍️"
         case .fourWheeler: return "🏁"
+        }
+    }
+}
+
+/// One company driver: their truck, raise, breakdowns, name, and letting them go.
+struct DriverView: View {
+    @EnvironmentObject private var career: CareerStore
+    let driverID: UUID
+    @State private var message: String?
+    @State private var confirmFire: Driver?
+
+    /// What they're doing now, for the list of drivers.
+    static func status(_ driver: Driver) -> String {
+        if let town = driver.brokeDownIn { return "Broken down near \(town)." }
+        if driver.raiseRequest != nil { return "Asking for a raise." }
+        guard let truckID = driver.truckID else { return "Waiting for a truck." }
+        return "Driving the \(TruckSpec.withID(truckID).name)."
+    }
+
+    var body: some View {
+        let phrases = Phrases(units: .metric)
+        List {
+            if let driver = career.state.drivers.first(where: { $0.id == driverID }) {
+                Section {
+                    SVText(phrases.driver(driver))
+                    if let truckID = driver.truckID {
+                        SVText("Driving the \(TruckSpec.withID(truckID).name). \(driver.jobsDone) jobs delivered, \(Phrases.money(driver.earned)) earned.")
+                    } else {
+                        SVText("Waiting for a truck. \(driver.jobsDone) jobs delivered, \(Phrases.money(driver.earned)) earned.")
+                    }
+                }
+                Section {
+                    NameField(label: "Rename \(driver.name)", current: driver.name) { career.renameDriver(driver, to: $0) }
+                    if let town = driver.brokeDownIn {
+                        if driver.stuckUntil != nil {
+                            SVText("\(driver.name) is broken down near \(town), waiting for a repair.")
+                        } else {
+                            SVText("\(driver.name) called on the radio: their truck broke down near \(town).")
+                            SVButton("Send a Tow: \(Phrases.money(Driver.towCost))", hint: "\(driver.name) is back on the road right away.") { sendTow(driver) }
+                            SVButton("Let Them Wait", hint: "Free, but \(driver.name) can't work for two hours.") { career.letWait(driver) }
+                        }
+                    }
+                    if let raise = driver.raiseRequest {
+                        SVText("\(driver.name) has the experience to become a \(driver.skill + 1)-star driver and asks for a raise of \(Phrases.money(raise)). Answer within \(driver.deliveriesUntilQuit ?? Driver.patience) more deliveries, or they may quit.")
+                        SVButton("Give \(driver.name) the Raise: \(Phrases.money(raise))", hint: "They become a \(driver.skill + 1)-star driver: faster, and they earn more for the company.") { giveRaise(driver) }
+                        SVButton("Not Now", hint: "They keep working as they are and ask again after \(Driver.patience) more deliveries.") { career.declineRaise(driver) }
+                    } else if let needed = Driver.deliveriesForRaise(skill: driver.skill) {
+                        SVText("\(max(0, needed - driver.jobsDone)) more deliveries until \(driver.name) can move up a star.")
+                    }
+                    ForEach(career.state.freeTrucks, id: \.id) { truck in
+                        SVButton("Give \(driver.name) the \(truck.name)") { career.assign(driver, to: truck) }
+                    }
+                    if driver.truckID != nil {
+                        SVButton("Park \(driver.name)'s truck", hint: "They stop working until you give them a truck again.") { career.assign(driver, to: nil) }
+                    }
+                }
+                Section {
+                    SVButton("Let \(driver.name) go", role: .destructive) { confirmFire = driver }
+                }
+            } else {
+                SVText("This driver no longer works for your company.")
+            }
+        }
+        .navigationTitle("Driver")
+        .svScreen("Driver")
+        .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button("OK", role: .cancel) {}
+        }
+        .confirmationDialog("Let \(confirmFire?.name ?? "this driver") go? The hiring fee isn't refunded.",
+                            isPresented: Binding(get: { confirmFire != nil }, set: { if !$0 { confirmFire = nil } }),
+                            titleVisibility: .visible) {
+            Button("Let Them Go", role: .destructive) {
+                if let d = confirmFire { career.fire(d) }
+                confirmFire = nil
+            }
+        }
+    }
+
+    private func sendTow(_ driver: Driver) {
+        message = career.sendTow(driver)
+            ? "The tow is on its way. \(driver.name) is back on the road. \(Phrases.money(career.money)) left in the bank."
+            : "Not enough money for a tow. You need \(Phrases.money(Driver.towCost))."
+    }
+
+    private func giveRaise(_ driver: Driver) {
+        switch career.giveRaise(driver) {
+        case let .promoted(stars):
+            message = "\(driver.name) is now a \(stars)-star driver! Faster deliveries, more money for the company."
+        case let .notEnoughMoney(short):
+            message = "You need \(Phrases.money(short)) more for that raise."
+        case .noRequest:
+            break
         }
     }
 }

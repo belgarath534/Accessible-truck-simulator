@@ -150,6 +150,8 @@ public final class DrivingSession {
     public static let speedingTolerance = 8 / 3.6
     /// Seconds to stop after the siren starts.
     public static let pullOverTime = 25.0
+    /// How far ahead the GPS and What's around me look for weigh stations, toll booths and truck stops.
+    public static let gpsStopRange = 20_000.0
     /// While running from the police, the fine grows every this many metres.
     public static let pursuitStep = 1_000.0
     public static let pursuitFinePerStep = 150
@@ -363,8 +365,11 @@ public final class DrivingSession {
         case .speakRoadAhead:
             var events: [SimEvent] = [.roadAhead(forWeather(road.nextCurve(after: truck.position, within: 3_000)), remaining: remaining,
                                                  timeLeft: timeLeft, truckStop: road.nextTruckStop(after: truck.position)?.distance)]
-            // The GPS tells you about a toll booth coming up too.
-            if let toll = road.tollBooths.map({ $0 - truck.position }).filter({ $0 > 0 && $0 < 5_000 }).min() {
+            // The GPS tells you about weigh stations and toll booths coming up too.
+            if spec.kind.isTruck, let weigh = road.weighStations.map({ $0 - truck.position }).filter({ $0 > 0 && $0 < DrivingSession.gpsStopRange }).min() {
+                events.append(.weighStationAhead(distance: weigh))
+            }
+            if let toll = road.tollBooths.map({ $0 - truck.position }).filter({ $0 > 0 && $0 < DrivingSession.gpsStopRange }).min() {
                 events.append(.tollBoothCountdown(distance: toll, tooFast: truck.speed > DrivingSession.tollSpeed + DrivingSession.tollLeeway))
             }
             if let navigator {

@@ -62,6 +62,7 @@
 "An old, tough truck. A bit less power, but it grips the road better in curves. Rough, clattery diesel with a lumpy idle and no turbo." = "Eski, sağlam bir kamyon. Biraz daha az güçlü, ama virajlarda yolu daha iyi tutar. Kaba, takırtılı, düzensiz rölantili ve turbosuz bir dizel.";
 "Announce gear changes" = "Vites değişimlerini söyle";
 "Around Me" = "Çevremde";
+"Asking for a raise." = "Zam istiyor.";
 "At your depots, fuel at the yard costs half, and jobs leaving that town pay 10 percent more." = "Depolarında garajdaki yakıt yarı fiyatına ve o şehirden çıkan işler yüzde 10 daha fazla öder.";
 "Audio and feedback" = "Ses ve geri bildirim";
 "Available jobs" = "Mevcut işler";
@@ -150,6 +151,7 @@
 "Coffee and energy drinks keep you awake longer. A sit-down meal is as good as a nap. It comes off your pay." = "Kahve ve enerji içecekleri seni daha uzun süre uyanık tutar. Oturarak yenen bir yemek, kısa bir uyku kadar iyidir. Ücreti kazancından düşülür.";
 "Collector" = "Koleksiyoncu";
 "Company" = "Şirket";
+"Company drivers: each driver is now one button. Choose it to rename them, give them a truck, answer a raise, or let them go. Thanks for the idea!" = "Şirket sürücüleri: her sürücü artık tek bir düğme. Yeniden adlandırmak, kamyon vermek, zammı yanıtlamak ya da işten çıkarmak için seç. Fikir için teşekkürler!";
 "Company name" = "Şirket adı";
 "Construction zone" = "Yol çalışması";
 "Contract job" = "Sözleşme işi";
@@ -217,7 +219,7 @@
 "Double tap to choose this voice and hear it." = "Bu sesi seçip dinlemek için çift dokun.";
 "Double tap to remove this song from the radio." = "Bu şarkıyı radyodan kaldırmak için çift dokun.";
 "Double tap to type." = "Yazmak için çift dokun.";
-"Double tap with one finger to go inside the store for food and drinks." = "Yiyecek ve içecek için markete girmek üzere bir parmakla çift dokun.";
+"Double tap with one finger, or choose Go Inside in the pause menu, to shop for food and drinks." = "Yiyecek ve içecek almak için bir parmakla çift dokun ya da duraklatma menüsünde Markete Gir'i seç.";
 "Down to the creek and back up. Tighter turns, a steep drop and a long climb. About 4 kilometers." = "Dereye inip geri çıkış. Daha keskin virajlar, dik bir iniş ve uzun bir tırmanış. Yaklaşık 4 kilometre.";
 "Download a natural voice that reads the game, and choose from nine voices." = "Oyunu okuyan doğal bir ses indir ve dokuz ses arasından seç.";
 "Download the Voice Pack below to add the Kokoro voices." = "Kokoro seslerini eklemek için aşağıdan Ses Paketi'ni indir.";
@@ -229,6 +231,7 @@
 "Drive Ended" = "Sürüş Bitti";
 "Drive ended." = "Sürüş bitti.";
 "Drive on to the hill, and let the engine brake hold the truck on the way down." = "Yokuşa doğru sür ve inerken motor freninin kamyonu tutmasına izin ver.";
+"Driver" = "Sürücü";
 "Driver, Cedar Falls is building its first wind farm, and the last blade is waiting for you in Ironton. It's long, it's wide, and it's the only one they've got. Keep it under the oversize limit." = "Şoför, Cedar Falls ilk rüzgâr çiftliğini kuruyor ve son kanat Ironton'da seni bekliyor. Uzun, geniş ve ellerindeki tek kanat bu. Büyük boy sınırının altında tut.";
 "Driver, Millbrook is rebuilding its old bridge, and they asked for the best driver in the state to bring the last steel. That's you. It's heavy and the deadline is tight. Make it count." = "Şoför, Millbrook eski köprüsünü yeniden yapıyor ve son çeliği getirmesi için eyaletin en iyi şoförünü istediler. O sensin. Ağır ve süre dar. Hakkını ver.";
 "Driver, a big storm is coming, and Cedar Falls needs fuel for its generators before it hits. It's hazmat, so one crash and it's all over. Steady hands." = "Şoför, büyük bir fırtına geliyor ve Cedar Falls'un fırtına vurmadan önce jeneratörleri için yakıta ihtiyacı var. Tehlikeli madde, yani tek kaza ve her şey biter. Eller sağlam.";
@@ -292,10 +295,11 @@
 "First, what's around me. Swipe down with three fingers. On a real road it tells you about traffic, deer, hills, weigh stations and the weather." = "Önce, çevremde ne var. Üç parmakla aşağı kaydır. Gerçek bir yolda sana trafik, geyikler, tepeler, kantarlar ve hava hakkında bilgi verir.";
 "Fishing boat" = "Balıkçı teknesi";
 "Five Stars" = "Beş Yıldız";
-"Fixed: the truck stop store. A one-finger double tap now goes inside whenever you're stopped at a truck stop, even after the tank is full, and it works with VoiceOver on too. Thanks for reporting it!" = "Düzeltildi: mola yeri marketi. Bir mola yerinde durduğunda, depo dolduktan sonra bile, bir parmakla çift dokunma artık içeri girer ve VoiceOver açıkken de çalışır. Bildirdiğin için teşekkürler!";
+"Fixed: the truck stop store. A one-finger double tap now goes inside whenever you're stopped at a truck stop, even after the tank is full, and it works with VoiceOver on too. There's also a Go Inside button in the pause menu and on the screen. Thanks for reporting it!" = "Düzeltildi: mola yeri marketi. Bir mola yerinde durduğunda, depo dolduktan sonra bile, bir parmakla çift dokunma artık içeri girer ve VoiceOver açıkken de çalışır. Ayrıca duraklatma menüsünde ve ekranda bir Markete Gir düğmesi var. Bildirdiğin için teşekkürler!";
 "Fleet Owner" = "Filo Sahibi";
 "Flowers" = "Çiçekler";
 "Food and drinks at truck stops" = "Mola yerlerinde yiyecek ve içecek";
+"Food and drinks." = "Yiyecek ve içecekler.";
 "Four-Wheeler" = "ATV";
 "Four-finger swipe left or right" = "Dört parmakla sola veya sağa kaydırma";
 "Four-wheel drive" = "Dört çeker";
@@ -330,6 +334,9 @@
 "Give Up This Turn" = "Bu Turdan Vazgeç";
 "Give Up the Contract" = "Sözleşmeden Vazgeç";
 "Glassware" = "Cam eşya";
+"Go Inside the Store" = "Markete Gir";
+"Go Inside the Truck Stop Store" = "Mola Yeri Marketine Gir";
+"Go inside the store." = "Markete gir.";
 "Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, you're running from the police: the fine goes up every kilometer, and crashing doubles it. Stop to give up, or keep going and you might lose them." = "Bir polisin yakınında sınırı saatte 8 kilometre veya 5 mil aşarsan siren ve Kenara çek duyarsın. Cezanı almak için yavaşla ve dur: 100 dolar artı sınırın üstündeki her km/saat için 25 dolar. 25 saniye içinde durmazsan polisten kaçıyorsun demektir: ceza her kilometrede artar ve kaza yapmak onu ikiye katlar. Teslim olmak için dur, ya da devam et, belki onları atlatırsın.";
 "Good driving. Keep going. Now read your dashboard: tap the screen twice with two fingers. You'll hear your speed, gear and fuel." = "İyi sürüyorsun. Devam et. Şimdi göstergelerini oku: ekrana iki parmakla iki kez dokun. Hızını, vitesini ve yakıtını duyacaksın.";
 "Good speed, keep it there." = "Hız iyi, böyle devam.";
@@ -546,6 +553,7 @@
 "Open Game Center" = "Game Center'ı Aç";
 "Open Spotify" = "Spotify'ı Aç";
 "Opens the iPhone Settings for this game, where you can choose English or Türkçe." = "Bu oyun için iPhone Ayarları'nı açar; orada English veya Türkçe'yi seçebilirsin.";
+"Or one-finger double tap on the driving area." = "Ya da sürüş alanına bir parmakla çift dokun.";
 "Or two-finger double tap, or two-finger swipe up." = "Ya da iki parmakla çift dokun veya iki parmakla yukarı kaydır.";
 "Other vehicles on the map's roads. The practice loop never has traffic." = "Haritanın yollarındaki diğer araçlar. Alıştırma turunda asla trafik olmaz.";
 "Out of fuel." = "Yakıt bitti.";
@@ -622,6 +630,7 @@
 "Rematch, Same Route" = "Rövanş, Aynı Rota";
 "Reminder:" = "Hatırlatma:";
 "Remove" = "Kaldır";
+"Rename, change their truck, or let them go." = "Yeniden adlandır, kamyonunu değiştir ya da işten çıkar.";
 "Replaces all three jobs with new ones." = "Üç işin hepsini yenileriyle değiştirir.";
 "Respected" = "Saygın";
 "Restart This Job" = "Bu İşi Yeniden Başlat";
@@ -761,6 +770,7 @@
 "That's everything you need. Tutorial complete! Next, take a job from the Job Board to start earning money. Two-finger swipe down opens the pause menu any time you need it." = "İhtiyacın olan her şey bu. Eğitim tamamlandı! Sırada, para kazanmaya başlamak için İş Panosu'ndan bir iş al. İki parmakla aşağı kaydırma, istediğin zaman duraklatma menüsünü açar.";
 "That's it." = "İşte bu kadar.";
 "That's the last story mission. You've finished the story!" = "Bu son hikâye göreviydi. Hikâyeyi bitirdin!";
+"The GPS (three-finger tap) and What's around me (three-finger swipe down) now tell you about weigh stations, toll booths and truck stops up to 20 kilometers ahead. Thanks for the idea!" = "GPS (üç parmakla dokun) ve Çevremde ne var (üç parmakla aşağı kaydır) artık 20 kilometre ilerideki tartı istasyonlarını, gişeleri ve mola yerlerini söylüyor. Fikir için teşekkürler!";
 "The Giant Blade" = "Dev Kanat";
 "The Horn Shop and snow chains." = "Korna Dükkanı ve kar zincirleri.";
 "The Ice Cream Emergency" = "Dondurma Acil Durumu";
@@ -809,6 +819,7 @@
 "The welcome screen that asks which settings suit you." = "Sana hangi ayarların uyduğunu soran karşılama ekranı.";
 "There's a storm." = "Fırtına var.";
 "They stop working until you give them a truck again." = "Ona tekrar bir kamyon verene kadar çalışmayı bırakır.";
+"This driver no longer works for your company." = "Bu sürücü artık şirketinde çalışmıyor.";
 "This page isn't available." = "Bu sayfa kullanılamıyor.";
 "This screen doesn't read by itself yet. Two-finger swipe left to go back." = "Bu ekran henüz kendi kendini okumuyor. Geri dönmek için iki parmakla sola kaydır.";
 "This week" = "Bu hafta";
@@ -893,6 +904,7 @@
 "Voice that reads the game" = "Oyunu okuyan ses";
 "Voice volume" = "Ses düzeyi";
 "Voices" = "Sesler";
+"Waiting for a truck." = "Kamyon bekliyor.";
 "Waiting for the race to be found. This can take a minute." = "Yarışın bulunması bekleniyor. Bu bir dakika sürebilir.";
 "Warning: you may not have enough charge. Listen for truck stops and charge on the way." = "Uyarı: şarjın yetmeyebilir. Mola yerlerini dinle ve yolda şarj et.";
 "Warning: you may not have enough fuel. Listen for truck stops and fill up on the way." = "Uyarı: yakıtın yetmeyebilir. Mola yerlerini dinle ve yolda depoyu doldur.";

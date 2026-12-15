@@ -118,7 +118,7 @@ public struct Phrases {
     }
 
     public var refuelStarted: String {
-        (electric ? "Charging." : "Filling up.") + " Double tap with one finger to go inside the store for food and drinks."
+        (electric ? "Charging." : "Filling up.") + " Double tap with one finger, or choose Go Inside in the pause menu, to shop for food and drinks."
     }
 
     public func refueled(liters: Double, cost: Int) -> String {

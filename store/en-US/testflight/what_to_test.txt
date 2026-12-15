@@ -10,5 +10,8 @@ New:
 - Turkish (Türkçe): set your iPhone to Turkish, or Settings in the game, Language, Change Language, and pick Türkçe for Truck Sim. Menus, driving and the tutorial are in Turkish with a Turkish voice. The Voice Pack stays English-only.
 - Police chase: speed past a cop and don't stop. After 25 seconds you're running: listen for the fine going up each kilometer, then stop to give up, or keep driving to try to lose them.
 - Four-wheel drive: in the Pickup or Four-Wheeler, pause and choose Switch to Four-Wheel Drive. Try a dirt trail or rain in both modes.
+- Truck stop store: stop at a truck stop and try the Go Inside button in the pause menu.
+- Company: each driver is one button now. Open a driver to rename them, change trucks or let them go.
+- GPS (three-finger tap) now mentions weigh stations and toll booths up to 20 km ahead.
 
 Tell us if the places talk too much or too little, and whether Spotify keeps playing through a whole drive.
