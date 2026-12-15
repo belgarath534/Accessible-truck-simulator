@@ -217,8 +217,58 @@ public extension TruckSpec {
         return t
     }()
 
+    /// 1.5.1: emergency vehicles, with lights and a siren.
+    static let ambulance: TruckSpec = {
+        var t = light("Ambulance", id: "ambulance", kind: .car, price: 20_000,
+                      summary: "A box ambulance on a heavy van chassis with a turbo diesel V8. Turn on the lights and siren and traffic pulls over. Medicine and parcels.")
+        t.massKg = 4_500
+        t.torqueCurve = [.init(rpm: 700, torque: 600), .init(rpm: 1_800, torque: 1_000), .init(rpm: 2_800, torque: 950),
+                         .init(rpm: 3_800, torque: 700), .init(rpm: 4_000, torque: 620)]
+        t.idleRPM = 700; t.maxRPM = 4_000; t.cylinders = 8
+        t.gearRatios = [3.4, 2.2, 1.5, 1.15, 1.0, 0.8]; t.finalDrive = 3.9
+        t.shiftUpRPM = 3_200; t.shiftDownRPM = 1_300
+        t.wheelRadius = 0.4; t.maxBrakeDecel = 7.0; t.dragArea = 2.2; t.tractionLimitAccel = 5.0
+        t.wheelbase = 4.0; t.steeringLatAccel = 5.0
+        t.fuelCapacityLiters = 150; t.speedLimiter = 150 / 3.6
+        t.sound = EngineSound(pitch: 0.95, roughness: 0.4, turbo: 0.6, bark: 0.2, lope: 0.1)
+        return t
+    }()
+
+    static let policeCar: TruckSpec = {
+        var t = light("Police Car", id: "police_car", kind: .car, price: 25_000,
+                      summary: "A police interceptor with a tuned V8, firm brakes and lights and a siren. Traffic pulls over when the siren is on. Courier jobs.")
+        t.massKg = 1_900
+        t.torqueCurve = [.init(rpm: 800, torque: 300), .init(rpm: 3_000, torque: 480), .init(rpm: 4_500, torque: 520),
+                         .init(rpm: 6_000, torque: 450), .init(rpm: 6_500, torque: 400)]
+        t.idleRPM = 800; t.maxRPM = 6_500; t.cylinders = 8
+        t.gearRatios = [3.2, 2.1, 1.5, 1.15, 0.9, 0.72]; t.finalDrive = 3.4
+        t.shiftUpRPM = 5_800; t.shiftDownRPM = 2_000
+        t.wheelRadius = 0.36; t.maxBrakeDecel = 9.0; t.dragArea = 0.75; t.tractionLimitAccel = 8.0
+        t.wheelbase = 2.95; t.steeringLatAccel = 8.0; t.steerRate = 1.15
+        t.fuelCapacityLiters = 72; t.speedLimiter = 220 / 3.6
+        t.sound = EngineSound(pitch: 1.15, roughness: 0.2, turbo: 0, bark: 0.75, lope: 0.25)
+        return t
+    }()
+
+    static let fireTruck: TruckSpec = {
+        var t = light("Fire Truck", id: "fire_truck", kind: .car, price: 35_000,
+                      summary: "A fire engine with a big, roaring diesel, a full water tank and lights and a siren. Heavy and slow to stop, so give yourself room. Courier jobs.")
+        t.massKg = 14_000
+        t.torqueCurve = [.init(rpm: 650, torque: 1_400), .init(rpm: 1_200, torque: 2_100), .init(rpm: 1_600, torque: 2_100),
+                         .init(rpm: 2_100, torque: 1_700), .init(rpm: 2_300, torque: 1_500)]
+        t.idleRPM = 650; t.maxRPM = 2_300; t.cylinders = 6
+        t.gearRatios = [3.5, 2.4, 1.7, 1.3, 1.0, 0.8]; t.finalDrive = 5.0
+        t.shiftUpRPM = 1_900; t.shiftDownRPM = 1_000
+        t.wheelRadius = 0.5; t.maxBrakeDecel = 6.5; t.dragArea = 6.5; t.tractionLimitAccel = 3.5
+        t.wheelbase = 5.5; t.steeringLatAccel = 4.0; t.steerRate = 0.8
+        t.fuelCapacityLiters = 250; t.speedLimiter = 110 / 3.6
+        t.sound = EngineSound(pitch: 0.7, roughness: 0.6, turbo: 0.5, bark: 0.3, lope: 0.3)
+        return t
+    }()
+
     /// The vehicles that aren't trucks, cheapest first.
-    static let vehicles: [TruckSpec] = [.dirtBike, .fourWheeler, .familyCar, .motorcycle, .pickup, .cruiser, .suv, .sportBike, .sportsCar]
+    static let vehicles: [TruckSpec] = [.dirtBike, .fourWheeler, .familyCar, .motorcycle, .pickup, .cruiser, .suv, .sportBike,
+                                        .ambulance, .policeCar, .fireTruck, .sportsCar]
 
     /// What a truck runs: tow calls, freight, or courier jobs (each vehicle its own: taxi fares, pickup loads).
     var jobClass: String { isTowTruck ? "tow" : kind.isTruck ? "freight" : "courier-" + kind.rawValue }

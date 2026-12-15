@@ -27,8 +27,8 @@ final class VehiclesTests: XCTestCase {
 
     func testVehiclesAreDistinctBuyableAndNotTrucks() {
         let v = TruckSpec.vehicles
-        XCTAssertEqual(v.count, 9)
-        XCTAssertEqual(Set(v.map(\.id)).count, 9)
+        XCTAssertEqual(v.count, 12)
+        XCTAssertEqual(Set(v.map(\.id)).count, 12)
         XCTAssertEqual(v.map(\.price), v.map(\.price).sorted())
         for t in v {
             XCTAssertFalse(t.kind.isTruck, t.name)

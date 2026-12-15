@@ -46,6 +46,8 @@ public enum DrivingAction: Equatable, Sendable {
     case toggleCruise
     /// Pickup and four-wheeler: switch between two- and four-wheel drive.
     case toggleFourWheelDrive
+    /// Police car, ambulance and fire truck: lights and siren on or off.
+    case toggleSiren
     // Radio (handled by the app, not the simulation).
     case toggleRadio
     case nextSong
@@ -141,6 +143,12 @@ public enum SimEvent: Equatable, Sendable {
     case fourWheelDrive(Bool)
     /// This vehicle has no four-wheel drive.
     case noFourWheelDrive
+    /// Your lights and siren went on (true) or off.
+    case emergencyLights(Bool)
+    /// This vehicle has no siren.
+    case noSiren
+    /// Traffic ahead is pulling over for your siren.
+    case trafficPullsOver
     /// A thunderclap (storms).
     case thunder
     // Living world

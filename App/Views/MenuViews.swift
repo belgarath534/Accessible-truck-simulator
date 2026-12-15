@@ -451,6 +451,9 @@ struct ControlsHelpView: View {
             SVSection("Four-wheel drive") {
                 SVText("The Pickup, the SUV and the Four-Wheeler have four-wheel drive. Switch it in the pause menu, or press 4 on a keyboard. In two-wheel drive the wheels can spin on dirt trails and in rain and snow. Four-wheel drive grips much better there, but it uses 15 percent more fuel and tops out at 100 kilometers or 62 miles per hour.")
             }
+            SVSection("Emergency vehicles") {
+                SVText("The Police Car, the Ambulance and the Fire Truck have lights and a siren. Turn them on in the pause menu, with the Siren button, or with L on a keyboard. Traffic ahead pulls onto the shoulder and stops so you can get by, and the police won't stop you for speeding.")
+            }
             SVSection("Keyboard and controller") {
                 SVText(HardwareInput.keyHelp)
                 SVText("In the menus: Command R continues a saved drive, Command F starts Free Drive, Command P a Practice Drive. Return resumes from the pause menu. On the results, Command R drives again and Escape goes to the main menu. With VoiceOver, its keyboard commands work everywhere; without it, turn on Full Keyboard Access in your iPhone's Accessibility settings to move through the menus with Tab and the arrow keys.")

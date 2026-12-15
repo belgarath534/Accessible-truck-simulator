@@ -78,6 +78,11 @@ struct DrivingScreen: View {
                         controller.resume()
                         controller.openStore()
                     } : nil,
+                    siren: controller.session.spec.isEmergency ? controller.session.emergencyLightsOn : nil,
+                    toggleSiren: {
+                        controller.resume()
+                        controller.perform(.toggleSiren)
+                    },
                     fourWheelDrive: controller.session.spec.hasFourWheelDrive ? controller.session.fourWheelDrive : nil,
                     toggleFourWheelDrive: {
                         controller.resume()
@@ -161,6 +166,9 @@ struct PauseMenuView: View {
     let skipDocking: (() -> Void)?
     /// Stopped at a truck stop: go inside the store (nil elsewhere).
     let goInside: (() -> Void)?
+    /// Emergency vehicles: whether the lights and siren are on (nil for other vehicles).
+    let siren: Bool?
+    let toggleSiren: () -> Void
     /// Pickup and four-wheeler: whether four-wheel drive is on (nil for vehicles without it).
     let fourWheelDrive: Bool?
     let toggleFourWheelDrive: () -> Void
@@ -195,6 +203,12 @@ struct PauseMenuView: View {
                 }
                 if let goInside {
                     SVButton("Go Inside the Truck Stop Store", hint: "Food and drinks.", action: goInside)
+                        .buttonStyle(.bordered)
+                }
+                if let siren {
+                    SVButton(siren ? "Turn Off Lights and Siren" : "Turn On Lights and Siren",
+                             hint: siren ? "Resumes driving." : "Traffic ahead pulls over, and the police won't stop you for speeding. Resumes driving.",
+                             action: toggleSiren)
                         .buttonStyle(.bordered)
                 }
                 if let fourWheelDrive {
@@ -337,7 +351,9 @@ struct DrivingButtons: View {
     private var items: [Item] {
         let c = controller
         let store = c.storeIsOpen ? [Item(id: "Truck Stop Store", hint: "Go inside the store.") { c.openStore() }] : []
-        return store + [
+        let siren = c.session.spec.isEmergency
+            ? [Item(id: "Siren", hint: "Lights and siren on or off. Traffic pulls over.") { c.perform(.toggleSiren) }] : []
+        return store + siren + [
             Item(id: "Engine", hint: "Start or stop the engine.") { c.perform(.toggleEngine) },
             Item(id: "Faster", hint: "Speed up by 10 and hold that speed.") { c.buttonFaster() },
             Item(id: "Slower", hint: "Slow down by 10.") { c.buttonSlower() },

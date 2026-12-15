@@ -221,7 +221,15 @@ public final class DrivingSession {
     /// Chance a police car is at each spot (tests set it to 0 or 1).
     public var policePresenceChance = DrivingSession.policeChance
     /// True while a police car is behind you with its siren on.
-    public var sirenOn: Bool { chase != nil }
+    public var sirenOn: Bool { chase != nil || emergencyLightsOn }
+    /// Police car, ambulance and fire truck: lights and siren on. Traffic ahead pulls over and the police
+    /// don't stop you for speeding.
+    public var emergencyLightsOn = false
+    /// Traffic that has pulled over for your siren.
+    var pulledOver: Set<Int> = []
+    private var lastPullOverAnnounce: Double = -100
+    /// How far ahead traffic hears your siren and pulls over.
+    public static let sirenRange = 250.0
     private var navAnnounced: Set<Int> = []
     private var lastShoulderWarning: Double = -100
     /// The lane you mean to be in: 0 (yours) or leftLaneCenter after signalling left to pass.
@@ -390,6 +398,10 @@ public final class DrivingSession {
             var events: [SimEvent] = []
             finishDocking(.skipped, events: &events)
             return events
+        case .toggleSiren:
+            guard spec.isEmergency else { return [.noSiren] }
+            emergencyLightsOn.toggle()
+            return [.emergencyLights(emergencyLightsOn)]
         case .toggleFourWheelDrive:
             guard spec.hasFourWheelDrive else { return [.noFourWheelDrive] }
             fourWheelDrive.toggle()
@@ -1183,8 +1195,8 @@ public final class DrivingSession {
     // MARK: - Police
 
     private func checkPolice(dt: Double, events: inout [SimEvent]) {
-        // Turbo Mode: the police leave you alone.
-        guard !turbo else { return }
+        // Turbo Mode, or your own lights and siren: the police leave you alone.
+        guard !turbo && !emergencyLightsOn else { return }
         if var c = chase {
             c.timer += dt
             let crashed = events.contains { if case .crashed = $0 { return true }; return false }
@@ -1499,6 +1511,19 @@ extension DrivingSession {
             let v = traffic[i]
             traffic[i].position += (v.oncoming ? -v.speed : v.speed) * dt
             let rel = traffic[i].position - pos
+            // Your siren: traffic ahead pulls onto its shoulder and stops.
+            if emergencyLightsOn && v.id != DrivingSession.rivalID && rel > 0 && rel < DrivingSession.sirenRange
+                && !pulledOver.contains(v.id) {
+                pulledOver.insert(v.id)
+                if time - lastPullOverAnnounce > 8 {
+                    lastPullOverAnnounce = time
+                    events.append(.trafficPullsOver)
+                }
+            }
+            if pulledOver.contains(v.id) {
+                traffic[i].lane = v.oncoming ? DrivingSession.leftLaneCenter - 3.3 : 3.3
+                traffic[i].speed = max(0, v.speed - 4 * dt)
+            }
             if rel < -300 || rel > 1_200 || (!road.loops && !v.oncoming && traffic[i].position > road.totalLength - 80) {
                 remove.insert(v.id)
                 continue
@@ -1562,5 +1587,6 @@ extension DrivingSession {
         traffic = []
         warnedAhead = []
         honked = []
+        pulledOver = []
     }
 }

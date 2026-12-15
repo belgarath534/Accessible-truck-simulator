@@ -456,6 +456,16 @@ public struct Phrases {
            : "Two-wheel drive. Better on fuel, but the wheels can spin on dirt, rain and snow."
     }
 
+    // MARK: Emergency vehicles
+
+    public func emergencyLights(_ on: Bool) -> String {
+        on ? "Lights and siren on. Traffic ahead pulls over for you, and the police won't stop you for speeding."
+           : "Lights and siren off."
+    }
+
+    public let noSiren = "Only the Police Car, the Ambulance and the Fire Truck have a siren."
+    public let trafficPullsOver = "Traffic ahead is pulling over."
+
     public let noFourWheelDrive = "Only the Pickup, the SUV and the Four-Wheeler have four-wheel drive."
 
     public func onShoulder(_ side: Side) -> String {

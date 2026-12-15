@@ -479,6 +479,8 @@ public extension TruckSpec {
     /// Extra pay for the second trailer's load.
     static let secondTrailerPay = 0.6
 
+    /// The police car, ambulance and fire truck have lights and a siren.
+    public var isEmergency: Bool { ["police_car", "ambulance", "fire_truck"].contains(id) }
     /// Pickups, four-wheelers and the SUV have a 2WD/4WD switch.
     public var hasFourWheelDrive: Bool { kind == .pickup || kind == .fourWheeler || id == "suv" }
     /// Metres from the cab to the back of the last trailer.

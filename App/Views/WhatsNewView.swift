@@ -25,6 +25,7 @@ enum Changelog {
             "Company drivers: each driver is now one button. Choose it to rename them, give them a truck, answer a raise, or let them go. Thanks for the idea!",
             "The GPS (three-finger tap) and What's around me (three-finger swipe down) now tell you about weigh stations, toll booths and truck stops up to 20 kilometers ahead. Thanks for the idea!",
             "More to ride: a Dirt Bike, a Cruiser Motorcycle, a Sport Bike and an SUV with four-wheel drive, each with its own engine sound. Find them in the Garage, Cars and Bikes. Thanks for the idea!",
+            "Emergency vehicles: drive a Police Car, an Ambulance or a Fire Truck. Turn on the lights and siren and traffic ahead pulls over for you. Thanks for the idea!",
             "Controller cruise control: with the automatic gearbox, click the left stick to set or cancel cruise control. Thanks for the idea!",
         ]),
         Version(number: "1.5", title: "Cars, Bikes and More", items: [

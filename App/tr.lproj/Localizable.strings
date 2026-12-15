@@ -15,9 +15,11 @@
 ": Pay What You Can" = ": Gücün Yettiği Kadar Öde";
 "A Thousand Kilometers" = "Bin Kilometre";
 "A bottle of water. Stay hydrated, driver." = "Bir şişe su. Susuz kalma, şoför.";
+"A box ambulance on a heavy van chassis with a turbo diesel V8. Turn on the lights and siren and traffic pulls over. Medicine and parcels." = "Turbo dizel V8'li, ağır bir kamyonet şasisi üzerinde kutu tipi bir ambulans. Işıkları ve sireni aç, trafik kenara çeksin. İlaç ve paketler.";
 "A cold soda. Fizzy and refreshing." = "Soğuk bir gazlı içecek. Köpüklü ve ferahlatıcı.";
 "A deep, five-chime locomotive horn. Deer don't stand a chance." = "Derin, beş tonlu bir lokomotif kornası. Geyiklerin hiç şansı yok.";
 "A dependable four-door car. Quick off the line, easy to stop, and it sips fuel. It runs courier jobs, not freight. A smooth, humming four-cylinder." = "Güvenilir dört kapılı bir araba. Kalkışı hızlı, durması kolay ve az yakar. Yük değil kurye işleri yapar. Yumuşak, mırıldayan bir dört silindir.";
+"A fire engine with a big, roaring diesel, a full water tank and lights and a siren. Heavy and slow to stop, so give yourself room. Courier jobs." = "Büyük, gürleyen bir dizel motoru, dolu su tankı, ışıkları ve sireni olan bir itfaiye aracı. Ağır ve geç durur, o yüzden kendine yer bırak. Kurye işleri.";
 "A full-size pickup with a rumbling V8. Heavier than a car and softer in curves, but it carries bigger courier loads that pay more." = "Gürleyen V8'li tam boy bir kamyonet. Arabadan ağır ve virajlarda daha yumuşak, ama daha çok ödeyen daha büyük kurye yükleri taşır.";
 "A guided drive for the newer features: what's around me, truck stops and naps, and the engine brake on a steep hill, plus a quick tour of everything else that's new." = "Yeni özellikler için rehberli bir sürüş: çevremde ne var, mola yerleri ve uyku, dik yokuşta motor freni, ayrıca diğer tüm yeniliklerin kısa bir turu.";
 "A guided first drive that teaches you every control, one step at a time." = "Her kontrolü adım adım öğreten rehberli bir ilk sürüş.";
@@ -35,6 +37,7 @@
 "A natural voice that reads everything the game says, made on your phone by Kokoro, the same engine as Dungeon Descent's narrator Lewis. It downloads once (326 megabytes, Wi-Fi is best) and then works without internet. Without it, the game uses your phone's voice." = "Oyunun söylediği her şeyi okuyan doğal bir ses; Dungeon Descent'in anlatıcısı Lewis ile aynı motor olan Kokoro tarafından telefonunda üretilir. Bir kez iner (326 megabayt, en iyisi Wi-Fi) ve sonra internetsiz çalışır. Bu ses yalnızca İngilizce konuşur; Türkçe oyunda telefonun sesi kullanılır.";
 "A new line replaces what the voice hasn't said yet, so it always talks about what's happening now." = "Yeni bir cümle, sesin henüz söylemediği şeyin yerini alır, böylece her zaman şu an olanı anlatır.";
 "A one-finger tap holds your speed. Turn it off if you set it by accident. C or Space on a keyboard still works." = "Tek parmakla dokunma hızını korur. Yanlışlıkla açıyorsan kapat. Klavyede C veya Boşluk yine çalışır.";
+"A police interceptor with a tuned V8, firm brakes and lights and a siren. Traffic pulls over when the siren is on. Courier jobs." = "Ayarlı bir V8'li, sağlam frenli, ışıklı ve sirenli bir polis takip aracı. Siren açıkken trafik kenara çeker. Kurye işleri.";
 "A practice race against a computer driver. No internet needed." = "Bilgisayar sürücüsüne karşı bir alıştırma yarışı. İnternet gerekmez.";
 "A race-bred sport bike with a four-cylinder that screams to 14,000. Brutally quick, with race brakes. Mind the police. Documents and parcels." = "14.000 devire kadar çığlık atan dört silindirli, yarıştan gelen bir spor motosiklet. Acımasızca hızlı, yarış frenli. Polise dikkat. Belgeler ve paketler.";
 "A roomy SUV with a smooth V6 and a four-wheel drive switch for dirt, rain and snow. Heavier than a car, so brake early. Courier jobs." = "Yumuşak bir V6'lı ve toprak, yağmur ve kar için dört çeker anahtarı olan geniş bir SUV. Bir arabadan ağır, o yüzden erken fren yap. Kurye işleri.";
@@ -58,6 +61,7 @@
 "After a delivery you're in the destination town, and the Job Board shows jobs from there." = "Bir teslimattan sonra varış şehrindesin ve İş Panosu oradan çıkan işleri gösterir.";
 "After stopping at a delivery's drop-off, back the trailer into the dock by ear for a bonus." = "Bir teslimatın noktasında durduktan sonra prim için römorku kulakla rampaya geri yanaştır.";
 "Air horn" = "Havalı korna";
+"Ambulance" = "Ambulans";
 "An all-terrain four-wheeler with a buzzing single-cylinder engine. Slow on the highway, but cheap, fun and grippy. Small loads only." = "Vızıldayan tek silindirli motoru olan bir arazi aracı. Otoyolda yavaş, ama ucuz, eğlenceli ve yola tutunur. Yalnızca küçük yükler.";
 "An easy loop through the pines. Gentle turns and one short climb. About 3 kilometers." = "Çamların arasında kolay bir tur. Yumuşak virajlar ve bir kısa tırmanış. Yaklaşık 3 kilometre.";
 "An electric truck. Instant power and no gear changes: you hear a motor whine that rises with your speed. Charge it at truck stops; it costs about half as much to run." = "Elektrikli bir kamyon. Anında güç ve vites değişimi yok: hızınla yükselen bir motor vınlaması duyarsın. Mola yerlerinde şarj et; işletmesi yaklaşık yarı fiyatına.";
@@ -264,6 +268,8 @@
 "Eggs, bacon, pancakes and coffee in the diner. You feel rested and ready to go." = "Lokantada yumurta, pastırma, pankek ve kahve. Dinlenmiş ve yola hazır hissediyorsun.";
 "Electronics" = "Elektronik";
 "Elementary School" = "İlkokul";
+"Emergency vehicles" = "Acil durum araçları";
+"Emergency vehicles: drive a Police Car, an Ambulance or a Fire Truck. Turn on the lights and siren and traffic ahead pulls over for you. Thanks for the idea!" = "Acil durum araçları: bir Polis Arabası, bir Ambulans ya da bir İtfaiye Aracı sür. Işıkları ve sireni aç, öndeki trafik senin için kenara çeksin. Fikir için teşekkürler!";
 "Empty Stretch" = "Boş Yol";
 "End Drive and Get Paid" = "Sürüşü Bitir ve Ödeme Al";
 "End." = "Son.";
@@ -293,6 +299,7 @@
 "Finish the tutorial." = "Eğitimi bitir.";
 "Finished!" = "Bitti!";
 "Finishes the delivery without backing into the dock. No docking bonus." = "Teslimatı rampaya geri geri yanaşmadan bitirir. Yanaşma primi yok.";
+"Fire Truck" = "İtfaiye Aracı";
 "Fire trucks may pull out here." = "Burada itfaiye araçları çıkabilir.";
 "Firewood" = "Odun";
 "Fireworks" = "Havai fişekler";
@@ -425,7 +432,7 @@
 "Keyboard" = "Klavye";
 "Keyboard and controller" = "Klavye ve kontrolcü";
 "Keyboard closed." = "Klavye kapandı.";
-"Keys: Up or W to accelerate, Down or S to brake, Left and Right or A and D to steer. Left and right bracket for the turn signals, Backspace cancels the signal. N starts or stops the engine. C or Space for cruise control, equals and minus for 10 faster or slower. 4 switches four-wheel drive on the Pickup, SUV and Four-Wheeler. I reads the dashboard, G the road ahead, E what's around me. H horn. X and Z shift up and down with the manual gearbox. K skips docking. R radio on or off, comma and period change the song. Escape pauses. Slash repeats this list." = "Tuşlar: hızlanmak için Yukarı veya W, fren için Aşağı veya S, direksiyon için Sol ve Sağ veya A ve D. Sinyaller için sol ve sağ köşeli parantez, Geri Silme sinyali iptal eder. N motoru çalıştırır veya durdurur. Hız sabitleyici için C veya Boşluk, 10 daha hızlı veya yavaş için eşittir ve eksi. 4, Kamyonet, SUV ve ATV'de dört çeker modunu değiştirir. I göstergeleri okur, G ilerideki yolu, E çevremde ne var. H korna. Manuel viteste X ve Z vites büyütür ve küçültür. K yanaşmayı atlar. R radyoyu açar veya kapatır, virgül ve nokta şarkı değiştirir. Escape duraklatır. Eğik çizgi bu listeyi tekrarlar.";
+"Keys: Up or W to accelerate, Down or S to brake, Left and Right or A and D to steer. Left and right bracket for the turn signals, Backspace cancels the signal. N starts or stops the engine. C or Space for cruise control, equals and minus for 10 faster or slower. 4 switches four-wheel drive on the Pickup, SUV and Four-Wheeler. L turns the lights and siren on or off in the Police Car, Ambulance and Fire Truck. I reads the dashboard, G the road ahead, E what's around me. H horn. X and Z shift up and down with the manual gearbox. K skips docking. R radio on or off, comma and period change the song. Escape pauses. Slash repeats this list." = "Tuşlar: hızlanmak için Yukarı veya W, fren için Aşağı veya S, direksiyon için Sol ve Sağ veya A ve D. Sinyaller için sol ve sağ köşeli parantez, Geri Silme sinyali iptal eder. N motoru çalıştırır veya durdurur. Hız sabitleyici için C veya Boşluk, 10 daha hızlı veya yavaş için eşittir ve eksi. 4, Kamyonet, SUV ve ATV'de dört çeker modunu değiştirir. L, Polis Arabası, Ambulans ve İtfaiye Aracı'nda ışıkları ve sireni açar veya kapatır. I göstergeleri okur, G ilerideki yolu, E çevremde ne var. H korna. Manuel viteste X ve Z vites büyütür ve küçültür. K yanaşmayı atlar. R radyoyu açar veya kapatır, virgül ve nokta şarkı değiştirir. Escape duraklatır. Eğik çizgi bu listeyi tekrarlar.";
 "Kilometers" = "Kilometre";
 "King of the Road" = "Yolların Kralı";
 "Kokoro-82M by hexgrad, Apache 2.0 license, run with ONNX Runtime by Microsoft (MIT). Pronunciation by MisakiSwift (Apache 2.0) and MLX by Apple (MIT)." = "hexgrad'ın Kokoro-82M modeli, Apache 2.0 lisansı, Microsoft'un ONNX Runtime'ı (MIT) ile çalışır. Telaffuz MisakiSwift (Apache 2.0) ve Apple'ın MLX'i (MIT) ile.";
@@ -443,6 +450,9 @@
 "Legend of the Highway" = "Otoyolun Efsanesi";
 "Let Them Go" = "Yollarını Ayır";
 "Let Them Wait" = "Beklesinler";
+"Lights and siren off." = "Işıklar ve siren kapalı.";
+"Lights and siren on or off. Traffic pulls over." = "Işıklar ve siren açık ya da kapalı. Trafik kenara çeker.";
+"Lights and siren on. Traffic ahead pulls over for you, and the police won't stop you for speeding." = "Işıklar ve siren açık. Öndeki trafik senin için kenara çeker ve polis seni hız yüzünden durdurmaz.";
 "Livestock: brake gently and take curves slowly. Every scare costs you pay." = "Canlı hayvan: yumuşak fren yap ve virajları yavaş al. Her korku ödemene mal olur.";
 "Load lost in a hazmat spill" = "Tehlikeli madde sızıntısında kaybolan yük";
 "Loan repayment" = "Kredi geri ödemesi";
@@ -557,6 +567,7 @@
 "Online Race" = "Çevrim İçi Yarış";
 "Online races need Game Center. Sign in to Game Center in the Settings app, then try again. You can race the practice bot without it." = "Çevrim içi yarışlar için Game Center gerekir. Ayarlar uygulamasından Game Center'a giriş yap, sonra tekrar dene. Alıştırma botuyla onsuz da yarışabilirsin.";
 "Only the Pickup, the SUV and the Four-Wheeler have four-wheel drive." = "Yalnızca Kamyonet, SUV ve ATV'de dört çeker var.";
+"Only the Police Car, the Ambulance and the Fire Truck have a siren." = "Yalnızca Polis Arabası, Ambulans ve İtfaiye Aracı'nda siren var.";
 "Open Game Center" = "Game Center'ı Aç";
 "Open Spotify" = "Spotify'ı Aç";
 "Opens the iPhone Settings for this game, where you can choose English or Türkçe." = "Bu oyun için iPhone Ayarları'nı açar; orada English veya Türkçe'yi seçebilirsin.";
@@ -595,6 +606,7 @@
 "Player 1|Player 2|Player 3|Player 4" = "Oyuncu 1|Oyuncu 2|Oyuncu 3|Oyuncu 4";
 "Players" = "Oyuncular";
 "Plays a cheerful little tune. Other drivers will smile. Probably." = "Neşeli küçük bir melodi çalar. Diğer sürücüler gülümser. Muhtemelen.";
+"Police Car" = "Polis Arabası";
 "Police and speed limits" = "Polis ve hız sınırları";
 "Police cars park in every town and along the interstate and country roads. Not every spot has a cop every time. When you pass one you'll hear a police radio crackle." = "Polis arabaları her şehirde ve otoyol ile köy yolları boyunca park halindedir. Her noktada her seferinde polis olmaz. Birinin yanından geçerken polis telsizi cızırtısı duyarsın.";
 "Police chases: if you don't pull over for the siren, the police chase you. Stop to give up, or keep driving and the fine grows every kilometer. Lose them and you pay nothing, but crash and the fine doubles. Thanks for the idea!" = "Polis kovalamacaları: sirene rağmen kenara çekmezsen polis seni kovalar. Teslim olmak için dur, ya da sürmeye devam et, ceza her kilometrede büyür. Onları atlatırsan hiçbir şey ödemezsin, ama kaza yaparsan ceza ikiye katlanır. Fikir için teşekkürler!";
@@ -645,6 +657,7 @@
 "Results" = "Sonuçlar";
 "Resume Driving" = "Sürüşe Devam Et";
 "Resumed." = "Devam ediliyor.";
+"Resumes driving." = "Sürüşe devam eder.";
 "Returns to the main menu. Unfinished jobs don't pay." = "Ana menüye döner. Bitmemiş işler ödeme yapmaz.";
 "Ridgeport Fuel and Chemical" = "Ridgeport Yakıt ve Kimya";
 "Ridgeport Trading Company" = "Ridgeport Ticaret Şirketi";
@@ -692,6 +705,7 @@
 "Signal on." = "Sinyal açık.";
 "Signal right with a two-finger swipe right, then drive on slowly to the truck stop and stop there." = "İki parmakla sağa kaydırarak sağa sinyal ver, sonra mola yerine yavaşça sür ve orada dur.";
 "Signal right." = "Sağa sinyal ver.";
+"Siren" = "Siren";
 "Sit-down meal: big breakfast" = "Oturarak yemek: büyük kahvaltı";
 "Sit-down meal: burger and fries" = "Oturarak yemek: hamburger ve patates kızartması";
 "Skip Docking" = "Yanaşmayı Atla";
@@ -787,6 +801,7 @@
 "The Legend's Load" = "Efsanenin Yükü";
 "The Medicine Run" = "İlaç Seferi";
 "The Pickup, the SUV and the Four-Wheeler have four-wheel drive. Switch it in the pause menu, or press 4 on a keyboard. In two-wheel drive the wheels can spin on dirt trails and in rain and snow. Four-wheel drive grips much better there, but it uses 15 percent more fuel and tops out at 100 kilometers or 62 miles per hour." = "Kamyonet, SUV ve ATV'de dört çeker var. Duraklatma menüsünden ya da klavyede 4 ile değiştir. İki çekerde tekerlekler toprak yollarda, yağmurda ve karda patinaj yapabilir. Dört çeker orada çok daha iyi tutunur, ama yüzde 15 daha fazla yakıt yakar ve en fazla saatte 100 kilometre veya 62 mil gider.";
+"The Police Car, the Ambulance and the Fire Truck have lights and a siren. Turn them on in the pause menu, with the Siren button, or with L on a keyboard. Traffic ahead pulls onto the shoulder and stops so you can get by, and the police won't stop you for speeding." = "Polis Arabası, Ambulans ve İtfaiye Aracı'nda ışıklar ve siren var. Bunları duraklatma menüsünden, Siren düğmesiyle ya da klavyede L ile aç. Öndeki trafik geçebilmen için kenara çekip durur ve polis seni hız yüzünden durdurmaz.";
 "The Voice Pack needs an iPhone or iPad." = "Ses Paketi için bir iPhone veya iPad gerekir.";
 "The big rig. Much more power, stronger brakes and a bigger fuel tank, even with heavy loads. Deep V8 rumble with a loud turbo whistle." = "Büyük tır. Ağır yüklerde bile çok daha fazla güç, daha güçlü frenler ve daha büyük yakıt deposu. Yüksek turbo ıslığıyla derin bir V8 gürlemesi.";
 "The classic truck air horn. Comes with every truck." = "Klasik kamyon havalı kornası. Her kamyonla gelir.";
@@ -863,6 +878,8 @@
 "Towed car" = "Çekilen araba";
 "Town and background sounds" = "Şehir ve arka plan sesleri";
 "Traffic" = "Trafik";
+"Traffic ahead is pulling over." = "Öndeki trafik kenara çekiyor.";
+"Traffic ahead pulls over, and the police won't stop you for speeding. Resumes driving." = "Öndeki trafik kenara çeker ve polis seni hız yüzünden durdurmaz. Sürüşe devam eder.";
 "Traffic and lanes" = "Trafik ve şeritler";
 "Traffic, deer, hills and more near the truck." = "Kamyonun yakınındaki trafik, geyikler, tepeler ve dahası.";
 "Trail Blazer" = "Yol Açan";
@@ -881,6 +898,8 @@
 "Turbo Mode is on: no speed limit and no police. Hold on tight, and slow down for curves." = "Turbo Modu açık: hız sınırı yok, polis yok. Sıkı tutun ve virajlarda yavaşla.";
 "Turbo Mode, on, switch button" = "Turbo Modu, açık, anahtar düğmesi";
 "Turkeys" = "Hindiler";
+"Turn Off Lights and Siren" = "Işıkları ve Sireni Kapat";
+"Turn On Lights and Siren" = "Işıkları ve Sireni Aç";
 "Turn it up to hear the voice over the radio and rain. Above half, the voice is boosted louder than normal." = "Sesi radyo ve yağmurun üstünde duymak için aç. Yarının üstünde ses normalden daha yüksek güçlendirilir.";
 "Turn signal left or right" = "Sol veya sağ sinyal";
 "Turn signal left." = "Sol sinyal.";
