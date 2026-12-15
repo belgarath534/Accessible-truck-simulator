@@ -127,7 +127,14 @@ public enum SimEvent: Equatable, Sendable {
     /// Caught speeding: siren on, pull over. Speeds in m/s.
     case policeChase(speed: Double, limit: Double)
     case speedingTicket(speed: Double, limit: Double, fine: Int)
+    /// Caught after running from the police (you stopped, or crashed).
     case fledPolice(fine: Int)
+    /// You didn't pull over: the police are chasing you. Starting fine.
+    case policePursuit(fine: Int)
+    /// Still running: the fine just went up.
+    case pursuitFine(fine: Int)
+    /// You got away.
+    case lostPolice
     /// A thunderclap (storms).
     case thunder
     // Living world

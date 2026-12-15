@@ -366,6 +366,12 @@ final class FeedbackCoordinator {
             speech.speak(phrases.speedingTicket(speed: speed, limit: limit, fine: fine), priority: .high)
         case let .fledPolice(fine):
             speech.speak(phrases.fledPolice(fine), priority: .high)
+        case let .policePursuit(fine):
+            speech.speak(phrases.policePursuit(fine), priority: .high)
+        case let .pursuitFine(fine):
+            speech.speak(phrases.pursuitFine(fine), priority: .high)
+        case .lostPolice:
+            speech.speak(phrases.lostPolice, priority: .high)
         case let .onShoulder(side):
             speech.speak(phrases.onShoulder(side), priority: .high)
             haptics.tap(intensity: 0.8, sharpness: 0.3)

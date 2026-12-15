@@ -327,7 +327,7 @@
 "Give Up This Turn" = "Bu Turdan Vazgeç";
 "Give Up the Contract" = "Sözleşmeden Vazgeç";
 "Glassware" = "Cam eşya";
-"Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, the fine is much bigger." = "Bir polisin yakınında sınırı saatte 8 kilometre veya 5 mil aşarsan siren ve Kenara çek duyarsın. Cezanı almak için yavaşla ve dur: 100 dolar artı sınırın üstündeki her km/saat için 25 dolar. 25 saniye içinde durmazsan ceza çok daha büyük olur.";
+"Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, you're running from the police: the fine goes up every kilometer, and crashing doubles it. Stop to give up, or keep going and you might lose them." = "Bir polisin yakınında sınırı saatte 8 kilometre veya 5 mil aşarsan siren ve Kenara çek duyarsın. Cezanı almak için yavaşla ve dur: 100 dolar artı sınırın üstündeki her km/saat için 25 dolar. 25 saniye içinde durmazsan polisten kaçıyorsun demektir: ceza her kilometrede artar ve kaza yapmak onu ikiye katlar. Teslim olmak için dur, ya da devam et, belki onları atlatırsın.";
 "Good driving. Keep going. Now read your dashboard: tap the screen twice with two fingers. You'll hear your speed, gear and fuel." = "İyi sürüyorsun. Devam et. Şimdi göstergelerini oku: ekrana iki parmakla iki kez dokun. Hızını, vitesini ve yakıtını duyacaksın.";
 "Good speed, keep it there." = "Hız iyi, böyle devam.";
 "Gravel" = "Çakıl";
@@ -577,6 +577,7 @@
 "Plays a cheerful little tune. Other drivers will smile. Probably." = "Neşeli küçük bir melodi çalar. Diğer sürücüler gülümser. Muhtemelen.";
 "Police and speed limits" = "Polis ve hız sınırları";
 "Police cars park in every town and along the interstate and country roads. Not every spot has a cop every time. When you pass one you'll hear a police radio crackle." = "Polis arabaları her şehirde ve otoyol ile köy yolları boyunca park halindedir. Her noktada her seferinde polis olmaz. Birinin yanından geçerken polis telsizi cızırtısı duyarsın.";
+"Police chases: if you don't pull over for the siren, the police chase you. Stop to give up, or keep driving and the fine grows every kilometer. Lose them and you pay nothing, but crash and the fine doubles. Thanks for the idea!" = "Polis kovalamacaları: sirene rağmen kenara çekmezsen polis seni kovalar. Teslim olmak için dur, ya da sürmeye devam et, ceza her kilometrede büyür. Onları atlatırsan hiçbir şey ödemezsin, ama kaza yaparsan ceza ikiye katlanır. Fikir için teşekkürler!";
 "Power off." = "Güç kapalı.";
 "Powering up." = "Güç veriliyor.";
 "Practice" = "Alıştırma";
@@ -927,6 +928,7 @@
 "You hired Rosa" = "Rosa'yı işe aldın";
 "You left the race." = "Yarıştan ayrıldın.";
 "You lose the race, and the other player is told you left." = "Yarışı kaybedersin ve diğer oyuncuya ayrıldığın söylenir.";
+"You lost the police! No fine this time." = "Polisi atlattın! Bu sefer ceza yok.";
 "You made it down." = "Aşağı indin.";
 "You made it through." = "Başardın.";
 "You made it! The hospital has its medicine, and the bridge closed right behind you. Nice work, driver." = "Başardın! Hastane ilacına kavuştu ve köprü hemen arkandan kapandı. Güzel iş, şoför.";

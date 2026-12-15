@@ -438,7 +438,7 @@ struct ControlsHelpView: View {
             }
             SVSection("Police and speed limits") {
                 SVText("Police cars park in every town and along the interstate and country roads. Not every spot has a cop every time. When you pass one you'll hear a police radio crackle.")
-                SVText("Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, the fine is much bigger.")
+                SVText("Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, you're running from the police: the fine goes up every kilometer, and crashing doubles it. Stop to give up, or keep going and you might lose them.")
                 SVText("Tickets come off your pay. The dashboard, two-finger double tap, tells you the speed limit where you are.")
             }
             SVSection("Fuel and truck stops") {

@@ -150,6 +150,12 @@ public final class DrivingSession {
     public static let speedingTolerance = 8 / 3.6
     /// Seconds to stop after the siren starts.
     public static let pullOverTime = 25.0
+    /// While running from the police, the fine grows every this many metres.
+    public static let pursuitStep = 1_000.0
+    public static let pursuitFinePerStep = 150
+    /// After this many steps, each step has `escapeChance` of losing them.
+    public static let pursuitMinSteps = 3
+    public static let escapeChance = 0.3
 
     public static func speedingFine(speed: Double, limit: Double) -> Int {
         let over = max(0, (speed - limit) * 3.6)
@@ -171,7 +177,20 @@ public final class DrivingSession {
     private var announcedTimeWarnings: Set<Double> = []
     private var currentZone: String?
     private var policeDecided: [Double: Bool] = [:]
-    private var chase: (speed: Double, limit: Double, timer: Double)?
+    private var chase: PoliceChase?
+    /// A police stop in progress. Before `pursuit` starts, stopping is an ordinary ticket;
+    /// after it, you're running and the fine grows with every kilometre.
+    struct PoliceChase {
+        var speed: Double
+        var limit: Double
+        var timer: Double = 0
+        /// Odometer where the pursuit started, if you ran.
+        var pursuitStart: Double?
+        var fine = 0
+        var steps = 0
+    }
+    /// True while the police are chasing a driver who didn't pull over.
+    public var inPursuit: Bool { chase?.pursuitStart != nil }
     var rng: SeededRandom
     /// Traffic on the road (off unless the app turns it on).
     public var trafficEnabled = false
@@ -1138,18 +1157,42 @@ public final class DrivingSession {
         guard !turbo else { return }
         if var c = chase {
             c.timer += dt
-            if truck.speed < 0.3 {
+            let crashed = events.contains { if case .crashed = $0 { return true }; return false }
+            if let start = c.pursuitStart {
+                if truck.speed < 0.3 || crashed {
+                    // Caught: you gave up, or crashed while running.
+                    let fine = crashed ? c.fine * 2 : c.fine
+                    stats.tickets += 1
+                    stats.ticketCost += fine
+                    chase = nil
+                    events.append(.fledPolice(fine: fine))
+                    return
+                }
+                let steps = Int((truck.odometer - start) / DrivingSession.pursuitStep)
+                if steps > c.steps {
+                    c.steps = steps
+                    c.fine += DrivingSession.pursuitFinePerStep
+                    if steps >= DrivingSession.pursuitMinSteps
+                        && Double.random(in: 0...1, using: &rng) < DrivingSession.escapeChance {
+                        chase = nil
+                        events.append(.lostPolice)
+                        return
+                    }
+                    events.append(.pursuitFine(fine: c.fine))
+                }
+                chase = c
+            } else if truck.speed < 0.3 {
                 let fine = DrivingSession.speedingFine(speed: c.speed, limit: c.limit)
                 stats.tickets += 1
                 stats.ticketCost += fine
                 chase = nil
                 events.append(.speedingTicket(speed: c.speed, limit: c.limit, fine: fine))
             } else if c.timer > DrivingSession.pullOverTime {
-                let fine = DrivingSession.speedingFine(speed: c.speed, limit: c.limit) * 3 + 500
-                stats.tickets += 1
-                stats.ticketCost += fine
-                chase = nil
-                events.append(.fledPolice(fine: fine))
+                // You didn't pull over: now you're running.
+                c.pursuitStart = truck.odometer
+                c.fine = DrivingSession.speedingFine(speed: c.speed, limit: c.limit) * 2 + 250
+                chase = c
+                events.append(.policePursuit(fine: c.fine))
             } else {
                 chase = c
             }
@@ -1167,7 +1210,7 @@ public final class DrivingSession {
             guard present else { continue }
             let limit = currentSpeedLimit
             if truck.speed > limit + DrivingSession.speedingTolerance {
-                chase = (truck.speed, limit, 0)
+                chase = PoliceChase(speed: truck.speed, limit: limit)
                 policeDecided[spot] = false // one stop per police car
                 events.append(.policeChase(speed: truck.speed, limit: limit))
                 return

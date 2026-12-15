@@ -20,6 +20,7 @@ enum Changelog {
             "What's around me (three-finger swipe down) now tells you about the next toll booth and the speed to slow to, the next truck stop, and the next place along the road. Thanks for the idea!",
             "Fixed: the truck stop store. A one-finger double tap now goes inside whenever you're stopped at a truck stop, even after the tank is full, and it works with VoiceOver on too. Thanks for reporting it!",
             "Quieter Cedar Falls: the sawmill no longer sounds like a hundred saw blades, and Settings has a new Town and background sounds slider for every town's sounds. Thanks to Thomas!",
+            "Police chases: if you don't pull over for the siren, the police chase you. Stop to give up, or keep driving and the fine grows every kilometer. Lose them and you pay nothing, but crash and the fine doubles. Thanks for the idea!",
             "Controller cruise control: with the automatic gearbox, click the left stick to set or cancel cruise control. Thanks for the idea!",
         ]),
         Version(number: "1.5", title: "Cars, Bikes and More", items: [

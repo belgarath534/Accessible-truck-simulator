@@ -832,12 +832,31 @@ final class PoliceTests: XCTestCase {
         XCTAssertFalse(events.contains { if case .policeChase = $0 { return true }; return false })
     }
 
-    func testFleeingCostsMore() {
+    func testFleeingCostsMoreTheLongerYouRun() {
         let s = session(cop: true)
-        let events = run(s, seconds: 200) { s in DrivingInput(throttle: s.truck.speed < 22 ? 1 : 0) }
+        var pursuitAt: Double?
+        let events = run(s, seconds: 400) { s in
+            if s.inPursuit, pursuitAt == nil { pursuitAt = s.truck.odometer }
+            // Run for 2.5 km after the pursuit starts, then give up.
+            if let start = pursuitAt, s.truck.odometer - start > 2_500 { return DrivingInput(brake: 1) }
+            return DrivingInput(throttle: s.truck.speed < 22 ? 1 : 0)
+        }
+        guard case let .policePursuit(start)? = events.first(where: { if case .policePursuit = $0 { return true }; return false })
+        else { return XCTFail("no pursuit") }
+        XCTAssertTrue(events.contains(.pursuitFine(fine: start + DrivingSession.pursuitFinePerStep)))
         guard case let .fledPolice(fine)? = events.first(where: { if case .fledPolice = $0 { return true }; return false })
-        else { return XCTFail("didn't flee") }
-        XCTAssertGreaterThan(fine, 1_000)
+        else { return XCTFail("not caught") }
+        XCTAssertEqual(fine, start + 2 * DrivingSession.pursuitFinePerStep)
+        XCTAssertFalse(s.sirenOn)
+        XCTAssertEqual(s.stats.tickets, 1)
+    }
+
+    func testYouCanLoseThePolice() {
+        let s = session(cop: true)
+        let events = run(s, seconds: 1_500) { s in DrivingInput(throttle: s.truck.speed < 22 ? 1 : 0) }
+        XCTAssertTrue(events.contains { if case .policePursuit = $0 { return true }; return false })
+        XCTAssertTrue(events.contains(.lostPolice), "never got away")
+        XCTAssertEqual(s.stats.tickets, 0)
     }
 
     func testFineScale() {

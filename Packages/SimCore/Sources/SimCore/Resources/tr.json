@@ -428,7 +428,6 @@
 "Give {0} the Raise: {1}": "{0} Zammını Ver: {1}",
 "Give {0} the {1}": "{0} şoförüne {1} ver",
 "Glassware": "Cam eşya",
-"Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, the fine is much bigger.": "Bir polisin yakınında sınırı saatte 8 kilometre veya 5 mil aşarsan siren ve Kenara çek duyarsın. Cezanı almak için yavaşla ve dur: 100 dolar artı sınırın üstündeki her km/saat için 25 dolar. 25 saniye içinde durmazsan ceza çok daha büyük olur.",
 "Going downhill, {0} percent. Use the engine brake.": "Yokuş aşağı, yüzde {0}. Motor frenini kullan.",
 "Going uphill, {0} percent.": "Yokuş yukarı, yüzde {0}.",
 "Good driving. Keep going. Now read your dashboard: tap the screen twice with two fingers. You'll hear your speed, gear and fuel.": "İyi sürüyorsun. Devam et. Şimdi göstergelerini oku: ekrana iki parmakla iki kez dokun. Hızını, vitesini ve yakıtını duyacaksın.",
@@ -745,7 +744,6 @@
 "Plays a cheerful little tune. Other drivers will smile. Probably.": "Neşeli küçük bir melodi çalar. Diğer sürücüler gülümser. Muhtemelen.",
 "Police and speed limits": "Polis ve hız sınırları",
 "Police cars park in every town and along the interstate and country roads. Not every spot has a cop every time. When you pass one you'll hear a police radio crackle.": "Polis arabaları her şehirde ve otoyol ile köy yolları boyunca park halindedir. Her noktada her seferinde polis olmaz. Birinin yanından geçerken polis telsizi cızırtısı duyarsın.",
-"Police! You were doing {0} in a {1}. Pull over: slow down and stop.": "Polis! {1} bölgesinde {0} ile gidiyordun. Kenara çek: yavaşla ve dur.",
 "Power off.": "Güç kapalı.",
 "Powering up.": "Güç veriliyor.",
 "Practice": "Alıştırma",
@@ -1200,7 +1198,6 @@
 "You bought the {0} and you're driving it now. {1} left in the bank.": "{0} satın aldın ve şu an onu sürüyorsun. Bankada {1} kaldı.",
 "You bought the {0}. It's on your trucks now. {1} left in the bank.": "{0} satın aldın. Şu an kamyonlarında. Bankada {1} kaldı.",
 "You can change between tilt and joystick steering in Settings.": "Ayarlar'dan eğerek ve joystick ile direksiyon arasında geçiş yapabilirsin.",
-"You didn't stop for the police. Fine {0}.": "Polis için durmadın. Ceza {0}.",
 "You don't have snow chains. They're in the Garage for next time.": "Kar zincirin yok. Bir dahaki sefere Garaj'da bulabilirsin.",
 "You drove past the drop-off. Recalculating a way back.": "Teslimat noktasını geçtin. Geri dönüş yolu hesaplanıyor.",
 "You drove past the stranded car. Another tow truck took the call: no pay for this one. Drive on to finish.": "Kalmış arabayı geçtin. Çağrıyı başka bir çekici aldı: bunun için ödeme yok. Bitirmek için devam et.",
@@ -1509,5 +1506,12 @@
 "▲ Ahead": "▲ İleride",
 "▼ Oncoming": "▼ Karşıdan gelen",
 "◀︎ signal": "◀︎ sinyal",
-"⬅︎ Curve left": "⬅︎ Sola viraj"
+"⬅︎ Curve left": "⬅︎ Sola viraj",
+"Police! You were doing {0} in a {1}. Pull over: slow down and stop. Or keep driving to run, but the fine grows.": "Polis! {1} bölgesinde {0} ile gidiyordun. Kenara çek: yavaşla ve dur. Ya da kaçmak için sürmeye devam et, ama ceza büyür.",
+"The police caught you for running. Fine {0}.": "Polis kaçtığın için seni yakaladı. Ceza {0}.",
+"You didn't pull over. The police are chasing you! Fine {0}, and it goes up the longer you run. Stop to give up, or keep driving to lose them. Don't crash: that doubles it.": "Kenara çekmedin. Polis seni kovalıyor! Ceza {0}, ve ne kadar uzun kaçarsan o kadar artar. Teslim olmak için dur, ya da onlardan kurtulmak için sürmeye devam et. Kaza yapma: cezayı ikiye katlar.",
+"Police still behind you. Fine {0}.": "Polis hâlâ arkanda. Ceza {0}.",
+"You lost the police! No fine this time.": "Polisi atlattın! Bu sefer ceza yok.",
+"Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, you're running from the police: the fine goes up every kilometer, and crashing doubles it. Stop to give up, or keep going and you might lose them.": "Bir polisin yakınında sınırı saatte 8 kilometre veya 5 mil aşarsan siren ve Kenara çek duyarsın. Cezanı almak için yavaşla ve dur: 100 dolar artı sınırın üstündeki her km/saat için 25 dolar. 25 saniye içinde durmazsan polisten kaçıyorsun demektir: ceza her kilometrede artar ve kaza yapmak onu ikiye katlar. Teslim olmak için dur, ya da devam et, belki onları atlatırsın.",
+"Police chases: if you don't pull over for the siren, the police chase you. Stop to give up, or keep driving and the fine grows every kilometer. Lose them and you pay nothing, but crash and the fine doubles. Thanks for the idea!": "Polis kovalamacaları: sirene rağmen kenara çekmezsen polis seni kovalar. Teslim olmak için dur, ya da sürmeye devam et, ceza her kilometrede büyür. Onları atlatırsan hiçbir şey ödemezsin, ama kaza yaparsan ceza ikiye katlanır. Fikir için teşekkürler!"
 }

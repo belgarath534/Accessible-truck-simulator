@@ -428,7 +428,7 @@ public struct Phrases {
     // MARK: Police
 
     public func policeChase(speed: Double, limit: Double) -> String {
-        "Police! You were doing \(units.speed(speed)) in a \(units.speed(limit)). Pull over: slow down and stop."
+        "Police! You were doing \(units.speed(speed)) in a \(units.speed(limit)). Pull over: slow down and stop. Or keep driving to run, but the fine grows."
     }
 
     public func speedingTicket(speed: Double, limit: Double, fine: Int) -> String {
@@ -436,8 +436,18 @@ public struct Phrases {
     }
 
     public func fledPolice(_ fine: Int) -> String {
-        "You didn't stop for the police. Fine \(Phrases.money(fine))."
+        "The police caught you for running. Fine \(Phrases.money(fine))."
     }
+
+    public func policePursuit(_ fine: Int) -> String {
+        "You didn't pull over. The police are chasing you! Fine \(Phrases.money(fine)), and it goes up the longer you run. Stop to give up, or keep driving to lose them. Don't crash: that doubles it."
+    }
+
+    public func pursuitFine(_ fine: Int) -> String {
+        "Police still behind you. Fine \(Phrases.money(fine))."
+    }
+
+    public let lostPolice = "You lost the police! No fine this time."
 
     public func onShoulder(_ side: Side) -> String {
         "On the \(side.rawValue) shoulder. Steer \(side == .left ? "right" : "left") to get back on the road."
