@@ -16,3 +16,9 @@ New in 1.5:
 - Self-voicing (Settings, "Self-voicing when VoiceOver is off"): with VoiceOver off, the app reads its own menus with AVSpeechSynthesizer. Swipe right or left to move, double tap to choose, two-finger swipe left to go back. It is off by default unless the player turns it on in the welcome setup.
 - Voice Pack (Settings, Voice Pack): an optional download of the open Kokoro-82M text-to-speech model (a 326 MB ONNX model file, data only, no executable code), from GitHub releases. Speech is generated on the device and works offline. Nothing about the player is sent anywhere.
 - Free Drive dispatch offers, a truck stop store (in-game money only, no real purchases), toll booth countdown, and the drive pauses for phone calls.
+
+New in 1.5.1:
+- Turkish localization. To review it, set the app's language to Türkçe in iOS Settings, Apps, Truck Sim, Language (or the in-game Settings, Language, Change Language button, which opens that page).
+- Settings, Truck radio can be set to "Spotify or another music app": the game then mixes its sound with audio the player starts in another app. It does not use the Spotify SDK or any account.
+- Send Feedback: choosing "An idea" opens the Mail app with a prefilled email to our support address; bug reports still go through the same web form as before.
+- The Paint Shop, new vehicles and the truck stop store use in-game money only. There are no in-app purchases.

@@ -1,23 +1,16 @@
-Cars, Bikes and More
+Places, Police and Paint
 
-• Self-voicing: play the whole game with VoiceOver off. Turn on Self-voicing in Settings, and every menu reads itself: swipe to move, double tap to choose, two-finger swipe left to go back.
-• The Voice Pack: an optional, natural voice for everything the game says, made right on your phone. Download it once in Settings, then pick from nine voices and set its volume. Works offline.
-• New vehicles: a Family Car, a Sports Car, a Pickup, a Motorcycle and a Four-Wheeler, each with its own engine sound, speed and handling. Find them in the Garage's new Cars and Bikes tab.
-• They run courier jobs: parcels, documents, pizza, flowers and medicine. Pickups also haul hay, firewood and moving boxes.
-• Taxi fares for the Family Car: passengers chat, complain about rough driving, and tip for a smooth ride.
-• Street Races against Robo Rick for the Sports Car and the Motorcycle, with a new Sports Car top speed leaderboard.
-• Trail Rides: three off-road dirt trails for the Four-Wheeler.
-• Free Drive dispatch: the dispatcher offers quick deliveries to the next town. Honk to take one.
-• Truck stop store: grab coffee, snacks or a sit-down meal while the tank fills.
-• Toll booths warn you sooner and count down the last stretch, so you know when to slow down.
-• Phone calls and Siri pause the drive.
-• Settings: turn off the cruise control tap, and a volume for the CB and dispatcher voices.
-• The tutorial works better with VoiceOver: a one-finger double tap also starts the engine.
-• Numbers and money are read more naturally.
-• New sounds for each vehicle: wind, squealing tires, exhaust pops and gravel.
-• Six new achievements.
-• Rename your drivers, and no more repeated driver names.
-• A separate volume for the guidance beeps, and quieter weather with its own volume slider.
-• More Bluetooth keyboard keys, and controller vibration.
-• The Garage has tabs now: Trucks, Cars and Bikes, and Extras.
-• Now requires iOS 18.
+• Türkçe: the whole game in Turkish, with a Turkish voice. It follows your iPhone's language, or choose it for Truck Sim alone in Settings, Language.
+• Places along the road: schools, a college, the hospital, parks, farms, a lake and more, with the side they're on as you pass.
+• Spotify on the truck radio: choose Spotify or another music app in Settings and your playlist plays while you drive.
+• Police chases: don't pull over and the police chase you. Stop to give up, or keep driving while the fine grows every kilometer. Lose them and you pay nothing.
+• Four-wheel drive for the Pickup, SUV and Four-Wheeler: better grip on dirt, rain and snow.
+• New vehicles: a Dirt Bike, a Cruiser Motorcycle, a Sport Bike, an SUV, and emergency vehicles: a Police Car, an Ambulance and a Fire Truck. Turn on the lights and siren and traffic pulls over.
+• Paint Shop: 12 colors and designs like flames, racing stripes and chrome, for every vehicle.
+• Every car and bike has its own make and model.
+• The GPS and What's around me tell you about weigh stations, toll booths and truck stops up to 20 kilometers ahead.
+• Company drivers: each driver is one button now, with everything about them inside.
+• Fixed: the truck stop store. A one-finger double tap goes inside whenever you're stopped at a truck stop, and there's a Go Inside button in the pause menu.
+• Quieter Cedar Falls, and a new Town and background sounds slider.
+• Controller: with the automatic gearbox, click the left stick for cruise control.
+• Ideas from Send Feedback now open your Mail app, so bug reports always get through.
