@@ -34,8 +34,8 @@ struct AchievementsView: View {
 
     private func row(_ a: Achievement, earned: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(a.title).font(.headline)
-            Text(a.detail)
+            Text(tr(a.title)).font(.headline)
+            Text(tr(a.detail))
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(a.title), \(earned ? "earned" : "not yet earned"). \(a.detail)")

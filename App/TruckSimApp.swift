@@ -1,10 +1,16 @@
 import SwiftUI
+import SimCore
 
 @main
 struct TruckSimApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var settings = AppSettings()
     @StateObject private var career = CareerStore(demo: ScreenshotMode.isOn ? ScreenshotMode.demoCareer() : nil)
+
+    init() {
+        // 1.5.1: Turkish. The game follows the language chosen for it in the iPhone's Settings (or the phone's own).
+        Translator.shared.use(GameLanguage.current)
+    }
 
     var body: some Scene {
         WindowGroup {

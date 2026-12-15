@@ -10,7 +10,8 @@ let package = Package(
         .library(name: "SimCore", targets: ["SimCore"]),
     ],
     targets: [
-        .target(name: "SimCore"),
+        // Translations (1.5.1: Turkish), English text to the translation.
+        .target(name: "SimCore", resources: [.copy("Resources/tr.json")]),
         .testTarget(name: "SimCoreTests", dependencies: ["SimCore"]),
     ]
 )

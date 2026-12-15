@@ -1,5 +1,6 @@
 import AVFoundation
 import UIKit
+import SimCore
 
 enum SpeechPriority {
     /// Skipped if something else is being said (e.g. speed callouts).
@@ -46,9 +47,19 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
         if !s.isSpeaking { onSpeakingChanged?(false) }
     }
 
+    /// Text for a VoiceOver announcement, marked with the game's language so VoiceOver reads it with the right voice.
+    static func voiceOverText(_ text: String, queued: Bool? = nil) -> NSAttributedString {
+        var attributes: [NSAttributedString.Key: Any] = [:]
+        if let queued { attributes[.accessibilitySpeechQueueAnnouncement] = queued }
+        if let language = Translator.shared.voiceLanguage { attributes[.accessibilitySpeechLanguage] = language }
+        return NSAttributedString(string: text, attributes: attributes)
+    }
+
     func speak(_ text: String, priority: SpeechPriority = .normal) {
-        // The Voice Pack (Kokoro) reads the game in place of the phone's voice or VoiceOver's.
-        if VoicePack.shared.speaking && output != .voiceOver {
+        // Everything is spoken in the player's language (1.5.1: Turkish).
+        let text = tr(text)
+        // The Voice Pack (Kokoro) reads the game in place of the phone's voice or VoiceOver's. It only speaks English.
+        if VoicePack.shared.speaking && output != .voiceOver && !Translator.shared.isTranslating {
             let live = LiveVoice.shared
             if priority == .low && live.busy { return }
             onCaption?(text)
@@ -59,10 +70,7 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
             return
         }
         if output == .voiceOver && UIAccessibility.isVoiceOverRunning {
-            let attributed = NSAttributedString(
-                string: text,
-                attributes: [.accessibilitySpeechQueueAnnouncement: priority != .high]
-            )
+            let attributed = Announcer.voiceOverText(text, queued: priority != .high)
             onSpeakingChanged?(true)
             onCaption?(text)
             UIAccessibility.post(notification: .announcement, argument: attributed)
@@ -82,7 +90,11 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
         }
         if caption { onCaption?(text) }
         let utterance = AVSpeechUtterance(string: text)
-        utterance.prefersAssistiveTechnologySettings = true
+        if let language = Translator.shared.voiceLanguage, let voice = AVSpeechSynthesisVoice(language: language) {
+            utterance.voice = voice
+        } else {
+            utterance.prefersAssistiveTechnologySettings = true
+        }
         synthesizer.speak(utterance)
     }
 

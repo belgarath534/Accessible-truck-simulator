@@ -3,6 +3,7 @@
 name: TruckSim
 options:
   bundleIdPrefix: com.accessibletrucksim
+  developmentLanguage: en
   deploymentTarget:
     iOS: "18.0"
 packages:
@@ -50,6 +51,11 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Truck Sim
+        # 1.5.1: Turkish. Lets players pick the game's language in Settings, Apps, Truck Sim, Language.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations:
+          - en
+          - tr
         NSAppleMusicUsageDescription: "Truck Sim can play songs from your music library on the truck radio, if you choose to."
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

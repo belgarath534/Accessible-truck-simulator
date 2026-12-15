@@ -35,8 +35,8 @@ final class DrivingTouchView: UIView {
         backgroundColor = UIColor(red: 0.13, green: 0.22, blue: 0.13, alpha: 1)
         contentMode = .redraw
         isAccessibilityElement = true
-        accessibilityLabel = "Driving area"
-        accessibilityHint = "Touches go directly to the game. Two-finger swipe down for the pause menu."
+        accessibilityLabel = tr("Driving area")
+        accessibilityHint = tr("Touches go directly to the game. Two-finger swipe down for the pause menu.")
         accessibilityTraits = .allowsDirectInteraction
     }
 
@@ -188,7 +188,8 @@ final class DrivingTouchView: UIView {
         drawText(status.joined(separator: "   "), at: CGPoint(x: 20, y: statusY), size: 17, color: .white, centered: false)
     }
 
-    private func drawText(_ text: String, at point: CGPoint, size: CGFloat, color: UIColor, centered: Bool) {
+    private func drawText(_ english: String, at point: CGPoint, size: CGFloat, color: UIColor, centered: Bool) {
+        let text = tr(english)
         // Follows the player's text size (Larger Text), up to double.
         let scaled = min(size * 2, UIFontMetrics(forTextStyle: .body).scaledValue(for: size))
         let attrs: [NSAttributedString.Key: Any] = [

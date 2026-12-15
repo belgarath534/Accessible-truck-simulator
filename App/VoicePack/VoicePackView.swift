@@ -1,4 +1,5 @@
 import SwiftUI
+import SimCore
 
 /// Settings, Voice Pack: download Kokoro, pick a voice, hear it, set its speed, or delete it.
 struct VoicePackView: View {
@@ -45,7 +46,7 @@ struct VoicePackView: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(v.name).font(.headline)
-                                    Text(v.about).font(.subheadline)
+                                    Text(tr(v.about)).font(.subheadline)
                                 }
                                 Spacer()
                                 if chosen { Image(systemName: "checkmark").accessibilityHidden(true) }

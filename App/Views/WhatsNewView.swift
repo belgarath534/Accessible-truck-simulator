@@ -14,6 +14,7 @@ enum Changelog {
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
         Version(number: "1.5.1", title: "Places and Playlists", items: [
+            "Türkçe: the whole game in Turkish, menus, driving and the tutorial, spoken with a Turkish voice. It follows your iPhone's language, or choose it for Truck Sim alone in Settings, Language, Change Language. Thanks for the idea!",
             "Places along the road: drive past schools, a college, the hospital, the library, parks, farms, orchards and a lake. The game tells you which side they're on as you pass, and school zones remind you to watch for kids. Turn it off in Settings, Places along the road. Thanks for the idea!",
             "Spotify on the truck radio: in Settings, Truck radio, choose Spotify or another music app, start your playlist, and it keeps playing under the engine while you drive. Thanks for the idea!",
             "What's around me (three-finger swipe down) now tells you about the next toll booth and the speed to slow to, the next truck stop, and the next place along the road. Thanks for the idea!",

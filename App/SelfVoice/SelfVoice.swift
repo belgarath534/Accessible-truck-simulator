@@ -1,5 +1,6 @@
 import AVFoundation
 import UIKit
+import SimCore
 
 /// Self-voiced mode: the whole game without VoiceOver. A see-through layer on top of the app listens
 /// to VoiceOver-style gestures and speaks what's on screen with the game's own voice:
@@ -90,7 +91,7 @@ final class SelfVoice: NSObject {
 
     /// Says something: through the self-voice when it's on, otherwise to VoiceOver.
     static func announce(_ text: String) {
-        if shared.isActive { shared.speaker.say(text) } else { UIAccessibility.post(notification: .announcement, argument: text) }
+        if shared.isActive { shared.speaker.say(text) } else { UIAccessibility.post(notification: .announcement, argument: Announcer.voiceOverText(tr(text))) }
     }
 
     private func update() {
@@ -573,10 +574,12 @@ final class SelfVoiceSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     func say(_ text: String, interrupt: Bool = true) {
-        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // In the player's language (1.5.1: Turkish). The Voice Pack only speaks English, so other languages use
+        // the phone's voice for that language.
+        let clean = tr(text.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !clean.isEmpty else { return }
         duck(true)
-        if VoicePack.shared.speaking {
+        if VoicePack.shared.speaking && !Translator.shared.isTranslating {
             synth.stopSpeaking(at: .immediate)
             LiveVoice.shared.fallback = { [weak self] line in self?.phone(line, interrupt: false) }
             LiveVoice.shared.onIdle = { [weak self] in self?.duck(false) }
@@ -589,7 +592,12 @@ final class SelfVoiceSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     private func phone(_ clean: String, interrupt: Bool) {
         if interrupt { synth.stopSpeaking(at: .immediate) }
         let u = AVSpeechUtterance(string: clean)
-        u.prefersAssistiveTechnologySettings = true
+        if let language = Translator.shared.voiceLanguage, let voice = AVSpeechSynthesisVoice(language: language) {
+            // VoiceOver's voice may be English: use one that speaks the game's language, at VoiceOver's speed.
+            u.voice = voice
+        } else {
+            u.prefersAssistiveTechnologySettings = true
+        }
         synth.speak(u)
     }
 

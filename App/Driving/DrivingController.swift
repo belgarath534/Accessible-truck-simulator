@@ -641,7 +641,7 @@ final class DrivingController: NSObject, ObservableObject {
 
     private func showCaption(_ text: String) {
         guard settings.captions else { return }
-        caption = text
+        caption = tr(text)
         captionToken += 1
         let token = captionToken
         // Long enough to read: about a third of a second per word, at least 4 seconds.

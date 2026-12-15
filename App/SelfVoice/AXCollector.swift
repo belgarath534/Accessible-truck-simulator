@@ -1,4 +1,5 @@
 import UIKit
+import SimCore
 
 /// One thing on screen the self-voiced navigator can land on: a button, a switch, a line of text...
 /// It's the same accessibility element VoiceOver would use, so labels, values and actions match.
@@ -25,7 +26,9 @@ struct AXItem {
         return parts.joined(separator: ", ")
     }
 
-    var role: String? {
+    var role: String? { englishRole.map { tr($0) } }
+
+    private var englishRole: String? {
         if let customRole { return customRole }
         if traits.contains(.adjustable) { return "adjustable" }
         if traits.contains(.header) { return "heading" }

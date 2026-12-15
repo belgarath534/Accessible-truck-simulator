@@ -1,4 +1,5 @@
 import SwiftUI
+import SimCore
 import UIKit
 
 // Self-voiced menus, built in.
@@ -96,7 +97,7 @@ private struct SVScreenModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.svScreen, id)
-            .onAppear { SVRegistry.shared.pushScreen(id, name: name) }
+            .onAppear { SVRegistry.shared.pushScreen(id, name: tr(name)) }
             .onDisappear { SVRegistry.shared.popScreen(id) }
     }
 }
@@ -117,17 +118,19 @@ struct SVItemModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let e = element
-        e.label = label
-        e.value = value
-        e.hint = hint
-        e.role = isEnabled ? role : (role.map { $0 + ", dimmed" } ?? "dimmed")
+        // Read in the player's language (1.5.1: Turkish).
+        e.label = tr(label)
+        e.value = tr(value)
+        e.hint = tr(hint)
+        let role = role.map { tr($0) }
+        e.role = isEnabled ? role : (role.map { $0 + tr(", dimmed") } ?? tr("dimmed"))
         e.svTraits = traits
         e.onActivate = isEnabled ? activate : nil
         e.onIncrement = isEnabled ? increment : nil
         e.onDecrement = isEnabled ? decrement : nil
         let screen = screen
         return content
-            .accessibilityHint(hint)
+            .accessibilityHint(tr(hint))
             // Called with the first frame too, and again whenever it moves (scrolling).
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { e.frameInWindow = $0 }
             .onAppear { SVRegistry.shared.add(e, screen: screen) }

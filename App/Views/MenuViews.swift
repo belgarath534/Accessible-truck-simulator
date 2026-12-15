@@ -84,7 +84,7 @@ struct MainMenuView: View {
     /// A big main-menu link, read the same by VoiceOver and the self-voice.
     private func menuLink(_ page: MenuPage, _ hint: String) -> some View {
         NavigationLink(value: page) {
-            Text(page.title).font(.title2)
+            Text(tr(page.title)).font(.title2)
         }
         .svLink(page.title, hint: hint) { path.append(page) }
     }
@@ -105,7 +105,7 @@ struct MainMenuView: View {
                 Text(company).font(.headline).accessibilityAddTraits(.isHeader)
                     .svHeader(company)
             }
-            Text(drivingLine)
+            Text(tr(drivingLine))
                 .svText(drivingLine)
         }
     }
@@ -232,7 +232,7 @@ struct MainMenuView: View {
                                                        set: { if !$0 { career.justUnlocked = [] } })) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(career.justUnlocked.map { "\($0.title): \($0.detail)" }.joined(separator: "\n"))
+            Text(career.justUnlocked.map { tr($0.title) + ": " + tr($0.detail) }.joined(separator: "\n"))
         }
         .alert("Start a new drive?", isPresented: Binding(get: { replacingSaved != nil },
                                                           set: { if !$0 { replacingSaved = nil } })) {
@@ -344,12 +344,12 @@ struct JobBoardView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("\(StoryMission.withID(job.storyID).map { "Story: \($0.title). " } ?? "")\(job.contractID != nil ? "Contract: " : "")\(job.cargo.name): \(Phrases.money(job.pay))").font(.headline)
-                            Text(phrases.job(job)).font(.subheadline)
-                            Text(fuelText(job)).font(.subheadline)
+                            Text(tr(phrases.job(job))).font(.subheadline)
+                            Text(tr(fuelText(job))).font(.subheadline)
                         }
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(phrases.job(job) + " " + fuelText(job))
+                    .accessibilityLabel(tr(phrases.job(job) + " " + fuelText(job)))
                     .svButton(phrases.job(job) + " " + fuelText(job), hint: "Starts this delivery.") { start(job) }
                 }
             } header: {
@@ -562,6 +562,14 @@ struct SettingsView: View {
                 SVText(Self.musicFooter)
             }
             Section {
+                SVText("Game language: \(GameLanguage.name)")
+                SVButton("Change Language", hint: "Opens the iPhone Settings for this game, where you can choose English or Türkçe.") {
+                    GameLanguage.openSettings()
+                }
+            } header: {
+                SVHeader("Language")
+            }
+            Section {
                 SVPicker("Units", selection: $settings.units, options: [(.metric, "Metric"), (.imperial, "Imperial")])
             } header: {
                 SVHeader("Units")
@@ -713,7 +721,7 @@ struct GarageView: View {
                     let title = truck.price == 0 ? truck.name : "\(truck.name), \(Phrases.money(truck.price))"
                     HStack(spacing: 6) {
                         Text(truck.kind.icon).accessibilityHidden(true)
-                        Text(career.state.nickname(for: truck).map { "\($0): \(title)" } ?? title)
+                        Text(career.state.nickname(for: truck).map { "\($0): \(tr(title))" } ?? tr(title))
                     }
                     .svHeader(career.state.nickname(for: truck).map { "\($0): \(title)" } ?? title)
                 }
@@ -741,7 +749,7 @@ struct GarageView: View {
                 } label: {
                     VStack(spacing: 4) {
                         Image(systemName: t.symbol).font(.title2)
-                        Text(t.title).font(.caption.weight(on ? .bold : .regular))
+                        Text(tr(t.title)).font(.caption.weight(on ? .bold : .regular))
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)

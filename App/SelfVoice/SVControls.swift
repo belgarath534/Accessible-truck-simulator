@@ -1,4 +1,5 @@
 import SwiftUI
+import SimCore
 import UIKit
 
 // Ready-made self-voiced controls. Each looks and works exactly like the SwiftUI control it wraps (for touch,
@@ -8,14 +9,14 @@ import UIKit
 struct SVText: View {
     let text: String
     var customFont: Font? = nil
-    init(_ text: String, font: Font? = nil) { self.text = text; self.customFont = font }
+    init(_ text: String, font: Font? = nil) { self.text = tr(text); self.customFont = font }
     var body: some View { Text(text).optionalFont(customFont).svText(text) }
 }
 
 /// A section heading (use in a Section's header).
 struct SVHeader: View {
     let text: String
-    init(_ text: String) { self.text = text }
+    init(_ text: String) { self.text = tr(text) }
     var body: some View { Text(text).accessibilityAddTraits(.isHeader).svHeader(text) }
 }
 
@@ -28,7 +29,7 @@ struct SVButton: View {
     let action: () -> Void
 
     init(_ title: String, role: ButtonRole? = nil, hint: String = "", font: Font? = nil, action: @escaping () -> Void) {
-        self.title = title; self.role = role; self.hint = hint; self.customFont = font; self.action = action
+        self.title = tr(title); self.role = role; self.hint = tr(hint); self.customFont = font; self.action = action
     }
 
     var body: some View {
@@ -44,7 +45,7 @@ struct SVToggle: View {
     var customFont: Font? = nil
 
     init(_ title: String, isOn: Binding<Bool>, hint: String = "", font: Font? = nil) {
-        self.title = title; _isOn = isOn; self.hint = hint; self.customFont = font
+        self.title = tr(title); _isOn = isOn; self.hint = tr(hint); self.customFont = font
     }
 
     var body: some View {
@@ -60,7 +61,7 @@ struct SVPicker<T: Hashable>: View {
     var hint: String = ""
 
     init(_ title: String, selection: Binding<T>, options: [(T, String)], hint: String = "") {
-        self.title = title; _selection = selection; self.options = options; self.hint = hint
+        self.title = tr(title); _selection = selection; self.options = options.map { ($0.0, tr($0.1)) }; self.hint = tr(hint)
     }
 
     var body: some View {
@@ -78,7 +79,7 @@ struct SVSlider: View {
     var hint: String = ""
 
     init(_ title: String, value: Binding<Double>, hint: String = "") {
-        self.title = title; _value = value; self.hint = hint
+        self.title = tr(title); _value = value; self.hint = tr(hint)
     }
 
     var body: some View {
@@ -101,7 +102,7 @@ struct SVStepper: View {
     var hint: String = ""
 
     var body: some View {
-        Stepper(label, value: $value, in: range, step: step)
+        Stepper(tr(label), value: $value, in: range, step: step)
             .svAdjustable(label, value: "", hint: hint,
                           up: { value = min(range.upperBound, value + step) },
                           down: { value = max(range.lowerBound, value - step) })
@@ -122,7 +123,7 @@ struct SVTextField: View {
     }
 
     var body: some View {
-        TextField(title, text: $text, prompt: prompt.isEmpty ? nil : Text(prompt), axis: axis)
+        TextField(tr(title), text: $text, prompt: prompt.isEmpty ? nil : Text(tr(prompt)), axis: axis)
             .focused($focused)
             .modifier(SVItemModifier(label: title, value: text.isEmpty ? "empty" : text, hint: "Double tap to type.",
                                            role: "text field", traits: [],
@@ -152,7 +153,7 @@ struct SVNavLink<Destination: View>: View {
 
     var body: some View {
         let route = route
-        NavigationLink(value: route) { Text(title).optionalFont(customFont) }
+        NavigationLink(value: route) { Text(tr(title)).optionalFont(customFont) }
             .svLink(title, hint: hint) { push?(route) }
     }
 }

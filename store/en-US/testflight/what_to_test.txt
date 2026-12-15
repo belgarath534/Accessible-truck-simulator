@@ -7,5 +7,6 @@ New:
 - Truck stop store: stop at a truck stop and one-finger double tap (works with VoiceOver too, and after the tank is full).
 - Cedar Falls is quieter, and Settings has a Town and background sounds slider.
 - Controller: with the automatic gearbox, click the left stick for cruise control.
+- Turkish (Türkçe): set your iPhone to Turkish, or Settings in the game, Language, Change Language, and pick Türkçe for Truck Sim. Menus, driving and the tutorial are in Turkish with a Turkish voice. The Voice Pack stays English-only.
 
 Tell us if the places talk too much or too little, and whether Spotify keeps playing through a whole drive.
