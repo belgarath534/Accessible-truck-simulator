@@ -78,7 +78,7 @@ final class HardwareInput {
     }
 
     /// Spoken by the slash key (and shown in How to Drive).
-    static let keyHelp = "Keys: Up or W to accelerate, Down or S to brake, Left and Right or A and D to steer. Left and right bracket for the turn signals, Backspace cancels the signal. N starts or stops the engine. C or Space for cruise control, equals and minus for 10 faster or slower. 4 switches four-wheel drive on the Pickup and Four-Wheeler. I reads the dashboard, G the road ahead, E what's around me. H horn. X and Z shift up and down with the manual gearbox. K skips docking. R radio on or off, comma and period change the song. Escape pauses. Slash repeats this list."
+    static let keyHelp = "Keys: Up or W to accelerate, Down or S to brake, Left and Right or A and D to steer. Left and right bracket for the turn signals, Backspace cancels the signal. N starts or stops the engine. C or Space for cruise control, equals and minus for 10 faster or slower. 4 switches four-wheel drive on the Pickup, SUV and Four-Wheeler. I reads the dashboard, G the road ahead, E what's around me. H horn. X and Z shift up and down with the manual gearbox. K skips docking. R radio on or off, comma and period change the song. Escape pauses. Slash repeats this list."
 
     private func attach(_ controller: GCController) {
         guard let pad = controller.extendedGamepad else { return }

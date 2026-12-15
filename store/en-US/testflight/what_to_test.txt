@@ -13,5 +13,6 @@ New:
 - Truck stop store: stop at a truck stop and try the Go Inside button in the pause menu.
 - Company: each driver is one button now. Open a driver to rename them, change trucks or let them go.
 - GPS (three-finger tap) now mentions weigh stations and toll booths up to 20 km ahead.
+- New in the Garage, Cars and Bikes: Dirt Bike, Cruiser Motorcycle, Sport Bike and an SUV with four-wheel drive.
 
 Tell us if the places talk too much or too little, and whether Spotify keeps playing through a whole drive.

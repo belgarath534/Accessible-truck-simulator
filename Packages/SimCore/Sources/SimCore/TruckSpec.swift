@@ -479,8 +479,8 @@ public extension TruckSpec {
     /// Extra pay for the second trailer's load.
     static let secondTrailerPay = 0.6
 
-    /// Pickups and four-wheelers have a 2WD/4WD switch.
-    public var hasFourWheelDrive: Bool { kind == .pickup || kind == .fourWheeler }
+    /// Pickups, four-wheelers and the SUV have a 2WD/4WD switch.
+    public var hasFourWheelDrive: Bool { kind == .pickup || kind == .fourWheeler || id == "suv" }
     /// Metres from the cab to the back of the last trailer.
     var length: Double { kind.isTruck ? (trailers > 1 ? 26 : 16) : kind.length }
 

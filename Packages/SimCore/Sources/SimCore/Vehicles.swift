@@ -146,8 +146,79 @@ public extension TruckSpec {
         return t
     }()
 
+    /// 1.5.1: a light dirt bike.
+    static let dirtBike: TruckSpec = {
+        var t = light("Dirt Bike", id: "dirt_bike", kind: .motorcycle, price: 3_500,
+                      summary: "A light 250 dirt bike with a buzzing single. Slow on the highway but the cheapest ride in the garage, and at home on dirt trails. Small loads only.")
+        t.massKg = 140
+        t.torqueCurve = [.init(rpm: 1_500, torque: 14), .init(rpm: 5_000, torque: 22), .init(rpm: 8_000, torque: 25),
+                         .init(rpm: 10_000, torque: 21), .init(rpm: 11_000, torque: 18)]
+        t.idleRPM = 1_500; t.maxRPM = 11_000; t.cylinders = 1
+        t.gearRatios = [2.8, 2.0, 1.6, 1.35, 1.15]; t.finalDrive = 7.5
+        t.shiftUpRPM = 9_500; t.shiftDownRPM = 4_000
+        t.wheelRadius = 0.3; t.maxBrakeDecel = 7.5; t.dragArea = 0.6; t.tractionLimitAccel = 7.0
+        t.rollingResistance = 0.018
+        t.wheelbase = 1.45; t.steeringLatAccel = 7.0; t.steerRate = 1.4
+        t.fuelCapacityLiters = 8; t.speedLimiter = 120 / 3.6
+        t.sound = EngineSound(pitch: 2.8, roughness: 0.7, turbo: 0, bark: 0.4, lope: 0.2)
+        return t
+    }()
+
+    /// 1.5.1: a big, slow-revving cruiser.
+    static let cruiser: TruckSpec = {
+        var t = light("Cruiser Motorcycle", id: "cruiser", kind: .motorcycle, price: 12_000,
+                      summary: "A heavy cruiser with a big, lumpy V-twin that you feel in your chest. Relaxed and torquey rather than fast. Documents and parcels.")
+        t.massKg = 380
+        t.torqueCurve = [.init(rpm: 900, torque: 110), .init(rpm: 2_500, torque: 155), .init(rpm: 3_500, torque: 160),
+                         .init(rpm: 5_000, torque: 130), .init(rpm: 5_500, torque: 115)]
+        t.idleRPM = 900; t.maxRPM = 5_500; t.cylinders = 2
+        t.gearRatios = [3.0, 2.0, 1.5, 1.25, 1.05, 0.9]; t.finalDrive = 3.2
+        t.shiftUpRPM = 4_200; t.shiftDownRPM = 1_600
+        t.wheelRadius = 0.33; t.maxBrakeDecel = 8.0; t.dragArea = 0.7; t.tractionLimitAccel = 7.0
+        t.rollingResistance = 0.015
+        t.wheelbase = 1.7; t.steeringLatAccel = 7.0; t.steerRate = 1.1
+        t.fuelCapacityLiters = 19; t.speedLimiter = 170 / 3.6
+        t.sound = EngineSound(pitch: 0.9, roughness: 0.55, turbo: 0, bark: 0.7, lope: 0.9)
+        return t
+    }()
+
+    /// 1.5.1: a screaming four-cylinder sport bike.
+    static let sportBike: TruckSpec = {
+        var t = light("Sport Bike", id: "sport_bike", kind: .motorcycle, price: 18_000,
+                      summary: "A race-bred sport bike with a four-cylinder that screams to 14,000. Brutally quick, with race brakes. Mind the police. Documents and parcels.")
+        t.massKg = 260
+        t.torqueCurve = [.init(rpm: 1_400, torque: 50), .init(rpm: 6_000, torque: 95), .init(rpm: 10_500, torque: 115),
+                         .init(rpm: 13_000, torque: 105), .init(rpm: 14_000, torque: 95)]
+        t.idleRPM = 1_400; t.maxRPM = 14_000; t.cylinders = 4
+        t.gearRatios = [2.6, 1.95, 1.6, 1.35, 1.15, 0.95]; t.finalDrive = 5.9
+        t.shiftUpRPM = 12_500; t.shiftDownRPM = 5_000
+        t.wheelRadius = 0.31; t.maxBrakeDecel = 9.5; t.dragArea = 0.4; t.tractionLimitAccel = 8.0
+        t.rollingResistance = 0.014
+        t.wheelbase = 1.4; t.steeringLatAccel = 9.0; t.steerRate = 1.4
+        t.fuelCapacityLiters = 17; t.speedLimiter = 270 / 3.6
+        t.sound = EngineSound(pitch: 2.0, roughness: 0.3, turbo: 0, bark: 0.6, lope: 0)
+        return t
+    }()
+
+    /// 1.5.1: an SUV with four-wheel drive.
+    static let suv: TruckSpec = {
+        var t = light("SUV", id: "suv", kind: .car, price: 15_000,
+                      summary: "A roomy SUV with a smooth V6 and a four-wheel drive switch for dirt, rain and snow. Heavier than a car, so brake early. Courier jobs.")
+        t.massKg = 2_100
+        t.torqueCurve = [.init(rpm: 750, torque: 220), .init(rpm: 2_500, torque: 330), .init(rpm: 4_000, torque: 360),
+                         .init(rpm: 5_800, torque: 310), .init(rpm: 6_500, torque: 260)]
+        t.idleRPM = 750; t.maxRPM = 6_500; t.cylinders = 6
+        t.gearRatios = [4.0, 2.4, 1.6, 1.2, 1.0, 0.8, 0.68]; t.finalDrive = 3.5
+        t.shiftUpRPM = 5_000; t.shiftDownRPM = 1_500
+        t.wheelRadius = 0.38; t.maxBrakeDecel = 7.5; t.dragArea = 0.95; t.tractionLimitAccel = 6.0
+        t.wheelbase = 2.9; t.steeringLatAccel = 6.0
+        t.fuelCapacityLiters = 75; t.speedLimiter = 180 / 3.6
+        t.sound = EngineSound(pitch: 1.35, roughness: 0.15, turbo: 0.2, bark: 0.25, lope: 0.1)
+        return t
+    }()
+
     /// The vehicles that aren't trucks, cheapest first.
-    static let vehicles: [TruckSpec] = [.fourWheeler, .familyCar, .motorcycle, .pickup, .sportsCar]
+    static let vehicles: [TruckSpec] = [.dirtBike, .fourWheeler, .familyCar, .motorcycle, .pickup, .cruiser, .suv, .sportBike, .sportsCar]
 
     /// What a truck runs: tow calls, freight, or courier jobs (each vehicle its own: taxi fares, pickup loads).
     var jobClass: String { isTowTruck ? "tow" : kind.isTruck ? "freight" : "courier-" + kind.rawValue }

@@ -449,7 +449,7 @@ struct ControlsHelpView: View {
                 SVText("Fuel at truck stops costs less than filling up at your yard in the Garage. Fuel and tow costs come off your pay.")
             }
             SVSection("Four-wheel drive") {
-                SVText("The Pickup and the Four-Wheeler have four-wheel drive. Switch it in the pause menu, or press 4 on a keyboard. In two-wheel drive the wheels can spin on dirt trails and in rain and snow. Four-wheel drive grips much better there, but it uses 15 percent more fuel and tops out at 100 kilometers or 62 miles per hour.")
+                SVText("The Pickup, the SUV and the Four-Wheeler have four-wheel drive. Switch it in the pause menu, or press 4 on a keyboard. In two-wheel drive the wheels can spin on dirt trails and in rain and snow. Four-wheel drive grips much better there, but it uses 15 percent more fuel and tops out at 100 kilometers or 62 miles per hour.")
             }
             SVSection("Keyboard and controller") {
                 SVText(HardwareInput.keyHelp)

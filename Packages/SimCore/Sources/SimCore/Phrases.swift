@@ -456,7 +456,7 @@ public struct Phrases {
            : "Two-wheel drive. Better on fuel, but the wheels can spin on dirt, rain and snow."
     }
 
-    public let noFourWheelDrive = "Only the Pickup and the Four-Wheeler have four-wheel drive."
+    public let noFourWheelDrive = "Only the Pickup, the SUV and the Four-Wheeler have four-wheel drive."
 
     public func onShoulder(_ side: Side) -> String {
         "On the \(side.rawValue) shoulder. Steer \(side == .left ? "right" : "left") to get back on the road."
