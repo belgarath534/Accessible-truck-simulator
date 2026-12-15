@@ -448,6 +448,9 @@ struct ControlsHelpView: View {
                 SVText("You're warned at a quarter tank and at 10 percent. If you run out, a tow truck takes you to the next truck stop for $150 and puts in a quarter tank. That costs 2 minutes too. The Job Board tells you if you have enough fuel for each job.")
                 SVText("Fuel at truck stops costs less than filling up at your yard in the Garage. Fuel and tow costs come off your pay.")
             }
+            SVSection("Four-wheel drive") {
+                SVText("The Pickup and the Four-Wheeler have four-wheel drive. Switch it in the pause menu, or press 4 on a keyboard. In two-wheel drive the wheels can spin on dirt trails and in rain and snow. Four-wheel drive grips much better there, but it uses 15 percent more fuel and tops out at 100 kilometers or 62 miles per hour.")
+            }
             SVSection("Keyboard and controller") {
                 SVText(HardwareInput.keyHelp)
                 SVText("In the menus: Command R continues a saved drive, Command F starts Free Drive, Command P a Practice Drive. Return resumes from the pause menu. On the results, Command R drives again and Escape goes to the main menu. With VoiceOver, its keyboard commands work everywhere; without it, turn on Full Keyboard Access in your iPhone's Accessibility settings to move through the menus with Tab and the arrow keys.")

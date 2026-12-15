@@ -74,6 +74,8 @@ final class TranslatorTests: XCTestCase {
                       p.brakesHot, p.runawayRampAhead(600), p.changedLane(toLeft: true, oncoming: true),
                       p.wrongSideOfRoad, p.vehicleAhead(distance: 200, speed: 15, kind: .pickup), p.tooClose,
                       p.policeChase(speed: 30, limit: 22), p.speedingTicket(speed: 30, limit: 22, fine: 300),
+                      p.policePursuit(900), p.pursuitFine(1_050), p.fledPolice(1_200), p.lostPolice,
+                      p.fourWheelDrive(true), p.fourWheelDrive(false), p.noFourWheelDrive,
                       p.onShoulder(.right), p.enteredTown("Ridgeport", speedLimit: 14), p.leftTown("Ridgeport", speedLimit: 22),
                       p.duration(75), p.duration(3_700), p.timeLeft(90)]
             let s = DrivingSession()

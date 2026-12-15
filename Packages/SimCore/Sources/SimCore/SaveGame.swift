@@ -17,6 +17,8 @@ public struct DriveSnapshot: Codable, Equatable, Sendable {
     public var route: [DirectedEdge]
     public var lastTown: String?
     public var targetLane: Double
+    /// Four-wheel drive engaged (pickup and four-wheeler). Optional so older saves still load.
+    public var fourWheelDrive: Bool?
 }
 
 /// What kind of drive was saved, with the job for a delivery.

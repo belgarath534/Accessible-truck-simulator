@@ -82,6 +82,7 @@
 "Beat Robo Rick in a street race." = "Bir sokak yarışında Robo Rick'i yen.";
 "Beep volume" = "Bip ses düzeyi";
 "Better drivers cost more to hire but deliver faster. You still earn the most by driving yourself." = "Daha iyi şoförleri işe almak daha pahalıdır ama daha hızlı teslim ederler. Yine de en çok kendin sürerek kazanırsın.";
+"Better on fuel. Resumes driving." = "Yakıtta daha iyi. Sürüşe devam eder.";
 "Big Bertha, your Road King" = "Big Bertha, senin Road King'in";
 "Big Money" = "Büyük Para";
 "Big Rig Radio (the game's songs)" = "Big Rig Radyo (oyunun şarkıları)";
@@ -297,6 +298,8 @@
 "Food and drinks at truck stops" = "Mola yerlerinde yiyecek ve içecek";
 "Four-Wheeler" = "ATV";
 "Four-finger swipe left or right" = "Dört parmakla sola veya sağa kaydırma";
+"Four-wheel drive" = "Dört çeker";
+"Four-wheel drive: the Pickup and the Four-Wheeler can switch between two- and four-wheel drive in the pause menu (or 4 on a keyboard). Four-wheel drive grips better on dirt, rain and snow, but uses more fuel. Thanks for the idea!" = "Dört çeker: Kamyonet ve ATV, duraklatma menüsünden (veya klavyede 4 ile) iki çeker ve dört çeker arasında geçiş yapabilir. Dört çeker toprakta, yağmurda ve karda daha iyi tutunur, ama daha fazla yakıt kullanır. Fikir için teşekkürler!";
 "Fragile: crashes damage this load badly." = "Kırılacak: kazalar bu yüke ciddi zarar verir.";
 "Free Drive" = "Serbest Sürüş";
 "Free Drive pays a little for every kilometer. Pause and choose End Drive and Get Paid, or Quit to Main Menu, which also pays. Each crash costs a repair fee." = "Serbest Sürüş her kilometre için biraz öder. Duraklat ve Sürüşü Bitir ve Ödeme Al'ı veya yine ödeme yapan Ana Menüye Çık'ı seç. Her kaza bir onarım ücretine mal olur.";
@@ -409,7 +412,7 @@
 "Keyboard" = "Klavye";
 "Keyboard and controller" = "Klavye ve kontrolcü";
 "Keyboard closed." = "Klavye kapandı.";
-"Keys: Up or W to accelerate, Down or S to brake, Left and Right or A and D to steer. Left and right bracket for the turn signals, Backspace cancels the signal. N starts or stops the engine. C or Space for cruise control, equals and minus for 10 faster or slower. I reads the dashboard, G the road ahead, E what's around me. H horn. X and Z shift up and down with the manual gearbox. K skips docking. R radio on or off, comma and period change the song. Escape pauses. Slash repeats this list." = "Tuşlar: hızlanmak için Yukarı veya W, fren için Aşağı veya S, direksiyon için Sol ve Sağ veya A ve D. Sinyaller için sol ve sağ köşeli parantez, Geri Silme sinyali iptal eder. N motoru çalıştırır veya durdurur. Hız sabitleyici için C veya Boşluk, 10 daha hızlı veya yavaş için eşittir ve eksi. I göstergeleri okur, G ilerideki yolu, E çevremde ne var. H korna. Manuel viteste X ve Z vites büyütür ve küçültür. K yanaşmayı atlar. R radyoyu açar veya kapatır, virgül ve nokta şarkı değiştirir. Escape duraklatır. Eğik çizgi bu listeyi tekrarlar.";
+"Keys: Up or W to accelerate, Down or S to brake, Left and Right or A and D to steer. Left and right bracket for the turn signals, Backspace cancels the signal. N starts or stops the engine. C or Space for cruise control, equals and minus for 10 faster or slower. 4 switches four-wheel drive on the Pickup and Four-Wheeler. I reads the dashboard, G the road ahead, E what's around me. H horn. X and Z shift up and down with the manual gearbox. K skips docking. R radio on or off, comma and period change the song. Escape pauses. Slash repeats this list." = "Tuşlar: hızlanmak için Yukarı veya W, fren için Aşağı veya S, direksiyon için Sol ve Sağ veya A ve D. Sinyaller için sol ve sağ köşeli parantez, Geri Silme sinyali iptal eder. N motoru çalıştırır veya durdurur. Hız sabitleyici için C veya Boşluk, 10 daha hızlı veya yavaş için eşittir ve eksi. 4, Kamyonet ve ATV'de dört çeker modunu değiştirir. I göstergeleri okur, G ilerideki yolu, E çevremde ne var. H korna. Manuel viteste X ve Z vites büyütür ve küçültür. K yanaşmayı atlar. R radyoyu açar veya kapatır, virgül ve nokta şarkı değiştirir. Escape duraklatır. Eğik çizgi bu listeyi tekrarlar.";
 "Kilometers" = "Kilometre";
 "King of the Road" = "Yolların Kralı";
 "Kokoro-82M by hexgrad, Apache 2.0 license, run with ONNX Runtime by Microsoft (MIT). Pronunciation by MisakiSwift (Apache 2.0) and MLX by Apple (MIT)." = "hexgrad'ın Kokoro-82M modeli, Apache 2.0 lisansı, Microsoft'un ONNX Runtime'ı (MIT) ile çalışır. Telaffuz MisakiSwift (Apache 2.0) ve Apple'ın MLX'i (MIT) ile.";
@@ -464,6 +467,7 @@
 "Miller's apple orchard" = "Miller'ın elma bahçesi";
 "Money Earned" = "Kazanılan Para";
 "Money and jobs" = "Para ve işler";
+"More grip on dirt, rain and snow, but more fuel and a lower top speed. Resumes driving." = "Toprakta, yağmurda ve karda daha fazla tutuş, ama daha fazla yakıt ve daha düşük azami hız. Sürüşe devam eder.";
 "Motorcycle" = "Motosiklet";
 "Moving boxes" = "Taşınma kutuları";
 "Mr. Patel" = "Bay Patel";
@@ -538,6 +542,7 @@
 "One-finger tap" = "Tek parmakla dokunma";
 "Online Race" = "Çevrim İçi Yarış";
 "Online races need Game Center. Sign in to Game Center in the Settings app, then try again. You can race the practice bot without it." = "Çevrim içi yarışlar için Game Center gerekir. Ayarlar uygulamasından Game Center'a giriş yap, sonra tekrar dene. Alıştırma botuyla onsuz da yarışabilirsin.";
+"Only the Pickup and the Four-Wheeler have four-wheel drive." = "Yalnızca Kamyonet ve ATV'de dört çeker var.";
 "Open Game Center" = "Game Center'ı Aç";
 "Open Spotify" = "Spotify'ı Aç";
 "Opens the iPhone Settings for this game, where you can choose English or Türkçe." = "Bu oyun için iPhone Ayarları'nı açar; orada English veya Türkçe'yi seçebilirsin.";
@@ -740,6 +745,8 @@
 "Street King" = "Sokakların Kralı";
 "Street Race" = "Sokak Yarışı";
 "Street races are for the sports car and the motorcycle. Buy one in the Garage's Cars and Bikes tab, and drive it." = "Sokak yarışları spor araba ve motosiklet içindir. Garaj'ın Arabalar ve Motorlar sekmesinden bir tane al ve onu sür.";
+"Switch to Four-Wheel Drive" = "Dört Çekere Geç";
+"Switch to Two-Wheel Drive" = "İki Çekere Geç";
 "Tank full" = "Depo dolu";
 "Tap Faster" = "Dokunarak Hızlan";
 "Tap twice with three fingers to start the engine." = "Motoru çalıştırmak için üç parmakla iki kez dokun.";
@@ -760,6 +767,7 @@
 "The Job Board offers three deliveries. Each one tells you the cargo, distance, pay, time limit and weight. Drive to the drop-off and stop there to deliver." = "İş Panosu üç teslimat sunar. Her biri yükü, mesafeyi, ödemeyi, süre sınırını ve ağırlığı söyler. Teslimat noktasına sür ve teslim etmek için orada dur.";
 "The Legend's Load" = "Efsanenin Yükü";
 "The Medicine Run" = "İlaç Seferi";
+"The Pickup and the Four-Wheeler have four-wheel drive. Switch it in the pause menu, or press 4 on a keyboard. In two-wheel drive the wheels can spin on dirt trails and in rain and snow. Four-wheel drive grips much better there, but it uses 15 percent more fuel and tops out at 100 kilometers or 62 miles per hour." = "Kamyonet ve ATV'de dört çeker var. Duraklatma menüsünden ya da klavyede 4 ile değiştir. İki çekerde tekerlekler toprak yollarda, yağmurda ve karda patinaj yapabilir. Dört çeker orada çok daha iyi tutunur, ama yüzde 15 daha fazla yakıt yakar ve en fazla saatte 100 kilometre veya 62 mil gider.";
 "The Voice Pack needs an iPhone or iPad." = "Ses Paketi için bir iPhone veya iPad gerekir.";
 "The big rig. Much more power, stronger brakes and a bigger fuel tank, even with heavy loads. Deep V8 rumble with a loud turbo whistle." = "Büyük tır. Ağır yüklerde bile çok daha fazla güç, daha güçlü frenler ve daha büyük yakıt deposu. Yüksek turbo ıslığıyla derin bir V8 gürlemesi.";
 "The classic truck air horn. Comes with every truck." = "Klasik kamyon havalı kornası. Her kamyonla gelir.";
@@ -872,6 +880,7 @@
 "Two-finger swipe left or right" = "İki parmakla sola veya sağa kaydırma";
 "Two-finger swipe up" = "İki parmakla yukarı kaydırma";
 "Two-finger tap" = "İki parmakla dokunma";
+"Two-wheel drive. Better on fuel, but the wheels can spin on dirt, rain and snow." = "İki çeker. Yakıtta daha iyi, ama tekerlekler toprakta, yağmurda ve karda patinaj yapabilir.";
 "Türkçe: the whole game in Turkish, menus, driving and the tutorial, spoken with a Turkish voice. It follows your iPhone's language, or choose it for Truck Sim alone in Settings, Language, Change Language. Thanks for the idea!" = "Türkçe: oyunun tamamı Türkçe; menüler, sürüş ve eğitim, Türkçe bir sesle. iPhone'unun dilini izler ya da yalnızca Truck Sim için Ayarlar, Dil, Dili Değiştir'den seç. Fikir için teşekkürler!";
 "Units" = "Birimler";
 "Untitled" = "Adsız";

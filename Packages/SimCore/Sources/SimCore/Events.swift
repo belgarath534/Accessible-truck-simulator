@@ -44,6 +44,8 @@ public enum DrivingAction: Equatable, Sendable {
     case skipDocking
     /// Cruise control on or off: hold the current speed (handled by the app, see CruiseControl).
     case toggleCruise
+    /// Pickup and four-wheeler: switch between two- and four-wheel drive.
+    case toggleFourWheelDrive
     // Radio (handled by the app, not the simulation).
     case toggleRadio
     case nextSong
@@ -135,6 +137,10 @@ public enum SimEvent: Equatable, Sendable {
     case pursuitFine(fine: Int)
     /// You got away.
     case lostPolice
+    /// Switched to four-wheel drive (true) or two-wheel drive (false).
+    case fourWheelDrive(Bool)
+    /// This vehicle has no four-wheel drive.
+    case noFourWheelDrive
     /// A thunderclap (storms).
     case thunder
     // Living world

@@ -21,6 +21,7 @@ enum Changelog {
             "Fixed: the truck stop store. A one-finger double tap now goes inside whenever you're stopped at a truck stop, even after the tank is full, and it works with VoiceOver on too. Thanks for reporting it!",
             "Quieter Cedar Falls: the sawmill no longer sounds like a hundred saw blades, and Settings has a new Town and background sounds slider for every town's sounds. Thanks to Thomas!",
             "Police chases: if you don't pull over for the siren, the police chase you. Stop to give up, or keep driving and the fine grows every kilometer. Lose them and you pay nothing, but crash and the fine doubles. Thanks for the idea!",
+            "Four-wheel drive: the Pickup and the Four-Wheeler can switch between two- and four-wheel drive in the pause menu (or 4 on a keyboard). Four-wheel drive grips better on dirt, rain and snow, but uses more fuel. Thanks for the idea!",
             "Controller cruise control: with the automatic gearbox, click the left stick to set or cancel cruise control. Thanks for the idea!",
         ]),
         Version(number: "1.5", title: "Cars, Bikes and More", items: [

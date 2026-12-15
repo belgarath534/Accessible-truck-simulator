@@ -449,6 +449,15 @@ public struct Phrases {
 
     public let lostPolice = "You lost the police! No fine this time."
 
+    // MARK: Four-wheel drive
+
+    public func fourWheelDrive(_ on: Bool) -> String {
+        on ? "Four-wheel drive. More grip on dirt, rain and snow, but it uses more fuel and tops out at \(units.speed(DrivingSession.fourWDSpeed)) \(units.speedUnitSpoken)."
+           : "Two-wheel drive. Better on fuel, but the wheels can spin on dirt, rain and snow."
+    }
+
+    public let noFourWheelDrive = "Only the Pickup and the Four-Wheeler have four-wheel drive."
+
     public func onShoulder(_ side: Side) -> String {
         "On the \(side.rawValue) shoulder. Steer \(side == .left ? "right" : "left") to get back on the road."
     }

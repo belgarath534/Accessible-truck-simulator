@@ -283,7 +283,7 @@ public final class DrivingSession {
                              odometer: truck.odometer, fuelLiters: truck.fuelLiters, engineTempC: truck.engineTempC,
                              time: time, signal: side, stats: stats, weather: weather,
                              edge: navigator?.edge, route: navigator?.route ?? [], lastTown: navigator?.lastTown,
-                             targetLane: targetLane)
+                             targetLane: targetLane, fourWheelDrive: fourWheelDrive)
     }
 
     /// Picks up a saved drive: same place, fuel, trip so far and weather, with the truck stopped and the engine off.
@@ -305,6 +305,7 @@ public final class DrivingSession {
         stats = s.stats
         weather = s.weather
         targetLane = s.targetLane
+        fourWheelDrive = s.fourWheelDrive ?? false
         inLeftLane = truck.lateralOffset < DrivingSession.centerLine
         // Don't repeat announcements for what's already behind you.
         if let r = remaining {
@@ -384,6 +385,10 @@ public final class DrivingSession {
             var events: [SimEvent] = []
             finishDocking(.skipped, events: &events)
             return events
+        case .toggleFourWheelDrive:
+            guard spec.hasFourWheelDrive else { return [.noFourWheelDrive] }
+            fourWheelDrive.toggle()
+            return [.fourWheelDrive(fourWheelDrive)]
         case .pause, .toggleRadio, .nextSong, .previousSong, .toggleCruise:
             return []
         }
@@ -421,8 +426,27 @@ public final class DrivingSession {
     /// Snow chains are on (snow only): better grip and braking, but a 50 km/h top speed. Set before driving.
     public var chainsOn = false
     var chainsWork: Bool { chainsOn && weather == .snow }
-    /// Grip and braking for today's road, with chains.
-    var roadGrip: Double { (chainsWork ? DrivingSession.chainsGrip : weather.grip) * (road.dirt ? DrivingSession.dirtGrip : 1) }
+    /// Pickup and four-wheeler: four-wheel drive is engaged. Better grip on dirt, rain and snow;
+    /// uses more fuel and tops out at `fourWDSpeed`.
+    public var fourWheelDrive = false
+    var fourWDWorks: Bool { fourWheelDrive && spec.hasFourWheelDrive }
+    public static let fourWDSpeed = 100 / 3.6
+    public static let fourWDFuel = 1.15
+    /// Four-wheel drive's extra pull, and grip on dirt.
+    public static let fourWDTraction = 1.4
+    public static let fourWDDirtGrip = 0.95
+    /// Grip and braking for today's road, with chains or four-wheel drive.
+    var roadGrip: Double {
+        var g = chainsWork ? DrivingSession.chainsGrip : weather.grip
+        if fourWDWorks { g += (1 - g) / 2 }
+        let dirt = fourWDWorks ? DrivingSession.fourWDDirtGrip : DrivingSession.dirtGrip
+        return g * (road.dirt ? dirt : 1)
+    }
+    /// How hard the drive wheels can pull: a 2WD pickup or four-wheeler spins its wheels on wet or dirt roads.
+    var tractionLimit: Double {
+        guard spec.hasFourWheelDrive else { return spec.tractionLimitAccel }
+        return spec.tractionLimitAccel * (fourWheelDrive ? DrivingSession.fourWDTraction : roadGrip)
+    }
     /// Grip on a dirt trail, compared with pavement.
     public static let dirtGrip = 0.8
     /// How much of the tyres' grip the curve is using now (1: at the limit).
@@ -732,6 +756,7 @@ public final class DrivingSession {
         var driveForce = 0.0
         if running && !shifting {
             let governed = (!turbo && truck.speed >= spec.speedLimiter) || (chainsWork && truck.speed >= DrivingSession.chainsSpeed)
+                || (fourWDWorks && truck.speed >= DrivingSession.fourWDSpeed)
             // Manual: at the rev limiter the engine cuts out until you shift up or ease off.
             let limiter = manualGearbox && lockedRPM >= spec.maxRPM * 0.98
             var throttle = governed || limiter ? 0 : input.throttle
@@ -753,7 +778,7 @@ public final class DrivingSession {
             let torque = spec.torque(atRPM: max(truck.rpm, spec.idleRPM)) * throttle
             driveForce = torque * ratio * spec.drivetrainEfficiency / spec.wheelRadius
             if turbo { driveForce = max(driveForce, DrivingSession.turboPowerW * throttle / max(truck.speed, 4)) }
-            driveForce = min(driveForce, mass * spec.tractionLimitAccel)
+            driveForce = min(driveForce, mass * tractionLimit)
             if throttle < 0.05 && truck.speed > 1 {
                 let engineBrake = spec.peakTorque * spec.engineBrakeFraction * (truck.rpm / spec.maxRPM)
                 driveForce -= engineBrake * ratio / spec.wheelRadius
@@ -848,7 +873,7 @@ public final class DrivingSession {
         guard running else { return }
         let powerKW = spec.torque(atRPM: truck.rpm) * truck.engineLoad * truck.rpm * 2 * .pi / 60 / 1000
         let litersPerSecond = (0.0005 + powerKW * 0.252 / 3600) * DrivingSession.fuelGameScale * spec.fuelEfficiency
-            * (turbo ? DrivingSession.turboFuelMultiplier : 1)
+            * (turbo ? DrivingSession.turboFuelMultiplier : 1) * (fourWDWorks ? DrivingSession.fourWDFuel : 1)
         let burned = min(truck.fuelLiters, litersPerSecond * dt)
         truck.fuelLiters -= burned
         stats.fuelUsedLiters += burned
