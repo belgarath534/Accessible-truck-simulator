@@ -17,6 +17,9 @@ enum Changelog {
             "Places along the road: drive past schools, a college, the hospital, the library, parks, farms, orchards and a lake. The game tells you which side they're on as you pass, and school zones remind you to watch for kids. Turn it off in Settings, Places along the road. Thanks for the idea!",
             "Spotify on the truck radio: in Settings, Truck radio, choose Spotify or another music app, start your playlist, and it keeps playing under the engine while you drive. Thanks for the idea!",
             "What's around me (three-finger swipe down) now tells you about the next toll booth and the speed to slow to, the next truck stop, and the next place along the road. Thanks for the idea!",
+            "Fixed: the truck stop store. A one-finger double tap now goes inside whenever you're stopped at a truck stop, even after the tank is full, and it works with VoiceOver on too. Thanks for reporting it!",
+            "Quieter Cedar Falls: the sawmill no longer sounds like a hundred saw blades, and Settings has a new Town and background sounds slider for every town's sounds. Thanks to Thomas!",
+            "Controller cruise control: with the automatic gearbox, click the left stick to set or cancel cruise control. Thanks for the idea!",
         ]),
         Version(number: "1.5", title: "Cars, Bikes and More", items: [
             "Self-voicing: play the whole game with VoiceOver off. Turn on Self-voicing in Settings (or in the welcome setup) and the game reads every menu by itself: swipe right and left to move, double tap to choose, swipe up and down to change a setting, and two-finger swipe left to go back. When paused, a two-finger double tap or two-finger swipe up resumes the drive. Driving works exactly as before. Thanks for the idea!",

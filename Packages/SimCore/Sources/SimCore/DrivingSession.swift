@@ -226,6 +226,14 @@ public final class DrivingSession {
     public var isRefueling: Bool { if case .refueling = truckStopState { return true }; return false }
     /// True after taking a truck stop exit, until leaving the truck stop.
     public var isAtTruckStop: Bool { truckStopState != .driving }
+    /// Stopped at or next to a truck stop, so the store is open: pulled in, filling up, or parked by it after the
+    /// tank is full (filling ends the stop straight away).
+    public var canShop: Bool {
+        guard truck.speed < 0.5 else { return false }
+        return isAtTruckStop || road.truckStopNear(truck.position, within: DrivingSession.storeRange) != nil
+    }
+    /// How close to a truck stop you can be and still walk into its store, metres.
+    public static let storeRange = 400.0
     private var announcedLate = false
 
     public init(spec: TruckSpec = .starter, road: Road = .practiceLoop, goal: TripGoal = .freeDrive,

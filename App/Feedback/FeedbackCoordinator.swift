@@ -70,6 +70,7 @@ final class FeedbackCoordinator {
         audio.state.beepVolume = Float(settings.beepVolume)
         audio.state.radioVoiceVolume = Float(settings.radioVoiceVolume)
         audio.state.weatherVolume = Float(settings.weatherVolume)
+        audio.state.ambienceVolume = Float(settings.ambienceVolume)
         audio.state.laneToneEnabled = settings.laneGuidanceTone
         speech.output = settings.speechOutput
         haptics.enabled = settings.haptics

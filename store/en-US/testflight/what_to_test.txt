@@ -4,5 +4,8 @@ New:
 - Places along the road: schools, a college, hospital, library, parks in each town; farms, an orchard, a lake, a church and a diner on country roads. You hear "On your right: ..." as you pass. Settings, "Places along the road" turns it off.
 - Spotify on the radio: Settings, Truck radio, "Spotify or another music app". Press Open Spotify, start a playlist, come back and drive. The music keeps playing under the game. Change songs in Spotify or with your headphones.
 - Three-finger swipe down (what's around me) now includes the next toll booth with the speed to slow to, the next truck stop, and the next place along the road.
+- Truck stop store: stop at a truck stop and one-finger double tap (works with VoiceOver too, and after the tank is full).
+- Cedar Falls is quieter, and Settings has a Town and background sounds slider.
+- Controller: with the automatic gearbox, click the left stick for cruise control.
 
 Tell us if the places talk too much or too little, and whether Spotify keeps playing through a whole drive.

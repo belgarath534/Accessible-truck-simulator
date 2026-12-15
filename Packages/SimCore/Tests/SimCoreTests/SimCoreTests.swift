@@ -607,6 +607,10 @@ final class FuelTests: XCTestCase {
         XCTAssertEqual(s.truck.fuelLiters, s.spec.fuelCapacityLiters, accuracy: 1)
         XCTAssertEqual(refuel.1, Int((refuel.0 * DrivingSession.truckStopFuelPrice).rounded()))
         XCTAssertEqual(s.stats.fuelCost, refuel.1)
+        // The tank is full and the stop is over, but parked by the pumps the store is still open.
+        XCTAssertFalse(s.isAtTruckStop)
+        XCTAssertTrue(s.canShop)
+        XCTAssertNotEqual(s.buy(StoreItem.menu[0]), "You're not at a truck stop.")
     }
 
     func testTooFastMissesTheExit() {

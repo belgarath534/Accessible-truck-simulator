@@ -83,6 +83,7 @@ final class DrivingController: NSObject, ObservableObject {
             DispatchQueue.main.async { self?.showCaption(line.caption) }
         }
         hardware.onAction = { [weak self] action in self?.perform(action) }
+        hardware.manualGearbox = { [weak self] in self?.session.manualGearbox ?? false }
         hardware.onFaster = { [weak self] in
             guard let self, !self.isPaused, self.finished == nil else { return }
             self.buttonFaster()
@@ -550,7 +551,10 @@ final class DrivingController: NSObject, ObservableObject {
             if gesture == .tap(fingers: 1, count: 2), (tutorial as? Tutorial)?.waitingForEngine == true,
                session.truck.engine == .off { perform(.toggleEngine); continue }
             // At a truck stop, stopped: a one-finger double tap goes inside the store.
-            if gesture == .tap(fingers: 1, count: 2) { openStore(); continue }
+            if gesture == .tap(fingers: 1, count: 2) {
+                if storeIsOpen { openStore() } else if session.truck.engine == .off { perform(.toggleEngine) }
+                continue
+            }
             if let action = GestureMap.action(for: gesture) { perform(action) }
         }
         guard !isPaused, finished == nil else { return }
@@ -596,8 +600,11 @@ final class DrivingController: NSObject, ObservableObject {
 
     // MARK: Truck stop store
 
+    /// Whether a one-finger double tap would go into the store right now.
+    var storeIsOpen: Bool { !isPaused && finished == nil && session.canShop }
+
     func openStore() {
-        guard !isPaused, finished == nil, session.isAtTruckStop, session.truck.speed < 0.5 else { return }
+        guard storeIsOpen else { return }
         pause()
         inStore = true
         feedback.speech.speak("You walk into the truck stop store.", priority: .high)

@@ -22,6 +22,8 @@ final class SynthState {
     var radioVoiceVolume: Float = 0.9
     /// 1.5: rain, wipers, wet tyres and thunder, as a share of the game volume.
     var weatherVolume: Float = 0.5
+    /// Town and background loops, as a share of the game volume.
+    var ambienceVolume: Float = 0.8
     var signalOn = false
     var hornSeconds: Float = 0
     /// Fuel pump running (truck stop).
@@ -690,7 +692,9 @@ final class AudioSynth {
             } else if level <= 0.001 && target == 0 && loop.player.isPlaying {
                 loop.player.stop()
             }
-            loop.player.volume = level * state.volume
+            // Wind, tyres and dirt belong to the vehicle; the rest is the town and background slider.
+            let share: Float = VehicleSoundCues.quickLoops.contains(name) ? 1 : state.ambienceVolume
+            loop.player.volume = level * state.volume * share
         }
     }
 

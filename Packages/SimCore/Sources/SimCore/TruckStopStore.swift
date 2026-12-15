@@ -42,7 +42,7 @@ public struct StoreItem: Identifiable, Hashable, Sendable {
 extension DrivingSession {
     /// Buys something inside the truck stop. Returns what to say.
     public func buy(_ item: StoreItem) -> String {
-        guard isAtTruckStop else { return "You're not at a truck stop." }
+        guard canShop || isAtTruckStop else { return "You're not at a truck stop." }
         stats.storeCost += item.price
         var text = item.line
         switch item.effect {

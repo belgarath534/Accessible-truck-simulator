@@ -451,7 +451,7 @@ struct ControlsHelpView: View {
             SVSection("Keyboard and controller") {
                 SVText(HardwareInput.keyHelp)
                 SVText("In the menus: Command R continues a saved drive, Command F starts Free Drive, Command P a Practice Drive. Return resumes from the pause menu. On the results, Command R drives again and Escape goes to the main menu. With VoiceOver, its keyboard commands work everywhere; without it, turn on Full Keyboard Access in your iPhone's Accessibility settings to move through the menus with Tab and the arrow keys.")
-                SVText("Controller: right trigger accelerate, left trigger brake, left stick steer, shoulder buttons for signals, A dashboard, X GPS, Y engine, B horn, Menu pause, D-pad up radio on or off, D-pad left and right to change songs, D-pad down what's around me, right and left stick clicks to shift up and down with the manual gearbox.")
+                SVText("Controller: right trigger accelerate, left trigger brake, left stick steer, shoulder buttons for signals, A dashboard, X GPS, Y engine, B horn, Menu pause, D-pad up radio on or off, D-pad left and right to change songs, D-pad down what's around me, left stick click for cruise control, or with the manual gearbox, right and left stick clicks to shift up and down.")
                 SVText("Controllers that can vibrate rumble with the engine, the rumble strip, bumps and crashes, the same as the phone. Turn vibration off in Settings if you don't want it.")
             }
         }
@@ -537,6 +537,7 @@ struct SettingsView: View {
                 SVSlider("Game volume", value: $settings.volume)
                 SVSlider("Beep volume", value: $settings.beepVolume, hint: "Lane guidance, the drop-off beeps and the backup alarm. Turn it up to hear them over rain and storms.")
                 SVSlider("Weather volume", value: $settings.weatherVolume, hint: "Rain, wipers, wet tires and thunder, compared with the rest of the game. Starts at half.")
+                SVSlider("Town and background sounds", value: $settings.ambienceVolume, hint: "The sounds of each town, like the Cedar Falls sawmill, plus night, dawn and road works, compared with the rest of the game.")
             } header: {
                 SVHeader("Audio and feedback")
             } footer: {

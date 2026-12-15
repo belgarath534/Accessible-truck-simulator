@@ -18,6 +18,8 @@ final class HardwareInput {
     var onFaster: (() -> Void)?
     var onSlower: (() -> Void)?
     var onKeyHelp: (() -> Void)?
+    /// Whether the manual gearbox is on (the left stick click shifts down), or not (it's cruise control).
+    var manualGearbox: () -> Bool = { false }
     private var observers: [NSObjectProtocol] = []
 
     func start() {
@@ -95,8 +97,15 @@ final class HardwareInput {
         bind(pad.dpad.right, .nextSong)
         bind(pad.dpad.left, .previousSong)
         bind(pad.dpad.down, .speakAroundMe)
+        // Stick clicks shift gears with the manual gearbox; with the automatic, the left stick click is cruise control
+        // (and the right one still does nothing harmful: the automatic ignores shifts).
         if let right = pad.rightThumbstickButton { bind(right, .shiftUp) }
-        if let left = pad.leftThumbstickButton { bind(left, .shiftDown) }
+        if let left = pad.leftThumbstickButton {
+            left.pressedChangedHandler = { [weak self] _, _, pressed in
+                guard pressed, let self else { return }
+                self.onAction?(self.manualGearbox() ? .shiftDown : .toggleCruise)
+            }
+        }
     }
 
     /// Continuous controls, polled every frame.
