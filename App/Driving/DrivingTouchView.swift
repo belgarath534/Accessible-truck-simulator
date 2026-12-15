@@ -162,7 +162,11 @@ final class DrivingTouchView: UIView {
         ctx.translateBy(x: truckX, y: truckY)
         ctx.rotate(by: CGFloat(truck.headingError))
         let truckW = 2.5 * ppm, truckL = 7 * ppm
-        ctx.setFillColor((contrast ? UIColor.systemYellow : UIColor.systemRed).cgColor)
+        // The cab in your paint color (high contrast keeps it yellow).
+        let paint = controller.career.state.paint(of: controller.session.spec).color.rgb
+        let cab = contrast ? UIColor.systemYellow
+            : paint.map { UIColor(red: $0.0, green: $0.1, blue: $0.2, alpha: 1) } ?? UIColor.systemRed
+        ctx.setFillColor(cab.cgColor)
         ctx.fill(CGRect(x: -truckW / 2, y: -truckL / 2, width: truckW, height: truckL * 0.3))
         ctx.setFillColor(UIColor(white: contrast ? 1 : 0.85, alpha: 1).cgColor)
         ctx.fill(CGRect(x: -truckW / 2, y: -truckL / 2 + truckL * 0.33, width: truckW, height: truckL * 0.67))

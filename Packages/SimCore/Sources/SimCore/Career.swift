@@ -333,6 +333,8 @@ public struct CareerState: Codable, Equatable, Sendable {
     public var companyName: String?
     /// Names you gave your trucks, by truck id.
     public var truckNames: [String: String] = [:]
+    /// 1.5.1: paint color and design per truck id.
+    public var paintJobs: [String: PaintJob] = [:]
     /// Horns bought at the horn shop (the air horn is free and not listed).
     public var ownedHorns: [String] = []
     public var selectedHorn: String = Horn.air.rawValue
@@ -410,7 +412,7 @@ public struct CareerState: Codable, Equatable, Sendable {
     // Saves from before the garage existed have no truck fields: give them the starter truck.
     enum CodingKeys: String, CodingKey {
         case money, jobsCompleted, kilometersDriven, totalEarned, jobBoard, seed, ownedTrucks, selectedTruck, upgrades, fuel, currentTown, drivers, candidates, achievements, visitedTowns, savedDrive
-        case companyName, truckNames, ownedHorns, selectedHorn, bestTurboSpeed, hasChains, truckCondition, depots, loanOwed
+        case companyName, truckNames, paintJobs, ownedHorns, selectedHorn, bestTurboSpeed, hasChains, truckCondition, depots, loanOwed
         case weeklyWeek, weeklyCount, weeklyClaimed, weeklyChallengesWon
         case lastDeliveryDay, streakDays, bestStreak, weekEarnedWeek, weekEarned, rivalWins, cleanDeliveries, perfectStops
         case racesWon
@@ -455,6 +457,7 @@ public struct CareerState: Codable, Equatable, Sendable {
         savedDrive = try c.decodeIfPresent(SavedDrive.self, forKey: .savedDrive)
         companyName = try c.decodeIfPresent(String.self, forKey: .companyName)
         truckNames = try c.decodeIfPresent([String: String].self, forKey: .truckNames) ?? [:]
+        paintJobs = try c.decodeIfPresent([String: PaintJob].self, forKey: .paintJobs) ?? [:]
         ownedHorns = try c.decodeIfPresent([String].self, forKey: .ownedHorns) ?? []
         selectedHorn = try c.decodeIfPresent(String.self, forKey: .selectedHorn) ?? Horn.air.rawValue
         bestTurboSpeed = try c.decodeIfPresent(Double.self, forKey: .bestTurboSpeed) ?? 0

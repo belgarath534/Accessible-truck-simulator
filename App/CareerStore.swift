@@ -278,6 +278,18 @@ final class CareerStore: ObservableObject {
         save()
     }
 
+    func paint(_ truck: TruckSpec, color: PaintColor) -> CareerState.PurchaseResult {
+        let result = state.paint(truck, color: color)
+        if result == .bought { save() }
+        return result
+    }
+
+    func paint(_ truck: TruckSpec, design: PaintDesign) -> CareerState.PurchaseResult {
+        let result = state.paint(truck, design: design)
+        if result == .bought { save() }
+        return result
+    }
+
     func setNickname(_ name: String, for truck: TruckSpec) {
         state.setNickname(name, for: truck)
         save()

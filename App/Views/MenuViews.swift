@@ -704,6 +704,7 @@ struct GarageView: View {
                             }
                         }
                         SVNavLink("Upgrades", hint: "Engine, brakes, tires and fuel tank for the \(truck.name).", id: truck.id) { UpgradesView(truck: truck) }
+                        SVNavLink("Paint Shop", hint: "Now: \(career.state.paint(of: truck).description). Colors and designs.", id: truck.id) { PaintShopView(truck: truck) }
                     }
                     if let driver = career.driver(using: truck) {
                         SVText("\(driver.name) drives this truck for your company.")

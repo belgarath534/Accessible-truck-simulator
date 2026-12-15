@@ -15,5 +15,6 @@ New:
 - GPS (three-finger tap) now mentions weigh stations and toll booths up to 20 km ahead.
 - New in the Garage, Cars and Bikes: Dirt Bike, Cruiser Motorcycle, Sport Bike and an SUV with four-wheel drive.
 - Emergency vehicles: buy the Police Car, Ambulance or Fire Truck, pause and turn on the lights and siren. Traffic ahead should pull over.
+- Paint Shop: Garage, pick a truck, Paint Shop. Try a color and a design.
 
 Tell us if the places talk too much or too little, and whether Spotify keeps playing through a whole drive.
