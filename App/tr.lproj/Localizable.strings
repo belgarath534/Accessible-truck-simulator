@@ -407,6 +407,7 @@
 "How loud the dispatcher and the CB truckers are." = "Sevkiyat memurunun ve CB şoförlerinin ne kadar yüksek sesli olduğu.";
 "How to Drive" = "Nasıl Sürülür";
 "Ice cream" = "Dondurma";
+"Ideas open your Mail app with your message ready to send. This is a truck game: ideas about trucks, roads, jobs and accessibility have the best chance of making it in." = "Fikirler, mesajın gönderilmeye hazır şekilde Mail uygulamanı açar. Bu bir kamyon oyunu: kamyonlar, yollar, işler ve erişilebilirlik hakkındaki fikirlerin oyuna girme şansı en yüksektir.";
 "If VoiceOver says speech off, do it once more to turn its speech back on, then double tap with one finger instead." = "VoiceOver konuşma kapalı derse, konuşmasını tekrar açmak için bir kez daha yap, sonra bunun yerine bir parmakla çift dokun.";
 "Imperial" = "İngiliz";
 "In Free Drive, the GPS lists the choices before each junction. The three-finger tap tells you what's ahead, and a three-finger swipe down tells you what's around you: traffic, deer, hills, weigh stations and the weather." = "Serbest Sürüş'te GPS her kavşaktan önce seçenekleri sıralar. Üç parmakla dokunma ileride ne olduğunu, üç parmakla aşağı kaydırma çevrende ne olduğunu söyler: trafik, geyikler, tepeler, kantarlar ve hava.";
@@ -716,6 +717,7 @@
 "Self-voicing: play with VoiceOver off" = "Kendi kendine seslendirme: VoiceOver kapalıyken oyna";
 "Send" = "Gönder";
 "Send Feedback" = "Geri Bildirim Gönder";
+"Send by Email" = "E-postayla Gönder";
 "Send goes straight to the developer, with your game version filled in. No account needed. Add your email if you'd like an answer." = "Gönder, doğrudan geliştiriciye gider ve oyun sürümün otomatik eklenir. Hesap gerekmez. Yanıt istersen e-postanı ekle.";
 "Sent. Thank you!" = "Gönderildi. Teşekkürler!";
 "Settings" = "Ayarlar";
@@ -1035,6 +1037,7 @@
 "You're warned at a quarter tank and at 10 percent. If you run out, a tow truck takes you to the next truck stop for $150 and puts in a quarter tank. That costs 2 minutes too. The Job Board tells you if you have enough fuel for each job." = "Çeyrek depoda ve yüzde 10'da uyarılırsın. Yakıtın biterse bir çekici seni 150 dolara bir sonraki mola yerine götürür ve çeyrek depo koyar. Bu ayrıca 2 dakikaya mal olur. İş Panosu her iş için yeterli yakıtın olup olmadığını söyler.";
 "You've learned the engine, pedals, steering, the dashboard, GPS, signals, curves, the horn and stopping. Take a job from the Job Board to start earning money, or try a Practice Drive. The controls are always in How to Drive on the main menu." = "Motoru, pedalları, direksiyonu, göstergeleri, GPS'i, sinyalleri, virajları, kornayı ve durmayı öğrendin. Para kazanmaya başlamak için İş Panosu'ndan bir iş al veya bir Alıştırma Sürüşü dene. Kontroller her zaman ana menüdeki Nasıl Sürülür bölümünde.";
 "You've learned what's around me, pulling into a truck stop, and the engine brake on a steep hill. Duel Mode and Online Race are on the main menu, the Road Train is in the Garage, and the manual gearbox and Tiredness and naps are in Settings." = "Çevremde ne var özelliğini, mola yerine girmeyi ve dik yokuşta motor frenini öğrendin. Düello Modu ve Çevrim İçi Yarış ana menüde, Tır Katarı Garaj'da, manuel vites ile Yorgunluk ve uyku Ayarlar'da.";
+"Your Mail app is open with your idea. Send it from there. Thank you!" = "Mail uygulaman fikrinle açık. Oradan gönder. Teşekkürler!";
 "Your Trucking Company" = "Nakliye Şirketin";
 "Your bank loan is paid off!" = "Banka kredin kapandı!";
 "Your brakes are getting hot. Ease off and brake in short pushes." = "Frenlerin ısınıyor. Biraz bırak ve kısa basışlarla fren yap.";

@@ -18,6 +18,9 @@ struct FeedbackView: View {
     @FocusState private var messageFocused: Bool
 
     static let endpoint = URL(string: "https://formspree.io/f/mkjnkenn")!
+    /// Ideas go by email from the player's Mail app (the form has a monthly limit, saved for bugs).
+    static let ideasEmail = "support@dungen-descent.org"
+    @Environment(\.openURL) private var openURL
 
     private var details: String {
         let info = Bundle.main.infoDictionary
@@ -48,10 +51,14 @@ struct FeedbackView: View {
                     .autocorrectionDisabled()
                     .accessibilityHint("Add it if you'd like an answer.")
             } footer: {
-                SVText("Send goes straight to the developer, with your game version filled in. No account needed. Add your email if you'd like an answer.")
+                if kind == .idea {
+                    SVText("Ideas open your Mail app with your message ready to send. This is a truck game: ideas about trucks, roads, jobs and accessibility have the best chance of making it in.")
+                } else {
+                    SVText("Send goes straight to the developer, with your game version filled in. No account needed. Add your email if you'd like an answer.")
+                }
             }
             Section {
-                SVButton(sending ? "Sending..." : "Send") { send() }
+                SVButton(sending ? "Sending..." : (kind == .idea ? "Send by Email" : "Send")) { kind == .idea ? sendIdeaByEmail() : send() }
                     .disabled(sending || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 if !status.isEmpty {
                     SVText(status)
@@ -60,6 +67,26 @@ struct FeedbackView: View {
         }
         .navigationTitle("Send Feedback")
         .svScreen("Send Feedback")
+    }
+
+    /// Opens Mail with the idea filled in. Without a mail account, falls back to the form.
+    private func sendIdeaByEmail() {
+        let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        var parts = URLComponents()
+        parts.scheme = "mailto"
+        parts.path = Self.ideasEmail
+        parts.queryItems = [URLQueryItem(name: "subject", value: "Accessible Truck Simulator idea"),
+                            URLQueryItem(name: "body", value: text + "\n\n---\n" + details)]
+        guard let url = parts.url else { return send() }
+        openURL(url) { opened in
+            if opened {
+                status = "Your Mail app is open with your idea. Send it from there. Thank you!"
+                SelfVoice.announce(status)
+            } else {
+                send()
+            }
+        }
     }
 
     private func send() {
