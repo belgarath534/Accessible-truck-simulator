@@ -266,6 +266,16 @@ public extension TruckSpec {
         return t
     }()
 
+    /// 1.5.1: a made-up make and model for each car and bike (no real brands).
+    var makeAndModel: String? {
+        [
+            "dirt_bike": "Kestrel MX250", "four_wheeler": "Burrow Scrub 450", "family_car": "Halden Meridian",
+            "motorcycle": "Kestrel Twin 900", "pickup": "Brannock Stockman V8", "cruiser": "Blackrock Drifter 1800",
+            "suv": "Halden Summit 4x4", "sport_bike": "Kestrel RR1000", "ambulance": "Brannock Medic One",
+            "police_car": "Vortessa Pursuit V8", "fire_truck": "Ironworks Pumper 3000", "sports_car": "Vortessa GT8",
+        ][id]
+    }
+
     /// The vehicles that aren't trucks, cheapest first.
     static let vehicles: [TruckSpec] = [.dirtBike, .fourWheeler, .familyCar, .motorcycle, .pickup, .cruiser, .suv, .sportBike,
                                         .ambulance, .policeCar, .fireTruck, .sportsCar]

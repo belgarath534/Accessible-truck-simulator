@@ -27,6 +27,7 @@ enum Changelog {
             "More to ride: a Dirt Bike, a Cruiser Motorcycle, a Sport Bike and an SUV with four-wheel drive, each with its own engine sound. Find them in the Garage, Cars and Bikes. Thanks for the idea!",
             "Emergency vehicles: drive a Police Car, an Ambulance or a Fire Truck. Turn on the lights and siren and traffic ahead pulls over for you. Thanks for the idea!",
             "Paint Shop: in the Garage, paint any truck, car or bike in one of 12 colors and add racing stripes, flames, a checkered flag, camouflage, lightning bolts or chrome. Upgrades still tune the engine, brakes and tires. Thanks for the idea!",
+            "Every car and bike now has its own make and model, like the Vortessa GT8 sports car or the Kestrel RR1000 sport bike. They're made-up brands, since real car makers' names are trademarks. Thanks for the idea!",
             "Controller cruise control: with the automatic gearbox, click the left stick to set or cancel cruise control. Thanks for the idea!",
         ]),
         Version(number: "1.5", title: "Cars, Bikes and More", items: [

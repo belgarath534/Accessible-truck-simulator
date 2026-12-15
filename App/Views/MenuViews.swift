@@ -678,6 +678,7 @@ struct GarageView: View {
             ForEach(tab.list, id: \.id) { truck in
                 Section {
                     SVText(phrases.truck(career.upgraded(truck)))
+                    if let model = truck.makeAndModel { SVText("Make and model: \(model).") }
                     if career.state.owns(truck) {
                         let capacity = career.upgraded(truck).fuelCapacityLiters
                         let percent = Int((career.state.fuelLiters(for: truck) / capacity * 100).rounded())
