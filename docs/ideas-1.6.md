@@ -17,3 +17,8 @@ Other vehicles and other game modes wait.
 - **Better engine sounds**: richer gas and diesel engines (Reece).
 - **Straighter highways and more cities** (Reece): a bigger map with longer, straighter interstates.
 - Not for this game: trains (Joe), planes and ships (Reece, Arda). The flight sim is its own app.
+- **Better crash sounds** (Mia) — do first: crumpling metal that gets bigger the harder you hit, and a small
+  scrape for a light graze. Real driving feedback for blind players.
+- **Horn and siren choices for cars and bikes** (Mia): the Horn Shop already does this for trucks; extend it.
+- Maybe later: emergency calls for the police car, fire truck and ambulance (Shadow, Mia); more paint options.
+- Not for this game: talking back to dispatch and the CB with your own voice (Shadow), headlight and steering wheel designs.
