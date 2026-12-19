@@ -1,20 +1,5 @@
-Version 1.5.1 test build.
+Version 1.5.2 test build: bug fixes only.
 
-New:
-- Places along the road: schools, a college, hospital, library, parks in each town; farms, an orchard, a lake, a church and a diner on country roads. You hear "On your right: ..." as you pass. Settings, "Places along the road" turns it off.
-- Spotify on the radio: Settings, Truck radio, "Spotify or another music app". Press Open Spotify, start a playlist, come back and drive. The music keeps playing under the game. Change songs in Spotify or with your headphones.
-- Three-finger swipe down (what's around me) now includes the next toll booth with the speed to slow to, the next truck stop, and the next place along the road.
-- Truck stop store: stop at a truck stop and one-finger double tap (works with VoiceOver too, and after the tank is full).
-- Cedar Falls is quieter, and Settings has a Town and background sounds slider.
-- Controller: with the automatic gearbox, click the left stick for cruise control.
-- Turkish (Türkçe): set your iPhone to Turkish, or Settings in the game, Language, Change Language, and pick Türkçe for Truck Sim. Menus, driving and the tutorial are in Turkish with a Turkish voice. The Voice Pack stays English-only.
-- Police chase: speed past a cop and don't stop. After 25 seconds you're running: listen for the fine going up each kilometer, then stop to give up, or keep driving to try to lose them.
-- Four-wheel drive: in the Pickup or Four-Wheeler, pause and choose Switch to Four-Wheel Drive. Try a dirt trail or rain in both modes.
-- Truck stop store: stop at a truck stop and try the Go Inside button in the pause menu.
-- Company: each driver is one button now. Open a driver to rename them, change trucks or let them go.
-- GPS (three-finger tap) now mentions weigh stations and toll booths up to 20 km ahead.
-- New in the Garage, Cars and Bikes: Dirt Bike, Cruiser Motorcycle, Sport Bike and an SUV with four-wheel drive.
-- Emergency vehicles: buy the Police Car, Ambulance or Fire Truck, pause and turn on the lights and siren. Traffic ahead should pull over.
-- Paint Shop: Garage, pick a truck, Paint Shop. Try a color and a design.
-
-Tell us if the places talk too much or too little, and whether Spotify keeps playing through a whole drive.
+- Voice Pack + self-voicing: turn both on and swipe quickly through the menus. It should keep up with you and not lag behind.
+- Voice Pack while driving: three-finger tap (GPS) and three-finger swipe down (what's around me) should speak every time.
+- Turkish: set the game to Türkçe and check What's New, the radio DJ and CB lines, the Voice Pack screen, races and duels. Tell us any line still in English.

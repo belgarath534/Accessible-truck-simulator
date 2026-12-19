@@ -13,6 +13,10 @@ enum Changelog {
 
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
+        Version(number: "1.5.2", title: "Voice Pack and Turkish Fixes", items: [
+            "Fixed: with the Voice Pack, swiping through menus with self-voicing no longer lags, and the three-finger tap while driving speaks again. Thanks to Mike for reporting it!",
+            "Turkish everywhere: the last English lines are now in Turkish too, including What's New, the radio and CB voices, the Voice Pack messages, races and duels. Thanks to Arda for reporting it!",
+        ]),
         Version(number: "1.5.1", title: "Places and Playlists", items: [
             "Türkçe: the whole game in Turkish, menus, driving and the tutorial, spoken with a Turkish voice. It follows your iPhone's language, or choose it for Truck Sim alone in Settings, Language, Change Language. Thanks for the idea!",
             "Places along the road: drive past schools, a college, the hospital, the library, parks, farms, orchards and a lake. The game tells you which side they're on as you pass, and school zones remind you to watch for kids. Turn it off in Settings, Places along the road. Thanks for the idea!",

@@ -1,16 +1,5 @@
-Places, Police and Paint
+Voice Pack and Turkish Fixes
 
-• Türkçe: the whole game in Turkish, with a Turkish voice. It follows your iPhone's language, or choose it for Truck Sim alone in Settings, Language.
-• Places along the road: schools, a college, the hospital, parks, farms, a lake and more, with the side they're on as you pass.
-• Spotify on the truck radio: choose Spotify or another music app in Settings and your playlist plays while you drive.
-• Police chases: don't pull over and the police chase you. Stop to give up, or keep driving while the fine grows every kilometer. Lose them and you pay nothing.
-• Four-wheel drive for the Pickup, SUV and Four-Wheeler: better grip on dirt, rain and snow.
-• New vehicles: a Dirt Bike, a Cruiser Motorcycle, a Sport Bike, an SUV, and emergency vehicles: a Police Car, an Ambulance and a Fire Truck. Turn on the lights and siren and traffic pulls over.
-• Paint Shop: 12 colors and designs like flames, racing stripes and chrome, for every vehicle.
-• Every car and bike has its own make and model.
-• The GPS and What's around me tell you about weigh stations, toll booths and truck stops up to 20 kilometers ahead.
-• Company drivers: each driver is one button now, with everything about them inside.
-• Fixed: the truck stop store. A one-finger double tap goes inside whenever you're stopped at a truck stop, and there's a Go Inside button in the pause menu.
-• Quieter Cedar Falls, and a new Town and background sounds slider.
-• Controller: with the automatic gearbox, click the left stick for cruise control.
-• Ideas from Send Feedback now open your Mail app, so bug reports always get through.
+• Fixed: with the Voice Pack and self-voicing, swiping through menus no longer lags.
+• Fixed: the three-finger tap while driving speaks again with the Voice Pack.
+• Turkish everywhere: the last English lines are now in Turkish too, including What's New, the radio and CB voices, the Voice Pack messages, races and duels.

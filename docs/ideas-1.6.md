@@ -11,3 +11,9 @@
 ## Rule for new ideas
 Does it make driving a truck better? Bug fixes, accessibility, trucks, roads, jobs and towns come first.
 Other vehicles and other game modes wait.
+
+## More from players (December)
+- **Turbo escape**: a quick way off the road at 200 to 300 instead of crashing, in Turbo Mode.
+- **Better engine sounds**: richer gas and diesel engines (Reece).
+- **Straighter highways and more cities** (Reece): a bigger map with longer, straighter interstates.
+- Not for this game: trains (Joe), planes and ships (Reece, Arda). The flight sim is its own app.
