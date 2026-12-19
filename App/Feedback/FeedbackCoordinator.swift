@@ -188,7 +188,8 @@ final class FeedbackCoordinator {
     }
 
     func handle(_ events: [SimEvent]) {
-        for event in events { handle(event) }
+        guard events.count > 1 else { events.forEach(handle); return }
+        speech.batch { for event in events { handle(event) } }
     }
 
     private func handle(_ event: SimEvent) {

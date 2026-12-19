@@ -236,7 +236,10 @@ final class LiveVoice {
     private var player: AVAudioPlayer?
     private var playing = false
     /// Bumped to drop sentences still waiting (a newer line replaces them).
-    private var generation = 0
+    private var generation = 0 { didSet { liveGeneration.withLock { $0 = generation } } }
+    /// The same number, for the worker thread: it skips lines that were replaced before it got to them,
+    /// so swiping through a menu doesn't leave the voice saying old items one by one.
+    private let liveGeneration = NSLockedValue(0)
     private var pending = 0
     private let openedAt = Date()
     /// Called when everything has been said (the radio stops ducking).
@@ -281,12 +284,13 @@ final class LiveVoice {
 
     /// Says `text`. `latest`: drop what hasn't been said yet and say this now. `test`: speak even right after
     /// launch (the "Hear this voice" button).
-    func speak(_ text: String, latest: Bool = false, test: Bool = false) {
+    func speak(_ text: String, latest: Bool = false, test: Bool = false, queued: Bool = false) {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
         // Not while the first screen is still being drawn (Dungeon Descent's crash report).
         guard test || Date().timeIntervalSince(openedAt) > 4 else { fallback?(clean); return }
-        if latest || (Self.keepUp && !test && busy) { stop() }
+        // `queued`: the next part of the same answer (a three-finger tap says several lines): never cut the first.
+        if latest || (Self.keepUp && !test && !queued && busy) { stop() }
         let gen = generation
         let parts = Self.sentences(clean)
         pending += parts.count
@@ -295,6 +299,10 @@ final class LiveVoice {
         worker.run { [weak self] in
             for p in parts {
                 guard let self else { return }
+                if self.liveGeneration.withLock({ $0 }) != gen {
+                    DispatchQueue.main.async { self.pending -= 1; self.idleIfDone() }
+                    continue
+                }
                 let (samples, problem) = self.render(p)
                 DispatchQueue.main.async {
                     self.pending -= 1
@@ -470,6 +478,17 @@ enum VoicePackSettingsSnapshot {
 }
 
 /// One long-lived thread with a large stack that runs jobs in order.
+/// A value shared between the main thread and the voice worker.
+final class NSLockedValue<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: T
+    init(_ value: T) { self.value = value }
+    func withLock<R>(_ body: (inout T) -> R) -> R {
+        lock.lock(); defer { lock.unlock() }
+        return body(&value)
+    }
+}
+
 final class VoiceWorker: Thread, @unchecked Sendable {
     private let cond = NSCondition()
     private var jobs: [() -> Void] = []

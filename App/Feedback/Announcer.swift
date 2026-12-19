@@ -55,9 +55,25 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
         return NSAttributedString(string: text, attributes: attributes)
     }
 
+    /// Several lines from one action (a three-finger tap says the road ahead, then a toll booth, then the next turn):
+    /// the first may interrupt, the rest queue after it instead of cutting it off.
+    private var inBatch = false
+    private var batchStarted = false
+
+    func batch(_ body: () -> Void) {
+        inBatch = true
+        batchStarted = false
+        body()
+        inBatch = false
+    }
+
     func speak(_ text: String, priority: SpeechPriority = .normal) {
         // Everything is spoken in the player's language (1.5.1: Turkish).
         let text = tr(text)
+        var priority = priority
+        let followUp = inBatch && batchStarted
+        if followUp && priority == .high { priority = .normal }
+        if inBatch { batchStarted = true }
         // The Voice Pack (Kokoro) reads the game in place of the phone's voice or VoiceOver's. It only speaks English.
         if VoicePack.shared.speaking && output != .voiceOver && !Translator.shared.isTranslating {
             let live = LiveVoice.shared
@@ -66,7 +82,7 @@ final class Announcer: NSObject, AVSpeechSynthesizerDelegate {
             onSpeakingChanged?(true)
             live.onIdle = { [weak self] in self?.onSpeakingChanged?(false) }
             live.fallback = { [weak self] line in self?.speakWithPhone(line, priority: .normal) }
-            live.speak(text, latest: priority == .high)
+            live.speak(text, latest: priority == .high, queued: followUp)
             return
         }
         if output == .voiceOver && UIAccessibility.isVoiceOverRunning {
