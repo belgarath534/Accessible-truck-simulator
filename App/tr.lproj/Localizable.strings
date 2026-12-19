@@ -59,6 +59,7 @@
 "A warning before a job if you don't have enough fuel." = "Yeterli yakıtın yoksa işten önce bir uyarı.";
 "A warning before each junction when your turn signal doesn't match the GPS route, so you don't miss your turn." = "Sinyalin GPS rotasıyla uyuşmadığında her kavşaktan önce bir uyarı, böylece dönüşünü kaçırmazsın.";
 "A welcome setup the first time you play, to pick the settings that suit you. Run it again any time from Settings." = "İlk oynayışında sana uygun ayarları seçmen için bir karşılama kurulumu. İstediğin zaman Ayarlar'dan yeniden çalıştır.";
+"A word about ideas: thank you for every one! Accessible Truck Simulator is a trucking game, so updates focus on trucks, roads, jobs, towns and accessibility. Planes, trains, boats and other kinds of games won't be added." = "Fikirler hakkında bir söz: her biri için teşekkürler! Accessible Truck Simulator bir kamyonculuk oyunu, bu yüzden güncellemeler kamyonlara, yollara, işlere, şehirlere ve erişilebilirliğe odaklanıyor. Uçaklar, trenler, tekneler ve başka türde oyunlar eklenmeyecek.";
 "Abandon Job" = "İşi Bırak";
 "Accept the Contract" = "Sözleşmeyi Kabul Et";
 "Accessibility" = "Erişilebilirlik";
@@ -459,6 +460,8 @@
 "Happy New Year, trucker! Fireworks deliveries pay a holiday bonus. Careful: they're hazmat." = "Mutlu yıllar, şoför! Havai fişek teslimatları bayram primi öder. Dikkat: tehlikeli madde sayılırlar.";
 "Happy Thanksgiving, trucker! Turkeys and pies pay a holiday bonus this week." = "Mutlu Şükran Günü, şoför! Bu hafta hindi ve turta teslimatları bayram primi öder.";
 "Hard" = "Zor";
+"Have an idea for trucking? Tell us: player ideas, like Turbo Mode, go straight into the game." = "Kamyonculuk için bir fikrin mi var? Bize anlat: Turbo Modu gibi oyuncu fikirleri doğrudan oyuna giriyor.";
+"Have an idea or found a problem? We'd love to hear it. This is a trucking game, so the ideas that make it in are about trucks, roads, jobs and towns." = "Bir fikrin mi var ya da bir sorun mu buldun? Duymayı çok isteriz. Bu bir kamyonculuk oyunu, bu yüzden oyuna giren fikirler kamyonlar, yollar, işler ve şehirler hakkında.";
 "Have an idea or found a problem? We'd love to hear it: what players ask for shapes every update." = "Bir fikrin mi var ya da bir sorun mu buldun? Duymayı çok isteriz: oyuncuların istekleri her güncellemeyi şekillendiriyor.";
 "Have an idea? Tell us: player ideas, like Turbo Mode, go straight into the game." = "Bir fikrin mi var? Bize anlat: Turbo Modu gibi oyuncu fikirleri doğrudan oyuna giriyor.";
 "Have two drivers working for you at once." = "Aynı anda senin için çalışan iki şoförün olsun.";
@@ -501,6 +504,7 @@
 "How to Drive" = "Nasıl Sürülür";
 "Ice cream" = "Dondurma";
 "Ideas open your Mail app with your message ready to send. This is a truck game: ideas about trucks, roads, jobs and accessibility have the best chance of making it in." = "Fikirler, mesajın gönderilmeye hazır şekilde Mail uygulamanı açar. Bu bir kamyon oyunu: kamyonlar, yollar, işler ve erişilebilirlik hakkındaki fikirlerin oyuna girme şansı en yüksektir.";
+"Ideas open your Mail app with your message ready to send. This is a trucking game: ideas about trucks, roads, jobs, towns and accessibility can make it in. Planes, trains, boats and other kinds of games won't be added." = "Fikirler Mail uygulamanı mesajın gönderilmeye hazır şekilde açar. Bu bir kamyonculuk oyunu: kamyonlar, yollar, işler, şehirler ve erişilebilirlik hakkındaki fikirler oyuna girebilir. Uçaklar, trenler, tekneler ve başka türde oyunlar eklenmeyecek.";
 "If VoiceOver says speech off, do it once more to turn its speech back on, then double tap with one finger instead." = "VoiceOver konuşma kapalı derse, konuşmasını tekrar açmak için bir kez daha yap, sonra bunun yerine bir parmakla çift dokun.";
 "If a phone call or Siri stops the game's sound, it now comes back by itself afterwards." = "Bir telefon araması veya Siri oyunun sesini keserse, ses artık sonrasında kendiliğinden geri geliyor.";
 "Imperial" = "İngiliz";

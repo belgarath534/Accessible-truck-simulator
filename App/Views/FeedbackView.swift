@@ -52,7 +52,7 @@ struct FeedbackView: View {
                     .accessibilityHint("Add it if you'd like an answer.")
             } footer: {
                 if kind == .idea {
-                    SVText("Ideas open your Mail app with your message ready to send. This is a truck game: ideas about trucks, roads, jobs and accessibility have the best chance of making it in.")
+                    SVText("Ideas open your Mail app with your message ready to send. This is a trucking game: ideas about trucks, roads, jobs, towns and accessibility can make it in. Planes, trains, boats and other kinds of games won't be added.")
                 } else {
                     SVText("Send goes straight to the developer, with your game version filled in. No account needed. Add your email if you'd like an answer.")
                 }

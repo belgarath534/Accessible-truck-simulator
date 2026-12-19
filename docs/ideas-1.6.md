@@ -9,7 +9,7 @@
   Gentle driving matters, like livestock.
 
 ## Rule for new ideas
-Does it make driving a truck better? Bug fixes, accessibility, trucks, roads, jobs and towns come first.
+1.6 is a trucking update. Does it make driving a truck better, or make your truck yours? Bug fixes, accessibility, trucks, roads, jobs and towns come first.
 Other vehicles and other game modes wait.
 
 ## More from players (December)
@@ -21,4 +21,6 @@ Other vehicles and other game modes wait.
   scrape for a light graze. Real driving feedback for blind players.
 - **Horn and siren choices for cars and bikes** (Mia): the Horn Shop already does this for trucks; extend it.
 - Maybe later: emergency calls for the police car, fire truck and ambulance (Shadow, Mia); more paint options.
-- Not for this game: talking back to dispatch and the CB with your own voice (Shadow), headlight and steering wheel designs.
+- **More customization** (Mia): more paint colors, two-tone paint, headlights, steering wheels. It doesn't change anything
+  for blind players, but it's nice for sighted players, and it's about your truck.
+- Not for this game: talking back to dispatch and the CB with your own voice (Shadow).

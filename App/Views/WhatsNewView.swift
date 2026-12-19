@@ -16,6 +16,7 @@ enum Changelog {
         Version(number: "1.5.2", title: "Voice Pack and Turkish Fixes", items: [
             "Fixed: with the Voice Pack, swiping through menus with self-voicing no longer lags, and the three-finger tap while driving speaks again. Thanks to Mike for reporting it!",
             "Turkish everywhere: the last English lines are now in Turkish too, including What's New, the radio and CB voices, the Voice Pack messages, races and duels. Thanks to Arda for reporting it!",
+            "A word about ideas: thank you for every one! Accessible Truck Simulator is a trucking game, so updates focus on trucks, roads, jobs, towns and accessibility. Planes, trains, boats and other kinds of games won't be added.",
         ]),
         Version(number: "1.5.1", title: "Places and Playlists", items: [
             "Türkçe: the whole game in Turkish, menus, driving and the tutorial, spoken with a Turkish voice. It follows your iPhone's language, or choose it for Truck Sim alone in Settings, Language, Change Language. Thanks for the idea!",
@@ -212,7 +213,7 @@ enum Changelog {
         "New trucks and double trailers, and a sixth town on a bigger map.",
         "Rest stops, a manual gearbox option, and a \"What's around me\" gesture.",
         "Recorded voices for the dispatcher, the CB truckers and the radio DJ.",
-        "Have an idea? Tell us: player ideas, like Turbo Mode, go straight into the game.",
+        "Have an idea for trucking? Tell us: player ideas, like Turbo Mode, go straight into the game.",
     ]
 
     static var current: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? versions[0].number }
@@ -251,8 +252,8 @@ struct WhatsNewView: View {
             } header: {
                 Text("Coming soon").accessibilityAddTraits(.isHeader).svHeader("Coming soon")
             } footer: {
-                Text("Have an idea or found a problem? We'd love to hear it: what players ask for shapes every update.")
-                    .svText("Have an idea or found a problem? We'd love to hear it: what players ask for shapes every update.")
+                Text("Have an idea or found a problem? We'd love to hear it. This is a trucking game, so the ideas that make it in are about trucks, roads, jobs and towns.")
+                    .svText("Have an idea or found a problem? We'd love to hear it. This is a trucking game, so the ideas that make it in are about trucks, roads, jobs and towns.")
             }
             Section {
                 Text("Accessible Truck Simulator went from nothing to the App Store in one day, November 7, 2026, tested build by build. Here's how it grew, newest first.")
