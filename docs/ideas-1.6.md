@@ -27,3 +27,5 @@ Other vehicles and other game modes wait.
 - **Truck stop store, bigger** (Nicole): more food (pizza, cookies, cupcakes, donuts, energy bars, more sit-down
   meals) and souvenir keychains from each town (blue Ridgeport, purple Silver Lake) with a "Souvenir Collector"
   achievement for getting them all. Small, and truck stops are part of trucking. Gives a reason to drive to every town.
+- **Sounds inside the truck stop store** (Joe): a cashier when you buy, the diner with food and customers.
+- **Better engines for the cars, SUVs and motorcycles** (Joe, Reece): the diesels sound real, the others don't yet.
