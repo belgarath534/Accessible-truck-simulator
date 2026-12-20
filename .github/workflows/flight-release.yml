@@ -30,7 +30,7 @@ jobs:
       STORE_TEXT_DIR: FlightGame/store/en-US
       STORE_PRIVACY_URL: https://github.com/belgarath534/Accessible-truck-simulator/blob/HEAD/FlightGame/PRIVACY.md
       STORE_MARKETING_URL: https://github.com/belgarath534/Accessible-truck-simulator/tree/HEAD/FlightGame
-      STORE_SUBCATEGORY_TWO: GAMES_EDUCATIONAL
+      STORE_SUBCATEGORY_TWO: "none"
     steps:
       - uses: actions/checkout@v4
 

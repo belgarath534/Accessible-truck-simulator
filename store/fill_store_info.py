@@ -249,11 +249,12 @@ def editable_app_info():
 @part("Category (Games: Simulation, Racing)")
 def _():
     info = editable_app_info()
-    patch("appInfos", info["id"], relationships={
-        "primaryCategory": rel("appCategories", "GAMES"),
-        "primarySubcategoryOne": rel("appCategories", "GAMES_SIMULATION"),
-        "primarySubcategoryTwo": rel("appCategories", os.environ.get("STORE_SUBCATEGORY_TWO", "GAMES_RACING")),
-    })
+    second = os.environ.get("STORE_SUBCATEGORY_TWO", "GAMES_RACING")
+    rels = {"primaryCategory": rel("appCategories", "GAMES"),
+            "primarySubcategoryOne": rel("appCategories", "GAMES_SIMULATION")}
+    if second and second != "none":
+        rels["primarySubcategoryTwo"] = rel("appCategories", second)
+    patch("appInfos", info["id"], relationships=rels)
 
 
 @part("Subtitle and privacy policy URL")
