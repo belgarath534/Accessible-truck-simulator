@@ -12,7 +12,8 @@ import jwt
 import requests
 
 API = "https://api.appstoreconnect.apple.com/v1"
-BUNDLE = "com.accessibletrucksim.TruckSim"
+# Other apps on the account reuse this with STORE_BUNDLE; the default is the truck sim.
+BUNDLE = os.environ.get("STORE_BUNDLE", "com.accessibletrucksim.TruckSim")
 
 
 def private_key():

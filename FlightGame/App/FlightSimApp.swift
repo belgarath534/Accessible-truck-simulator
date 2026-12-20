@@ -8,12 +8,24 @@ struct FlightSimApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MenuView()
+            root
                 .environmentObject(settings)
                 .onAppear {
                     OrientationLock.menus()
                     MenuMusic.shared.enabled = settings.menuMusic
                 }
+        }
+    }
+}
+
+extension FlightSimApp {
+    /// App Store screenshots: launched with -screenshot hangar, jobs or school, it opens straight on that screen.
+    @ViewBuilder var root: some View {
+        switch UserDefaults.standard.string(forKey: "screenshot") {
+        case "hangar": NavigationStack { HangarView() }
+        case "jobs": NavigationStack { JobsView { _ in } }
+        case "school": NavigationStack { LessonsView { _ in } }
+        default: MenuView()
         }
     }
 }

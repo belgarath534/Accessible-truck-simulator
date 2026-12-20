@@ -91,6 +91,18 @@ final class FlightSettings: ObservableObject {
         return done
     }
 
+    /// Buys a plane from the hangar and makes it the one you fly.
+    func buyPlane(_ plane: AircraftSpec) -> PilotCareer.BuyResult {
+        let result = career.buy(plane)
+        saveCareer()
+        return result
+    }
+
+    func selectPlane(_ plane: AircraftSpec) {
+        career.select(plane)
+        saveCareer()
+    }
+
     func emergencyRepair() -> Bool {
         let done = career.emergencyRepairIfStuck()
         saveCareer()

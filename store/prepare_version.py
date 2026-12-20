@@ -12,7 +12,8 @@ import jwt
 import requests
 
 API = "https://api.appstoreconnect.apple.com/v1"
-BUNDLE = "com.accessibletrucksim.TruckSim"
+# Other apps on the account reuse this with STORE_BUNDLE; the default is the truck sim.
+BUNDLE = os.environ.get("STORE_BUNDLE", "com.accessibletrucksim.TruckSim")
 
 
 def private_key():
@@ -69,7 +70,7 @@ def all_pages(path, **params):
 
 # APP_VERSION overrides project.yml (to finish releasing a version after the project moved on to the next one).
 VERSION = os.environ.get("APP_VERSION", "").strip() or re.search(
-    r'MARKETING_VERSION: "([^"]+)"', (Path(__file__).parent.parent / "project.yml").read_text()).group(1)
+    r'MARKETING_VERSION: "([^"]+)"', Path(os.environ.get("STORE_PROJECT", Path(__file__).parent.parent / "project.yml")).read_text()).group(1)
 app = call("GET", "/apps", params={"filter[bundleId]": BUNDLE})["data"][0]["id"]
 problems = []
 

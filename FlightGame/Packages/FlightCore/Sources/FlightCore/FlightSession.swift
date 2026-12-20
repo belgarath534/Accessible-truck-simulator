@@ -262,7 +262,7 @@ public final class FlightSession {
         events += applyAutopilot(&input)
         // Easy: on a landing approach the throttle holds landing speed for you, until it's time to flare.
         if assist == .easy, autopilot == nil, approach != nil, Units.feet(altitude) > 40 {
-            let wanted = max(0, min(0.8, throttle + (Self.approachSpeed - airspeed) * 0.02 * dt * 10))
+            let wanted = max(0, min(0.8, throttle + (spec.approachSpeed - airspeed) * 0.02 * dt * 10))
             throttle = wanted
         }
 

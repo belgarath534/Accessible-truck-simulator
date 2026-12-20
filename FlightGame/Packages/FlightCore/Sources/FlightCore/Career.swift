@@ -104,11 +104,81 @@ public struct PilotCareer: Codable, Equatable, Sendable {
     public var totalEarned = 0
     public var location = World.airports[0].id
     public var board: [FlightJob] = []
-    /// The plane's condition, 0...1. Flying wears it a little; firm and hard landings and crashes wear it a lot.
-    public var condition = 1.0
+    /// The plane you fly jobs in, and every plane in your hangar.
+    public var plane = AircraftSpec.trainer.id
+    public var ownedPlanes = [AircraftSpec.trainer.id]
+    /// Each plane's condition, 0...1. Missing means like new.
+    public var conditions: [String: Double] = [:]
     public var bestComfort = 0
 
+    /// The current plane's condition, 0...1. Flying wears it a little; firm and hard landings and crashes wear it a lot.
+    public var condition: Double {
+        get { conditions[plane] ?? 1 }
+        set { conditions[plane] = newValue }
+    }
+
     public init() {}
+
+    enum CodingKeys: String, CodingKey {
+        case money, flightsDone, totalEarned, location, board, condition, bestComfort, plane, ownedPlanes, conditions
+    }
+
+    /// Careers saved before the hangar existed load fine: their one plane is the trainer.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        money = try c.decodeIfPresent(Int.self, forKey: .money) ?? 500
+        flightsDone = try c.decodeIfPresent(Int.self, forKey: .flightsDone) ?? 0
+        totalEarned = try c.decodeIfPresent(Int.self, forKey: .totalEarned) ?? 0
+        location = try c.decodeIfPresent(String.self, forKey: .location) ?? World.airports[0].id
+        board = try c.decodeIfPresent([FlightJob].self, forKey: .board) ?? []
+        bestComfort = try c.decodeIfPresent(Int.self, forKey: .bestComfort) ?? 0
+        ownedPlanes = try c.decodeIfPresent([String].self, forKey: .ownedPlanes) ?? [AircraftSpec.trainer.id]
+        plane = try c.decodeIfPresent(String.self, forKey: .plane) ?? AircraftSpec.trainer.id
+        conditions = try c.decodeIfPresent([String: Double].self, forKey: .conditions) ?? [:]
+        if let old = try c.decodeIfPresent(Double.self, forKey: .condition), conditions.isEmpty {
+            conditions[AircraftSpec.trainer.id] = old
+        }
+        if AircraftSpec.spec(plane) == nil || !ownedPlanes.contains(plane) { plane = AircraftSpec.trainer.id }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(money, forKey: .money)
+        try c.encode(flightsDone, forKey: .flightsDone)
+        try c.encode(totalEarned, forKey: .totalEarned)
+        try c.encode(location, forKey: .location)
+        try c.encode(board, forKey: .board)
+        try c.encode(bestComfort, forKey: .bestComfort)
+        try c.encode(plane, forKey: .plane)
+        try c.encode(ownedPlanes, forKey: .ownedPlanes)
+        try c.encode(conditions, forKey: .conditions)
+    }
+
+    /// The plane you fly jobs in.
+    public var spec: AircraftSpec { AircraftSpec.spec(plane) ?? .trainer }
+
+    public func owns(_ p: AircraftSpec) -> Bool { ownedPlanes.contains(p.id) }
+
+    public enum BuyResult: Equatable, Sendable { case bought, alreadyOwned, notEnoughMoney }
+
+    /// Buys a plane and makes it the one you fly. The job board is refreshed, since bigger planes pay more.
+    public mutating func buy(_ p: AircraftSpec) -> BuyResult {
+        if owns(p) { return .alreadyOwned }
+        guard money >= p.price else { return .notEnoughMoney }
+        money -= p.price
+        ownedPlanes.append(p.id)
+        conditions[p.id] = 1
+        plane = p.id
+        refreshBoard()
+        return .bought
+    }
+
+    /// Switches to another plane in your hangar.
+    public mutating func select(_ p: AircraftSpec) {
+        guard owns(p), plane != p.id else { return }
+        plane = p.id
+        refreshBoard()
+    }
 
     public static let boardSize = 3
     /// Below this the mechanic won't let you fly paid jobs.
@@ -123,7 +193,8 @@ public struct PilotCareer: Codable, Equatable, Sendable {
     /// A worn engine loses power: full power above 70 percent condition, down to 80 percent power when worn out.
     public var powerFactor: Double { condition >= 0.7 ? 1 : 0.8 + 0.2 * (condition / 0.7) }
 
-    public var repairCost: Int { Int((Self.fullRepairCost * (1 - condition) / 10).rounded()) * 10 }
+    /// Bigger planes cost more to fix.
+    public var repairCost: Int { Int((Self.fullRepairCost * (1 + Double(spec.price) / 50_000) * (1 - condition) / 10).rounded()) * 10 }
 
     public var mechanicReport: String {
         switch condition {
@@ -142,7 +213,7 @@ public struct PilotCareer: Codable, Equatable, Sendable {
             // The best kind you're allowed is more likely, so a new rank feels different.
             let kind = Double.random(in: 0...1, using: &rng) < 0.4 ? kinds.last! : kinds.randomElement(using: &rng)!
             let distance = World.distance(fromX: here.x, y: here.y, to: dest)
-            let pay = Int((distance / 1_852 * kind.rate / 10).rounded()) * 10
+            let pay = Int((distance / 1_852 * kind.rate * spec.payMultiplier / 10).rounded()) * 10
             return FlightJob(id: UUID(), kind: kind, load: kind.loads.randomElement(using: &rng)!, from: location,
                              to: dest.id, distance: distance, pay: pay)
         }

@@ -37,6 +37,8 @@ struct MenuView: View {
                     Text(settings.tutorialDone ? "" : "Never flown a plane? Start with Your First Flight. The instructor explains everything as you go.")
                 }
                 Section {
+                    NavigationLink("Hangar") { HangarView() }
+                        .accessibilityHint("Buy bigger, faster planes. You're flying the \(settings.career.spec.name).")
                     NavigationLink("Mechanic") { MechanicView() }
                         .accessibilityHint("Your plane's condition, \(settings.career.conditionPercent) percent, and repairs.")
                     NavigationLink("Ground School: Parts of the Plane") { GroundSchoolView() }

@@ -61,7 +61,8 @@ final class FlightController: NSObject, ObservableObject {
     init(request: FlightRequest, settings: FlightSettings) {
         self.request = request
         self.settings = settings
-        session = FlightSession(start: request.start, goal: request.goal,
+        let ownPlane = !request.isTutorial && request.lesson == nil
+        session = FlightSession(spec: ownPlane ? settings.career.spec : .trainer, start: request.start, goal: request.goal,
                                 assist: request.isTutorial ? .easy : settings.assist)
         tutorial = request.isTutorial ? Tutorial(controls: settings.controlMode.style) : nil
         reading = session.instruments
@@ -77,6 +78,8 @@ final class FlightController: NSObject, ObservableObject {
 
     /// Jobs and your own planned flights wear the plane; lessons and the tutorial use the school's plane.
     private var wearsPlane: Bool { !request.isTutorial && request.lesson == nil }
+    /// Your own plane from the hangar, or the school's trainer for lessons and the tutorial.
+    private var plane: AircraftSpec { wearsPlane ? settings.career.spec : .trainer }
 
     private func sayBriefing() {
         guard !request.briefing.isEmpty else { return }
@@ -149,7 +152,7 @@ final class FlightController: NSObject, ObservableObject {
     }
 
     func restart() {
-        session = FlightSession(start: request.start, goal: request.goal, assist: assist)
+        session = FlightSession(spec: plane, start: request.start, goal: request.goal, assist: assist)
         tutorial = request.isTutorial ? Tutorial(controls: settings.controlMode.style) : nil
         recentActions = []
         prepareSession()
@@ -302,7 +305,11 @@ final class FlightController: NSObject, ObservableObject {
            session.guideAirport.id == to.id {
             speech.say(Phrases.towerLanding(to))
         }
-        guard let text = Phrases.event(e) else { return }
+        guard var text = Phrases.event(e) else { return }
+        // The standard line gives the trainer's landing speed; other planes land at their own.
+        if case .approachCaptured = e, session.spec != .trainer {
+            text = text.replacingOccurrences(of: "about 65 knots", with: "about \(session.spec.approachKnots) knots")
+        }
         let urgent: Bool
         switch e {
         case .stalled, .stallWarning, .crashed, .instruments, .navigation, .overspeed, .steepBank, .goalComplete: urgent = true

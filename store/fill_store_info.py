@@ -252,7 +252,7 @@ def _():
     patch("appInfos", info["id"], relationships={
         "primaryCategory": rel("appCategories", "GAMES"),
         "primarySubcategoryOne": rel("appCategories", "GAMES_SIMULATION"),
-        "primarySubcategoryTwo": rel("appCategories", "GAMES_RACING"),
+        "primarySubcategoryTwo": rel("appCategories", os.environ.get("STORE_SUBCATEGORY_TWO", "GAMES_RACING")),
     })
 
 
