@@ -24,3 +24,6 @@ Other vehicles and other game modes wait.
 - **More customization** (Mia): more paint colors, two-tone paint, headlights, steering wheels. It doesn't change anything
   for blind players, but it's nice for sighted players, and it's about your truck.
 - Not for this game: talking back to dispatch and the CB with your own voice (Shadow).
+- **Truck stop store, bigger** (Nicole): more food (pizza, cookies, cupcakes, donuts, energy bars, more sit-down
+  meals) and souvenir keychains from each town (blue Ridgeport, purple Silver Lake) with a "Souvenir Collector"
+  achievement for getting them all. Small, and truck stops are part of trucking. Gives a reason to drive to every town.
