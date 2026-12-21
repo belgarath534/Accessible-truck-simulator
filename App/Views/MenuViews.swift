@@ -601,7 +601,7 @@ struct CreditsView: View {
                 SVText("Menu theme and radio songs were made for Accessible Truck Sim with ElevenLabs Music.")
             }
             SVSection("Voices") {
-                SVText("The dispatcher, the radio DJ and the CB truckers speak with Piper, an open-source voice maker, using the public-domain voices Kristin and Joe.")
+                SVText("The dispatcher, the radio DJ and the CB truckers speak with Piper, an open-source voice maker, using the public-domain voices Kristin and Joe. In Turkish they speak with voices made with ElevenLabs.")
             }
             SVSection("Voice Pack") {
                 SVText("Kokoro-82M by hexgrad, Apache 2.0 license, run with ONNX Runtime by Microsoft (MIT). Pronunciation by MisakiSwift (Apache 2.0) and MLX by Apple (MIT).")

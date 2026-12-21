@@ -491,8 +491,11 @@ final class FeedbackCoordinator {
     private func playQueuedRadio() {
         guard !radioQueue.isEmpty, !gameSpeaking, !audio.radioVoicePlaying else { return }
         let line = radioQueue.removeFirst()
-        // The recordings are in English: in another language the game's own voice reads the translated line.
-        let played = !ScreenshotMode.isOn && !Translator.shared.isTranslating && audio.playRadioVoice(line.fileName) {
+        // Turkish has its own recordings (voice_tr_...). Any other language without recordings
+        // falls back to the game's own voice reading the translated line.
+        let translator = Translator.shared
+        let file = translator.isTranslating ? "voice_\(translator.language)_" + line.id : line.fileName
+        let played = !ScreenshotMode.isOn && audio.playRadioVoice(file) {
             MusicPlayer.shared.setDucked(false)
         }
         if played {

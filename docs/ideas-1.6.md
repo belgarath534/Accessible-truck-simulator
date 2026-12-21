@@ -35,3 +35,4 @@ Other vehicles and other game modes wait.
 - Bug to check: controller vibration doesn't work on a JOOSO controller (1.5.2).
 - Turkish: Arda still hears English in radio and CB lines. Check whether the recorded English voices still play in Turkish.
 - Not for this game: driving a forklift to load trailers (Joe).
+- Done: Turkish radio voices (dispatcher Ece, DJ Ali Rıza, Big Mike Aydın, Smooth Rider Ahmet), made with ElevenLabs. Ask Arda to check them in TestFlight.

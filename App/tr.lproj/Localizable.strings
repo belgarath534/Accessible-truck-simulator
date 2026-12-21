@@ -1005,6 +1005,7 @@
 "The deer ran off. Road's clear." = "Geyik kaçtı. Yol açık.";
 "The dispatcher calls in at the start of jobs, and other truckers talk on the CB radio." = "Sevkiyat memuru işlerin başında arar, diğer şoförler CB telsizde konuşur.";
 "The dispatcher, the radio DJ and the CB truckers speak with Piper, an open-source voice maker, using the public-domain voices Kristin and Joe." = "Sevkiyat memuru, radyo DJ'i ve CB şoförleri, açık kaynaklı bir ses aracı olan Piper ile, kamu malı Kristin ve Joe sesleriyle konuşur.";
+"The dispatcher, the radio DJ and the CB truckers speak with Piper, an open-source voice maker, using the public-domain voices Kristin and Joe. In Turkish they speak with voices made with ElevenLabs." = "Sevkiyat görevlisi, radyo DJ'i ve CB kamyoncuları, açık kaynaklı bir ses aracı olan Piper ile, kamuya açık Kristin ve Joe sesleriyle konuşur. Türkçede ise ElevenLabs ile yapılmış seslerle konuşurlar.";
 "The download was damaged. Please try again." = "İndirme bozuldu. Lütfen tekrar dene.";
 "The drive paused while you were away." = "Sen yokken sürüş duraklatıldı.";
 "The drop-off beacon" = "Teslim noktası işareti";
