@@ -1,6 +1,4 @@
-Voice Pack and Turkish Fixes
+Turkish Radio Voices
 
-• Fixed: with the Voice Pack and self-voicing, swiping through menus no longer lags.
-• Fixed: the three-finger tap while driving speaks again with the Voice Pack.
-• Turkish everywhere: the last English lines are now in Turkish too, including What's New, the radio and CB voices, the Voice Pack messages, races and duels.
-• A word about ideas: thank you for every one! This is a trucking game, so updates focus on trucks, roads, jobs, towns and accessibility. Planes, trains, boats and other kinds of games won't be added.
+• Türkçe radio: the dispatcher, the radio DJ and the CB truckers now speak real recorded Turkish, with four new voices.
+• Fixed: in Turkish, the radio and CB no longer play the English recordings.

@@ -13,6 +13,9 @@ enum Changelog {
 
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
+        Version(number: "1.5.3", title: "Turkish Radio Voices", items: [
+            "Türkçe radio: the dispatcher, the radio DJ and the CB truckers now speak real recorded Turkish, with four new voices. Thanks to Arda for asking!",
+        ]),
         Version(number: "1.5.2", title: "Voice Pack and Turkish Fixes", items: [
             "Fixed: with the Voice Pack, swiping through menus with self-voicing no longer lags, and the three-finger tap while driving speaks again. Thanks to Mike for reporting it!",
             "Turkish everywhere: the last English lines are now in Turkish too, including What's New, the radio and CB voices, the Voice Pack messages, races and duels. Thanks to Arda for reporting it!",

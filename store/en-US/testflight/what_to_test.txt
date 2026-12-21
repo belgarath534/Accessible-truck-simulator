@@ -1,5 +1,3 @@
-Version 1.5.2 test build: bug fixes only.
+Version 1.5.3 test build: Turkish radio voices.
 
-- Voice Pack + self-voicing: turn both on and swipe quickly through the menus. It should keep up with you and not lag behind.
-- Voice Pack while driving: three-finger tap (GPS) and three-finger swipe down (what's around me) should speak every time.
-- Turkish: set the game to Türkçe and check What's New, the radio DJ and CB lines, the Voice Pack screen, races and duels. Tell us any line still in English.
+Set the game to Türkçe (Settings, Language) and drive a job. The dispatcher, the radio DJ and the CB truckers should speak recorded Turkish. In English nothing changes.
