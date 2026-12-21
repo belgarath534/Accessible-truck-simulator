@@ -29,3 +29,9 @@ Other vehicles and other game modes wait.
   achievement for getting them all. Small, and truck stops are part of trucking. Gives a reason to drive to every town.
 - **Sounds inside the truck stop store** (Joe): a cashier when you buy, the diner with food and customers.
 - **Better engines for the cars, SUVs and motorcycles** (Joe, Reece): the diesels sound real, the others don't yet.
+- **Police air horn** (Arda): a deep, loud air horn on the police car, separate from the siren. Fits the horn work.
+- **Change a blown tire yourself** (Joe): spin the air tool around each lug nut instead of an automatic change.
+- **Louder lane guidance beeps** (player, via Send Feedback): already at 100 percent and still wants them louder and earlier.
+- Bug to check: controller vibration doesn't work on a JOOSO controller (1.5.2).
+- Turkish: Arda still hears English in radio and CB lines. Check whether the recorded English voices still play in Turkish.
+- Not for this game: driving a forklift to load trailers (Joe).
