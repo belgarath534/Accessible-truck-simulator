@@ -2,3 +2,4 @@ Turkish Radio Voices
 
 • Türkçe radio: the dispatcher, the radio DJ and the CB truckers now speak real recorded Turkish, with four new voices.
 • Fixed: in Turkish, the radio and CB no longer play the English recordings.
+• Faster Voice Pack menus: lines already said play instantly the next time, so swiping through menus doesn't lag.

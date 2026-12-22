@@ -241,6 +241,10 @@ final class LiveVoice {
     /// so swiping through a menu doesn't leave the voice saying old items one by one.
     private let liveGeneration = NSLockedValue(0)
     private var pending = 0
+    /// Lines already made, so menus read instantly the second time through.
+    private let spoken = NSLockedValue(SpokenCache())
+    /// Cached audio depends on the voice and the speed.
+    private static var cacheKey: String { "\(VoicePackSettingsSnapshot.voice.id)|\(speed)|" }
     private let openedAt = Date()
     /// Called when everything has been said (the radio stops ducking).
     var onIdle: (() -> Void)?
@@ -293,9 +297,18 @@ final class LiveVoice {
         if latest || (Self.keepUp && !test && !queued && busy) { stop() }
         let gen = generation
         let parts = Self.sentences(clean)
-        pending += parts.count
         let volume = Float(min(1, (UserDefaults.standard.object(forKey: "volume") as? Double ?? 0.9) * 1.1))
         let gain = Float(Self.voiceVolume * 2)
+        // Already said before (a menu item swiped past earlier): play it right away, without waiting
+        // for the voice thread, which may still be busy making the line that was just replaced.
+        let key = Self.cacheKey
+        let cached = parts.map { p in spoken.withLock { $0.lookup(key + p) } }
+        if cached.allSatisfy({ $0 != nil }) {
+            for samples in cached { if let samples { queue.append(Self.wav(samples, gain: gain)) } }
+            if !playing { next(volume: volume) }
+            return
+        }
+        pending += parts.count
         worker.run { [weak self] in
             for p in parts {
                 guard let self else { return }
@@ -303,7 +316,11 @@ final class LiveVoice {
                     DispatchQueue.main.async { self.pending -= 1; self.idleIfDone() }
                     continue
                 }
-                let (samples, problem) = self.render(p)
+                var (samples, problem) = (self.spoken.withLock { $0.lookup(key + p) }, "")
+                if samples == nil {
+                    (samples, problem) = self.render(p)
+                    if let samples, p.count <= 100 { self.spoken.withLock { $0.store(key + p, samples) } }
+                }
                 DispatchQueue.main.async {
                     self.pending -= 1
                     VoicePack.shared.report = samples == nil ? "The voice couldn't speak: \(problem)." : nil
@@ -330,6 +347,7 @@ final class LiveVoice {
 
     /// Frees the model's memory (about 330 MB).
     func unload() {
+        spoken.withLock { $0 = SpokenCache() }
         worker.run {
             #if canImport(OnnxRuntimeC) && canImport(MisakiSwift) && os(iOS) && !targetEnvironment(macCatalyst)
             self.session = nil
@@ -466,6 +484,25 @@ final class LiveVoice {
         if !cur.trimmingCharacters(in: .whitespaces).isEmpty { out.append(cur) }
         // Very long sentences are split again: the model has a token limit.
         return out.flatMap { $0.count > 220 ? $0.split(separator: ",").map(String.init) : [$0] }
+    }
+}
+
+/// The last 150 short lines the Voice Pack made, newest kept.
+struct SpokenCache {
+    private var items: [String: [Float]] = [:]
+    private var order: [String] = []
+    private let limit = 150
+
+    mutating func lookup(_ key: String) -> [Float]? {
+        guard let v = items[key] else { return nil }
+        if let i = order.firstIndex(of: key) { order.remove(at: i); order.append(key) }
+        return v
+    }
+
+    mutating func store(_ key: String, _ samples: [Float]) {
+        if items[key] == nil { order.append(key) }
+        items[key] = samples
+        while order.count > limit { items[order.removeFirst()] = nil }
     }
 }
 
