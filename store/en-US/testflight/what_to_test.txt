@@ -1,4 +1,4 @@
-Version 1.5.3 test build: Turkish radio voices.
+Version 1.6 test build: Turkish radio voices.
 
 Set the game to Türkçe (Settings, Language) and drive a job. The dispatcher, the radio DJ and the CB truckers should speak recorded Turkish. In English nothing changes.
 

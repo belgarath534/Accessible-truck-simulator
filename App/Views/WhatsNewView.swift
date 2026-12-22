@@ -13,7 +13,7 @@ enum Changelog {
 
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
-        Version(number: "1.5.3", title: "Turkish Radio Voices", items: [
+        Version(number: "1.6", title: "Turkish Radio Voices", items: [
             "Türkçe radio: the dispatcher, the radio DJ and the CB truckers now speak real recorded Turkish, with four new voices. Thanks to Arda for asking!",
             "Faster Voice Pack menus: lines the voice has already said play instantly the next time, so swiping through menus you've visited before doesn't lag. Thanks to Mike!",
         ]),
