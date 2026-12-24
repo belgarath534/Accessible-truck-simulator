@@ -82,6 +82,8 @@ public struct DeliveryJob: Codable, Equatable, Hashable, Identifiable, Sendable 
     public var closedRoad: Int?
     /// A tow call (tow truck only): where the stranded car is.
     public var tow: TowCall?
+    /// An emergency call (fire truck, police car, ambulance): what happened at the destination.
+    public var emergency: EmergencyCall?
     /// Map town ids (nil for jobs from before the map).
     public var origin: String?
     public var destination: String?
@@ -271,6 +273,7 @@ public struct Payout: Equatable, Sendable {
 
         let late = stats.drivingTime - job.timeLimit
         lines += specialCargoLines(job, stats: stats, late: late > 0)
+        lines += emergencyLines(job, stats: stats)
         if Holiday.isHolidayCargo(job.cargo.name) {
             lines.append(Line(label: "Holiday bonus", amount: Int((Double(base) * Holiday.bonus).rounded())))
         }
@@ -619,6 +622,11 @@ public struct CareerState: Codable, Equatable, Sendable {
             return
         }
         let vehicle = TruckSpec.withID(selectedTruck)
+        if let service = EmergencyCall.Service.of(vehicle.id) {
+            // 1.6: the fire truck, police car and ambulance answer emergency calls.
+            jobBoard = JobBoard.makeEmergencyBoard(using: &rng, from: currentTown, service: service)
+            return
+        }
         if !vehicle.kind.isTruck {
             // Cars, bikes and four-wheelers run courier jobs.
             jobBoard = JobBoard.makeCourierBoard(using: &rng, from: currentTown, kind: vehicle.kind)

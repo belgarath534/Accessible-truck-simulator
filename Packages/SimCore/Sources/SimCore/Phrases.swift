@@ -267,6 +267,18 @@ public struct Phrases {
             : "You skipped the weigh station! Fine: \(Phrases.money(fine)). Signal right to pull in next time."
     }
 
+    // MARK: Emergency calls
+
+    public func emergencyCall(_ job: DeliveryJob) -> String {
+        guard let e = job.emergency, let town = job.destinationName else { return "" }
+        return "\(e.service.title): \(e.situationText(town: town)) \(units.distance(job.distance)), pays \(Phrases.money(job.pay)), time limit \(duration(job.timeLimit, roundToMinutes: true))."
+    }
+
+    public func emergencyIntro(_ job: DeliveryJob) -> String {
+        guard let e = job.emergency, let town = job.destinationName else { return "" }
+        return "\(e.service.title)! \(e.situationText(town: town)) \(units.distance(job.distance)) away, and you have \(duration(job.timeLimit, roundToMinutes: true)). Turn on the lights and siren so traffic pulls over, and get there fast. Arrive with plenty of time left for a fast response bonus."
+    }
+
     // MARK: Tow calls
 
     public func towCall(_ job: DeliveryJob) -> String {
@@ -508,6 +520,7 @@ public struct Phrases {
 
     public func job(_ job: DeliveryJob) -> String {
         if job.tow != nil { return towCall(job) }
+        if job.emergency != nil { return emergencyCall(job) }
         let route = job.destinationName.map { " to \($0)" } ?? ""
         var parts = ["\(job.cargo.name)\(route), \(units.distance(job.distance))",
                      "pays \(Phrases.money(job.pay))",
@@ -523,6 +536,7 @@ public struct Phrases {
 
     public func jobIntro(_ job: DeliveryJob) -> String {
         if job.tow != nil { return towIntro(job) }
+        if job.emergency != nil { return emergencyIntro(job) }
         let towns = job.originName.flatMap { o in job.destinationName.map { "from \(o) to \($0), " } } ?? ""
         var text = "Job: deliver \(job.cargo.name.lowercased()), \(weight(job.cargo.massKg)), \(towns)"
             + "\(units.distance(job.distance)) to the drop-off. "

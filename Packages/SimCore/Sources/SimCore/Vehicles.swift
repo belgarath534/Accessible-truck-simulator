@@ -220,7 +220,7 @@ public extension TruckSpec {
     /// 1.5.1: emergency vehicles, with lights and a siren.
     static let ambulance: TruckSpec = {
         var t = light("Ambulance", id: "ambulance", kind: .car, price: 20_000,
-                      summary: "A box ambulance on a heavy van chassis with a turbo diesel V8. Turn on the lights and siren and traffic pulls over. Medicine and parcels.")
+                      summary: "A box ambulance on a heavy van chassis with a turbo diesel V8. Turn on the lights and siren and traffic pulls over. Ambulance calls: rush to people who need help.")
         t.massKg = 4_500
         t.torqueCurve = [.init(rpm: 700, torque: 600), .init(rpm: 1_800, torque: 1_000), .init(rpm: 2_800, torque: 950),
                          .init(rpm: 3_800, torque: 700), .init(rpm: 4_000, torque: 620)]
@@ -236,7 +236,7 @@ public extension TruckSpec {
 
     static let policeCar: TruckSpec = {
         var t = light("Police Car", id: "police_car", kind: .car, price: 25_000,
-                      summary: "A police interceptor with a tuned V8, firm brakes and lights and a siren. Traffic pulls over when the siren is on. Courier jobs.")
+                      summary: "A police interceptor with a tuned V8, firm brakes and lights and a siren. Traffic pulls over when the siren is on. Police calls: alarms, crashes and break-ins.")
         t.massKg = 1_900
         t.torqueCurve = [.init(rpm: 800, torque: 300), .init(rpm: 3_000, torque: 480), .init(rpm: 4_500, torque: 520),
                          .init(rpm: 6_000, torque: 450), .init(rpm: 6_500, torque: 400)]
@@ -252,7 +252,7 @@ public extension TruckSpec {
 
     static let fireTruck: TruckSpec = {
         var t = light("Fire Truck", id: "fire_truck", kind: .car, price: 35_000,
-                      summary: "A fire engine with a big, roaring diesel, a full water tank and lights and a siren. Heavy and slow to stop, so give yourself room. Courier jobs.")
+                      summary: "A fire engine with a big, roaring diesel, a full water tank and lights and a siren. Heavy and slow to stop, so give yourself room. Fire calls: race to fires in every town.")
         t.massKg = 14_000
         t.torqueCurve = [.init(rpm: 650, torque: 1_400), .init(rpm: 1_200, torque: 2_100), .init(rpm: 1_600, torque: 2_100),
                          .init(rpm: 2_100, torque: 1_700), .init(rpm: 2_300, torque: 1_500)]
@@ -281,7 +281,10 @@ public extension TruckSpec {
                                         .ambulance, .policeCar, .fireTruck, .sportsCar]
 
     /// What a truck runs: tow calls, freight, or courier jobs (each vehicle its own: taxi fares, pickup loads).
-    var jobClass: String { isTowTruck ? "tow" : kind.isTruck ? "freight" : "courier-" + kind.rawValue }
+    var jobClass: String {
+        if let service = EmergencyCall.Service.of(id) { return "emergency-" + service.rawValue }
+        return isTowTruck ? "tow" : kind.isTruck ? "freight" : "courier-" + kind.rawValue
+    }
 }
 
 public extension Cargo {

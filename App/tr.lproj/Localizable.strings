@@ -17,11 +17,13 @@
 "A Thousand Kilometers" = "Bin Kilometre";
 "A black and white checkered flag pattern down the sides, like a race car." = "Yanlarda yarış arabası gibi siyah beyaz damalı bayrak deseni.";
 "A bottle of water. Stay hydrated, driver." = "Bir şişe su. Susuz kalma, şoför.";
+"A box ambulance on a heavy van chassis with a turbo diesel V8. Turn on the lights and siren and traffic pulls over. Ambulance calls: rush to people who need help." = "Turbo dizel V8 motorlu, ağır bir minibüs şasisi üzerinde kasalı bir ambulans. Işıkları ve sireni aç, trafik kenara çeksin. Ambulans çağrıları: yardıma ihtiyacı olan insanlara yetiş.";
 "A box ambulance on a heavy van chassis with a turbo diesel V8. Turn on the lights and siren and traffic pulls over. Medicine and parcels." = "Turbo dizel V8'li, ağır bir kamyonet şasisi üzerinde kutu tipi bir ambulans. Işıkları ve sireni aç, trafik kenara çeksin. İlaç ve paketler.";
 "A cold soda. Fizzy and refreshing." = "Soğuk bir gazlı içecek. Köpüklü ve ferahlatıcı.";
 "A deep, five-chime locomotive horn. Deer don't stand a chance." = "Derin, beş tonlu bir lokomotif kornası. Geyiklerin hiç şansı yok.";
 "A dependable four-door car. Quick off the line, easy to stop, and it sips fuel. It runs courier jobs, not freight. A smooth, humming four-cylinder." = "Güvenilir dört kapılı bir araba. Kalkışı hızlı, durması kolay ve az yakar. Yük değil kurye işleri yapar. Yumuşak, mırıldayan bir dört silindir.";
 "A fire engine with a big, roaring diesel, a full water tank and lights and a siren. Heavy and slow to stop, so give yourself room. Courier jobs." = "Büyük, gürleyen bir dizel motoru, dolu su tankı, ışıkları ve sireni olan bir itfaiye aracı. Ağır ve geç durur, o yüzden kendine yer bırak. Kurye işleri.";
+"A fire engine with a big, roaring diesel, a full water tank and lights and a siren. Heavy and slow to stop, so give yourself room. Fire calls: race to fires in every town." = "Büyük, kükreyen bir dizel motoru, dolu su tankı, ışıkları ve sireni olan bir itfaiye aracı. Ağır ve geç durur, kendine mesafe bırak. Yangın çağrıları: her kasabadaki yangınlara yetiş.";
 "A full-size pickup with a rumbling V8. Heavier than a car and softer in curves, but it carries bigger courier loads that pay more." = "Gürleyen V8'li tam boy bir kamyonet. Arabadan ağır ve virajlarda daha yumuşak, ama daha çok ödeyen daha büyük kurye yükleri taşır.";
 "A guided drive for the newer features: what's around me, truck stops and naps, and the engine brake on a steep hill, plus a quick tour of everything else that's new." = "Yeni özellikler için rehberli bir sürüş: çevremde ne var, mola yerleri ve uyku, dik yokuşta motor freni, ayrıca diğer tüm yeniliklerin kısa bir turu.";
 "A guided first drive that teaches every control, one step at a time." = "Her kontrolü adım adım öğreten rehberli bir ilk sürüş.";
@@ -42,6 +44,7 @@
 "A new line replaces what the voice hasn't said yet, so it always talks about what's happening now." = "Yeni bir cümle, sesin henüz söylemediği şeyin yerini alır, böylece her zaman şu an olanı anlatır.";
 "A one-finger tap holds your speed. Turn it off if you set it by accident. C or Space on a keyboard still works." = "Tek parmakla dokunma hızını korur. Yanlışlıkla açıyorsan kapat. Klavyede C veya Boşluk yine çalışır.";
 "A police interceptor with a tuned V8, firm brakes and lights and a siren. Traffic pulls over when the siren is on. Courier jobs." = "Ayarlı bir V8'li, sağlam frenli, ışıklı ve sirenli bir polis takip aracı. Siren açıkken trafik kenara çeker. Kurye işleri.";
+"A police interceptor with a tuned V8, firm brakes and lights and a siren. Traffic pulls over when the siren is on. Police calls: alarms, crashes and break-ins." = "Ayarlı V8 motorlu, sert frenli, ışıklı ve sirenli bir polis takip aracı. Siren açıkken trafik kenara çekilir. Polis çağrıları: alarmlar, kazalar ve hırsızlıklar.";
 "A practice race against a computer driver. No internet needed." = "Bilgisayar sürücüsüne karşı bir alıştırma yarışı. İnternet gerekmez.";
 "A race-bred sport bike with a four-cylinder that screams to 14,000. Brutally quick, with race brakes. Mind the police. Documents and parcels." = "14.000 devire kadar çığlık atan dört silindirli, yarıştan gelen bir spor motosiklet. Acımasızca hızlı, yarış frenli. Polise dikkat. Belgeler ve paketler.";
 "A real air horn for every truck." = "Her kamyon için gerçek bir havalı korna.";
@@ -76,6 +79,8 @@
 "Air horn" = "Havalı korna";
 "Air horn and police" = "Havalı korna ve polis";
 "Ambulance" = "Ambulans";
+"Ambulance call" = "Ambulans çağrısı";
+"Ambulance call!" = "Ambulans çağrısı!";
 "American man" = "Amerikalı erkek";
 "American man, deeper" = "Amerikalı erkek, daha kalın";
 "American man, lively" = "Amerikalı erkek, canlı";
@@ -88,9 +93,11 @@
 "An idea" = "Bir fikir";
 "An old, tough truck. A bit less power, but it grips the road better in curves. Rough, clattery diesel with a lumpy idle and no turbo." = "Eski, sağlam bir kamyon. Biraz daha az güçlü, ama virajlarda yolu daha iyi tutar. Kaba, takırtılı, düzensiz rölantili ve turbosuz bir dizel.";
 "Announce gear changes" = "Vites değişimlerini söyle";
+"Another patrol car got there first, but they're glad you came." = "Oraya önce başka bir devriye arabası vardı, ama geldiğine sevindiler.";
 "Anybody out there? I've got a load of chickens back here and they will not stop talking." = "Kimse var mı? Arkada bir yük tavuk var ve susmak bilmiyorlar.";
 "Apple Music Fix" = "Apple Music Düzeltmesi";
 "Around Me" = "Çevremde";
+"Arrive with plenty of time left for a fast response bonus." = "Hızlı müdahale bonusu için bol zamanla varmaya çalış.";
 "Asking for a raise." = "Zam istiyor.";
 "At your depots, fuel at the yard costs half, and jobs leaving that town pay 10 percent more." = "Depolarında garajdaki yakıt yarı fiyatına ve o şehirden çıkan işler yüzde 10 daha fazla öder.";
 "Audio and feedback" = "Ses ve geri bildirim";
@@ -150,6 +157,7 @@
 "Buy your first upgrade." = "İlk yükseltmeni satın al.";
 "CB and dispatcher volume" = "CB ve sevkiyat memuru ses düzeyi";
 "CB and dispatcher volume: the radio voices have their own volume slider in Settings, right under Radio voices. Thanks for the idea!" = "CB ve sevkiyat memuru ses düzeyi: telsiz seslerinin Ayarlar'da, Telsiz seslerinin hemen altında kendi ses düzeyi kaydırıcısı var. Fikir için teşekkürler!";
+"Call complete!" = "Çağrı tamamlandı!";
 "Call out speed" = "Hızı söyle";
 "Calls from your drivers: when a truck breaks down, send a tow or let them wait it out." = "Sürücülerinden aramalar: bir kamyon bozulduğunda çekici gönder veya beklemelerine izin ver.";
 "Camouflage" = "Kamuflaj";
@@ -350,6 +358,8 @@
 "Eight new trucks: 11 in all, each with its own recorded engine sound and its own feel, including the electric Volt and the V12 Titan." = "Sekiz yeni kamyon: toplam 11, her birinin kendi kaydedilmiş motor sesi ve kendi hissi var, elektrikli Volt ve V12 Titan dahil.";
 "Electronics" = "Elektronik";
 "Elementary School" = "İlkokul";
+"Emergency Calls" = "Acil Durum Çağrıları";
+"Emergency calls: the Fire Truck, the Police Car and the Ambulance get their own jobs. Dispatch sends you to fires, alarms, crashes and people who need help in other towns. Turn on the lights and siren, and get there fast for a fast response bonus. Thanks to Yara for the idea!" = "Acil durum çağrıları: İtfaiye aracı, polis arabası ve ambulansın artık kendi işleri var. Sevkiyat seni başka kasabalardaki yangınlara, alarmlara, kazalara ve yardıma ihtiyacı olan insanlara gönderiyor. Işıkları ve sireni aç, hızlı müdahale bonusu için çabuk git. Fikir için Yara'ya teşekkürler!";
 "Emergency vehicles" = "Acil durum araçları";
 "Emergency vehicles: drive a Police Car, an Ambulance or a Fire Truck. Turn on the lights and siren and traffic ahead pulls over for you. Thanks for the idea!" = "Acil durum araçları: bir Polis Arabası, bir Ambulans ya da bir İtfaiye Aracı sür. Işıkları ve sireni aç, öndeki trafik senin için kenara çeksin. Fikir için teşekkürler!";
 "Empty Stretch" = "Boş Yol";
@@ -377,6 +387,7 @@
 "Family Car" = "Aile Arabası";
 "Fare complete!" = "Yolculuk tamamlandı!";
 "Fast" = "Hızlı";
+"Fast response bonus" = "Hızlı müdahale bonusu";
 "Faster" = "Daha Hızlı";
 "Faster Voice Pack menus: lines the voice has already said play instantly the next time, so swiping through menus you've visited before doesn't lag. Thanks to Mike!" = "Daha hızlı Ses Paketi menüleri: sesin daha önce söylediği satırlar bir sonraki sefer hemen çalınır, böylece daha önce gezdiğiniz menülerde kaydırmak takılmaz. Mike'a teşekkürler!";
 "Feedback sent. Thank you!" = "Geri bildirim gönderildi. Teşekkürler!";
@@ -390,6 +401,8 @@
 "Finished!" = "Bitti!";
 "Finishes the delivery without backing into the dock. No docking bonus." = "Teslimatı rampaya geri geri yanaşmadan bitirir. Yanaşma primi yok.";
 "Fire Truck" = "İtfaiye Aracı";
+"Fire call" = "Yangın çağrısı";
+"Fire call!" = "Yangın çağrısı!";
 "Fire trucks may pull out here." = "Burada itfaiye araçları çıkabilir.";
 "Firewood" = "Odun";
 "Fireworks" = "Havai fişekler";
@@ -451,8 +464,10 @@
 "Go more than 8 kilometers or 5 miles per hour over the limit near a cop and you'll hear the siren and Pull over. Slow down and stop to get your ticket: $100 plus $25 for every kilometer per hour over. If you don't stop within 25 seconds, you're running from the police: the fine goes up every kilometer, and crashing doubles it. Stop to give up, or keep going and you might lose them." = "Bir polisin yakınında sınırı saatte 8 kilometre veya 5 mil aşarsan siren ve Kenara çek duyarsın. Cezanı almak için yavaşla ve dur: 100 dolar artı sınırın üstündeki her km/saat için 25 dolar. 25 saniye içinde durmazsan polisten kaçıyorsun demektir: ceza her kilometrede artar ve kaza yapmak onu ikiye katlar. Teslim olmak için dur, ya da devam et, belki onları atlatırsın.";
 "Good driving. Keep going. Now read your dashboard: tap the screen twice with two fingers. You'll hear your speed, gear and fuel." = "İyi sürüyorsun. Devam et. Şimdi göstergelerini oku: ekrana iki parmakla iki kez dokun. Hızını, vitesini ve yakıtını duyacaksın.";
 "Good speed, keep it there." = "Hız iyi, böyle devam.";
+"Good work, officer." = "İyi iş, memur bey.";
 "Good." = "İyi.";
 "Gravel" = "Çakıl";
+"Great work, paramedic." = "Harika iş, sağlık görevlisi.";
 "Great, you're up to speed." = "Harika, hıza ulaştın.";
 "Green" = "Yeşil";
 "Halloween" = "Cadılar Bayramı";
@@ -651,6 +666,7 @@
 "Next:" = "Sıradaki:";
 "Nice and controlled, with the engine brake." = "Güzel ve kontrollü, motor freniyle.";
 "Nice curve. Now the horn: swipe up with two fingers." = "Güzel viraj. Şimdi korna: iki parmakla yukarı kaydır.";
+"Nice driving, firefighter." = "Güzel sürüş, itfaiyeci.";
 "No" = "Hayır";
 "No crashes." = "Kaza yok.";
 "No daily streak yet. Deliver a load today to start one." = "Henüz günlük serin yok. Başlatmak için bugün bir yük teslim et.";
@@ -752,6 +768,8 @@
 "Plays a cheerful little tune. Other drivers will smile. Probably." = "Neşeli küçük bir melodi çalar. Diğer sürücüler gülümser. Muhtemelen.";
 "Police Car" = "Polis Arabası";
 "Police and speed limits" = "Polis ve hız sınırları";
+"Police call" = "Polis çağrısı";
+"Police call!" = "Polis çağrısı!";
 "Police cars park in every town and along the interstate and country roads. Not every spot has a cop every time. When you pass one you'll hear a police radio crackle." = "Polis arabaları her şehirde ve otoyol ile köy yolları boyunca park halindedir. Her noktada her seferinde polis olmaz. Birinin yanından geçerken polis telsizi cızırtısı duyarsın.";
 "Police cars that give you a ticket for speeding, but only when one is nearby." = "Hız yaptığında sana ceza yazan polis arabaları, ama sadece biri yakındayken.";
 "Police chases: if you don't pull over for the siren, the police chase you. Stop to give up, or keep driving and the fine grows every kilometer. Lose them and you pay nothing, but crash and the fine doubles. Thanks for the idea!" = "Polis kovalamacaları: sirene rağmen kenara çekmezsen polis seni kovalar. Teslim olmak için dur, ya da sürmeye devam et, ceza her kilometrede büyür. Onları atlatırsan hiçbir şey ödemezsin, ama kaza yaparsan ceza ikiye katlanır. Fikir için teşekkürler!";
@@ -1002,6 +1020,8 @@
 "The clock starts when you start moving. Stop at the drop-off to finish." = "Süre, harekete geçtiğinde başlar. Bitirmek için teslimat noktasında dur.";
 "The connection was lost. Try again." = "Bağlantı koptu. Tekrar dene.";
 "The contract job is first on the board. A late delivery breaks the contract." = "Sözleşme işi panoda ilk sırada. Geç teslimat sözleşmeyi bozar.";
+"The crew gets the hoses on and the fire is out." = "Ekip hortumları açıyor ve yangın sönüyor.";
+"The crew still puts it out." = "Ekip yine de söndürüyor.";
 "The deer jumped out of the way. Road's clear." = "Geyik yoldan atladı. Yol açık.";
 "The deer ran off. Road's clear." = "Geyik kaçtı. Yol açık.";
 "The dispatcher calls in at the start of jobs, and other truckers talk on the CB radio." = "Sevkiyat memuru işlerin başında arar, diğer şoförler CB telsizde konuşur.";
@@ -1033,10 +1053,12 @@
 "The map" = "Harita";
 "The map and GPS" = "Harita ve GPS";
 "The menu music comes back after a drive." = "Menü müziği bir sürüşten sonra geri geliyor.";
+"The patient is in good hands." = "Hasta emin ellerde.";
 "The pause menu." = "Duraklatma menüsü.";
 "The practice drive ends at a drop-off, and the pause menu shows how your trip is going." = "Alıştırma sürüşü bir teslim noktasında biter, duraklatma menüsü de yolculuğunun nasıl gittiğini gösterir.";
 "The road" = "Yol";
 "The road-trip truck. A huge 900 liter tank and the best fuel economy of any diesel: it can cross the map without stopping. Heavy in the curves. Deep, calm, low rumble." = "Uzun yol kamyonu. Devasa 900 litrelik depo ve dizeller arasında en iyi yakıt tüketimi: haritayı durmadan geçebilir. Virajlarda ağır. Derin, sakin, kalın bir gürleme.";
+"The scene is safe and everyone is okay." = "Olay yeri güvende ve herkes iyi.";
 "The sounds of each town, like the Cedar Falls sawmill, plus night, dawn and road works, compared with the rest of the game." = "Her şehrin sesleri, Cedar Falls kereste fabrikası gibi, ayrıca gece, şafak ve yol çalışmaları, oyunun geri kalanına göre.";
 "The sun is coming up. Deer are out at dawn." = "Güneş doğuyor. Geyikler şafakta dışarıda.";
 "The sun is going down. Deer come out at dusk." = "Güneş batıyor. Geyikler alacakaranlıkta ortaya çıkar.";
@@ -1112,6 +1134,7 @@
 "Trucks" = "Kamyonlar";
 "Trucks haul freight from town to town. Buy one to drive it, or give it to a driver for your company." = "Kamyonlar şehirden şehre yük taşır. Sürmek için bir tane satın al veya şirketin için bir şoföre ver.";
 "Trucks, selected, tab 1 of 3" = "Kamyonlar, seçili, sekme 1 / 3";
+"Try to be quicker next time." = "Bir dahaki sefere daha hızlı olmaya çalış.";
 "Tuned Up" = "Bakımlı";
 "Turbo Mode" = "Turbo Modu";
 "Turbo Mode is on: no speed limit and no police. Hold on tight, and slow down for curves." = "Turbo Modu açık: hız sınırı yok, polis yok. Sıkı tutun ve virajlarda yavaşla.";
@@ -1123,6 +1146,7 @@
 "Turn Off Lights and Siren" = "Işıkları ve Sireni Kapat";
 "Turn On Lights and Siren" = "Işıkları ve Sireni Aç";
 "Turn it up to hear the voice over the radio and rain. Above half, the voice is boosted louder than normal." = "Sesi radyo ve yağmurun üstünde duymak için aç. Yarının üstünde ses normalden daha yüksek güçlendirilir.";
+"Turn on the lights and siren so traffic pulls over, and get there fast." = "Trafik kenara çekilsin diye ışıkları ve sireni aç ve hızla oraya git.";
 "Turn signal left or right" = "Sol veya sağ sinyal";
 "Turn signal left." = "Sol sinyal.";
 "Turn signal right." = "Sağ sinyal.";
@@ -1221,6 +1245,9 @@
 "You don't have snow chains. They're in the Garage for next time." = "Kar zincirin yok. Bir dahaki sefere Garaj'da bulabilirsin.";
 "You drove past the drop-off. Recalculating a way back." = "Teslimat noktasını geçtin. Geri dönüş yolu hesaplanıyor.";
 "You drove past the stranded car. Another tow truck took the call: no pay for this one. Drive on to finish." = "Kalmış arabayı geçtin. Çağrıyı başka bir çekici aldı: bunun için ödeme yok. Bitirmek için devam et.";
+"You got there late, and the fire spread a little." = "Geç kaldın ve yangın biraz yayıldı.";
+"You got there late, but the patient is okay." = "Geç kaldın, ama hasta iyi.";
+"You got there late." = "Geç kaldın.";
 "You hear each vehicle in 3D: oncoming traffic comes at you on your left, rushes past and fades behind. Drift over the center line with someone coming and they honk, and you'll hear Oncoming traffic, get back in your lane. Hitting them is a crash." = "Her aracı 3B duyarsın: karşıdan gelen trafik solundan sana doğru gelir, hızla geçer ve arkada kaybolur. Biri gelirken orta çizgiyi geçersen korna çalar ve Karşıdan trafik geliyor, şeridine dön, duyarsın. Çarpmak kazadır.";
 "You hired Rosa" = "Rosa'yı işe aldın";
 "You left the race." = "Yarıştan ayrıldın.";
@@ -1228,6 +1255,7 @@
 "You lost the police! No fine this time." = "Polisi atlattın! Bu sefer ceza yok.";
 "You made it down." = "Aşağı indin.";
 "You made it through." = "Başardın.";
+"You made it!" = "Başardın!";
 "You made it! The hospital has its medicine, and the bridge closed right behind you. Nice work, driver." = "Başardın! Hastane ilacına kavuştu ve köprü hemen arkandan kapandı. Güzel iş, şoför.";
 "You passed the truck stop." = "Mola yerini geçtin.";
 "You sit down in the diner for a burger and fries. You feel rested and ready to go." = "Lokantada oturup hamburger ve patates kızartması yiyorsun. Dinlenmiş ve yola hazır hissediyorsun.";

@@ -1,5 +1,5 @@
-Turkish Radio Voices
+Emergency Calls
 
-• Türkçe radio: the dispatcher, the radio DJ and the CB truckers now speak real recorded Turkish, with four new voices.
-• Fixed: in Turkish, the radio and CB no longer play the English recordings.
-• Faster Voice Pack menus: lines already said play instantly the next time, so swiping through menus doesn't lag.
+• Emergency calls: the Fire Truck, the Police Car and the Ambulance get their own jobs. Rush to fires, alarms, crashes and people who need help, with lights and siren on.
+• Türkçe radio: the dispatcher, the radio DJ and the CB truckers now speak real recorded Turkish.
+• Faster Voice Pack menus: lines already said play instantly the next time.

@@ -40,6 +40,8 @@ final class FeedbackCoordinator {
     private var shiftedThisFrame: (gear: Int, up: Bool)?
     /// Taxi: who's riding (nil for other drives).
     var passenger: Passenger?
+    /// 1.6: the emergency call being answered, for what's said on arrival.
+    var emergencyJob: DeliveryJob?
     /// Off-road trail: the one being driven (nil for other drives).
     var trail: Trail?
     /// The name the player gave this truck, if any; set before start().
@@ -467,11 +469,14 @@ final class FeedbackCoordinator {
                 audio.playEffect(VehicleSoundCues.door, volume: 0.9)
                 goodbye = (summary.stats.passengerComplaints == 0 && summary.stats.crashes == 0 ? p.happy : p.unhappy) + " "
             }
+            if let job = emergencyJob, let e = job.emergency {
+                goodbye = (summary.stats.drivingTime <= job.timeLimit ? e.service.success : e.service.lateArrival) + " "
+            }
             audio.setMuted(true)
             haptics.update(engineRunning: false, rpmFraction: 0, load: 0, onRumbleStrip: false)
             haptics.tap(intensity: 1, sharpness: 0.2)
             // VoiceOver reads the results screen itself; without it, the game reads them out.
-            let done = trail != nil ? "Finished!" : passenger != nil ? "Fare complete!" : "Delivered!"
+            let done = trail != nil ? "Finished!" : passenger != nil ? "Fare complete!" : emergencyJob != nil ? "Call complete!" : "Delivered!"
             if UIAccessibility.isVoiceOverRunning {
                 speech.speak(goodbye + done, priority: .high)
             } else {

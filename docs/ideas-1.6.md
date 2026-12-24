@@ -37,3 +37,4 @@ Other vehicles and other game modes wait.
 - Not for this game: driving a forklift to load trailers (Joe).
 - Done: Turkish radio voices (dispatcher Ece, DJ Ali Rıza, Big Mike Aydın, Smooth Rider Ahmet), made with ElevenLabs. Ask Arda to check them in TestFlight.
 - Languages: only add ones the developer can check. Portuguese is their first language, so it's an easy yes if players ask. Spanish is possible too, since they understand it. Turkish stays, including the recorded radio voices.
+- Done: emergency calls for the fire truck, police car and ambulance (Yara; also asked for by the JOOSO controller player).

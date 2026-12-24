@@ -3,3 +3,5 @@ Version 1.6 test build: Turkish radio voices.
 Set the game to Türkçe (Settings, Language) and drive a job. The dispatcher, the radio DJ and the CB truckers should speak recorded Turkish. In English nothing changes.
 
 Voice Pack with self-voicing: swipe through a menu, then swipe through it again. The second time should read instantly.
+
+Emergency calls: buy or pick the Fire Truck, Police Car or Ambulance in the Garage, then open Jobs. You should see three calls in other towns. Turn on the siren and drive there.

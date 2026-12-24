@@ -142,7 +142,7 @@ final class DrivingController: NSObject, ObservableObject {
         session.turbo = settings.turbo && navigator != nil && !ScreenshotMode.isOn
         session.cargoKind = drive.job?.cargo.kind ?? .standard
         session.passenger = drive.job?.cargo.passenger
-        session.dockingEnabled = settings.docking && drive.job != nil && drive.job?.tow == nil && !drive.isDuel && !ScreenshotMode.isOn
+        session.dockingEnabled = settings.docking && drive.job != nil && drive.job?.tow == nil && drive.job?.emergency == nil && !drive.isDuel && !ScreenshotMode.isOn
         session.towPickupAt = drive.job?.tow?.pickupAt
         session.cbRadioEnabled = settings.radioVoices && navigator != nil && !ScreenshotMode.isOn
         session.blowoutsEnabled = navigator != nil && !ScreenshotMode.isOn
@@ -193,6 +193,7 @@ final class DrivingController: NSObject, ObservableObject {
         feedback.isTruck = session.spec.kind.isTruck
         feedback.vehicle = session.spec.kind
         feedback.passenger = drive.job?.cargo.passenger
+        feedback.emergencyJob = drive.job?.emergency != nil ? drive.job : nil
         feedback.trail = drive.trail
         feedback.truckNickname = career.state.nickname(for: session.spec)
         feedback.freeDriveTown = career.state.currentTownName
