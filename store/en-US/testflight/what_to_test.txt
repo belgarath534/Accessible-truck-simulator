@@ -5,3 +5,5 @@ Set the game to Türkçe (Settings, Language) and drive a job. The dispatcher, t
 Voice Pack with self-voicing: swipe through a menu, then swipe through it again. The second time should read instantly.
 
 Emergency calls: buy or pick the Fire Truck, Police Car or Ambulance in the Garage, then open Jobs. You should see three calls in other towns. Turn on the siren and drive there.
+
+Auto tow: in Company, turn on Auto tow. Broken-down drivers should get towed for $300 by themselves.
