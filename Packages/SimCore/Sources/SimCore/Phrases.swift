@@ -408,8 +408,13 @@ public struct Phrases {
         guard !reports.isEmpty else { return nil }
         let parts = reports.map { r -> String in
             var text = r.jobs > 0 ? "\(r.name) delivered \(r.jobs) job\(r.jobs == 1 ? "" : "s") and earned \(Phrases.money(r.earned))" : ""
+            if r.autoTows > 0 {
+                text += (text.isEmpty ? "" : ". ") + (r.autoTows == 1
+                    ? "\(r.name)'s truck broke down, and auto tow paid \(Phrases.money(Driver.towCost)) to get them going again"
+                    : "\(r.name)'s truck broke down \(r.autoTows) times, and auto tow paid \(Phrases.money(Driver.towCost * r.autoTows)) to get them going again")
+            }
             if let town = r.brokeDownIn {
-                text += (text.isEmpty ? "" : ". ") + "\(r.name) called on the radio: their truck broke down near \(town). Send a tow for \(Phrases.money(Driver.towCost)), or let them wait two hours for a repair: answer in the Company screen"
+                text += (text.isEmpty ? "" : ". ") + "\(r.name) called on the radio: their truck broke down near \(town). Send a tow for \(Phrases.money(Driver.towCost)), or let them wait two hours for a repair: answer in the Company screen. Or turn on auto tow there, and tows are paid for automatically"
             }
             if let raise = r.askedForRaise {
                 text += ". \(r.name) has the experience to move up a star and asks for a raise of \(Phrases.money(raise)): answer in the Company screen"

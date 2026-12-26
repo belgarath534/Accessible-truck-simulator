@@ -384,6 +384,8 @@ public struct CareerState: Codable, Equatable, Sendable {
     public var boardDate: Date?
     /// Story missions finished, in order.
     public var storyProgress: Int = 0
+    /// 1.6: when a hired driver breaks down, pay for the tow automatically so they keep working.
+    public var autoTow = false
     /// Hired drivers' trucks can break down (not saved; tests that count deliveries turn it off).
     public var driverBreakdowns = true
     public static let homeTown = "millbrook"
@@ -421,6 +423,7 @@ public struct CareerState: Codable, Equatable, Sendable {
         case racesWon
         case bestSportsSpeed, pizzasDelivered, streetRacesWon, trailBest
         case reputation, contract, contractOffer, storyProgress
+        case autoTow
     }
 
     public init(from decoder: Decoder) throws {
@@ -490,6 +493,7 @@ public struct CareerState: Codable, Equatable, Sendable {
         contract = try c.decodeIfPresent(Contract.self, forKey: .contract)
         contractOffer = try c.decodeIfPresent(Contract.self, forKey: .contractOffer)
         storyProgress = try c.decodeIfPresent(Int.self, forKey: .storyProgress) ?? 0
+        autoTow = try c.decodeIfPresent(Bool.self, forKey: .autoTow) ?? false
         visitedTowns = try c.decodeIfPresent([String].self, forKey: .visitedTowns)
             ?? Array(Set([CareerState.homeTown, currentTown])).sorted()
         // Jobs saved before the map (or from another town) are replaced with jobs from here.

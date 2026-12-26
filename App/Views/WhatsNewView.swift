@@ -15,6 +15,7 @@ enum Changelog {
     static let versions: [Version] = [
         Version(number: "1.6", title: "Emergency Calls", items: [
             "Emergency calls: the Fire Truck, the Police Car and the Ambulance get their own jobs. Dispatch sends you to fires, alarms, crashes and people who need help in other towns. Turn on the lights and siren, and get there fast for a fast response bonus. Thanks to Yara for the idea!",
+            "Auto tow: in the Company screen, turn on Auto tow and a broken-down driver gets a tow for $300 automatically, so they keep delivering while you're away. Thanks for the idea!",
             "Türkçe radio: the dispatcher, the radio DJ and the CB truckers now speak real recorded Turkish, with four new voices. Thanks to Arda for asking!",
             "Faster Voice Pack menus: lines the voice has already said play instantly the next time, so swiping through menus you've visited before doesn't lag. Thanks to Mike!",
         ]),

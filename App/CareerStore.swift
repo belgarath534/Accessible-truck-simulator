@@ -135,6 +135,11 @@ final class CareerStore: ObservableObject {
         return ok
     }
 
+    func setAutoTow(_ on: Bool) {
+        state.autoTow = on
+        save()
+    }
+
     func letWait(_ driver: Driver) {
         state.letWait(driver)
         save()

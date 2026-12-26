@@ -101,6 +101,8 @@
 "Asking for a raise." = "Zam istiyor.";
 "At your depots, fuel at the yard costs half, and jobs leaving that town pay 10 percent more." = "Depolarında garajdaki yakıt yarı fiyatına ve o şehirden çıkan işler yüzde 10 daha fazla öder.";
 "Audio and feedback" = "Ses ve geri bildirim";
+"Auto tow" = "Otomatik çekici";
+"Auto tow: in the Company screen, turn on Auto tow and a broken-down driver gets a tow for $300 automatically, so they keep delivering while you're away. Thanks for the idea!" = "Otomatik çekici: Şirket ekranında Otomatik çekiciyi aç, arızalanan bir sürücüye otomatik olarak $300 karşılığında çekici gönderilsin ve sen yokken teslimat yapmaya devam etsin. Fikir için teşekkürler!";
 "Available jobs" = "Mevcut işler";
 "Back" = "Geri";
 "Back in your lane." = "Şeridine döndün.";
@@ -725,6 +727,7 @@
 "Open Spotify" = "Spotify'ı Aç";
 "Opens the iPhone Settings for this game, where you can choose English or Türkçe." = "Bu oyun için iPhone Ayarları'nı açar; orada English veya Türkçe'yi seçebilirsin.";
 "Or one-finger double tap on the driving area." = "Ya da sürüş alanına bir parmakla çift dokun.";
+"Or turn on auto tow there, and tows are paid for automatically." = "Ya da orada otomatik çekiciyi aç, çekici ücretleri kendiliğinden ödensin.";
 "Or two-finger double tap, or two-finger swipe up." = "Ya da iki parmakla çift dokun veya iki parmakla yukarı kaydır.";
 "Orange" = "Turuncu";
 "Other vehicles on the map's roads. The practice loop never has traffic." = "Haritanın yollarındaki diğer araçlar. Alıştırma turunda asla trafik olmaz.";

@@ -865,6 +865,8 @@ struct CompanyView: View {
             Section {
                 SVText("Bank: \(Phrases.money(career.money))")
                 NameField(label: "Company name", current: career.state.companyName) { career.setCompanyName($0) }
+                SVToggle("Auto tow", isOn: Binding(get: { career.state.autoTow }, set: { career.setAutoTow($0) }),
+                         hint: "When a driver's truck breaks down, a tow is sent for \(Phrases.money(Driver.towCost)) automatically, so they keep working. Only when you have the money.")
                 SVText("Drivers deliver jobs in your trucks and earn money for the company, even while the game is closed, for up to 8 hours at a time. Each driver needs a truck other than the one you drive. You can rename any of your drivers, and new drivers never share a first or last name with someone you've already hired.")
             }
             SVSection("Your drivers") {

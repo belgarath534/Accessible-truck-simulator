@@ -67,6 +67,8 @@ public struct DriverReport: Equatable, Sendable {
     public var quit = false
     /// Their truck broke down near this town.
     public var brokeDownIn: String?
+    /// Tows paid for automatically (auto tow on).
+    public var autoTows = 0
 
     public init(name: String, jobs: Int, earned: Int, askedForRaise: Int? = nil, quit: Bool = false, brokeDownIn: String? = nil) {
         self.name = name
@@ -210,6 +212,13 @@ public extension CareerState {
             let elapsed = min(Company.maxAwaySeconds, max(0, now.timeIntervalSince(drivers[i].lastUpdate)))
             drivers[i].lastUpdate = now
             guard drivers[i].truckID != nil, elapsed > 0 else { continue }
+            var autoTows = 0
+            // Auto tow: a driver already waiting for an answer gets their tow now.
+            if drivers[i].brokeDownIn != nil, drivers[i].stuckUntil == nil, autoTow, money >= Driver.towCost {
+                money -= Driver.towCost
+                autoTows += 1
+                drivers[i].brokeDownIn = nil
+            }
             // Broken down: no work until a tow comes, or the wait is over.
             if drivers[i].brokeDownIn != nil {
                 guard let until = drivers[i].stuckUntil, now >= until else { continue }
@@ -228,6 +237,12 @@ public extension CareerState {
                 let when = UInt64(max(0, now.timeIntervalSince1970))
                 var rng = SeededRandom(seed: idSeed &+ UInt64(drivers[i].jobsDone + n) &* 2_654_435_761 &+ when)
                 if Double.random(in: 0...1, using: &rng) < Driver.breakdownChance {
+                    // Auto tow: pay for it and keep going.
+                    if autoTow && money >= Driver.towCost {
+                        money -= Driver.towCost
+                        autoTows += 1
+                        continue
+                    }
                     jobs = n
                     let towns = WorldMap.standard.towns
                     breakdownTown = towns.randomElement(using: &rng)?.name ?? "Millbrook"
@@ -238,17 +253,27 @@ public extension CareerState {
             if let town = breakdownTown {
                 drivers[i].brokeDownIn = town
                 if jobs == 0 {
-                    reports.append(DriverReport(name: drivers[i].name, jobs: 0, earned: 0, brokeDownIn: town))
+                    var report = DriverReport(name: drivers[i].name, jobs: 0, earned: 0, brokeDownIn: town)
+                    report.autoTows = autoTows
+                    reports.append(report)
                     continue
                 }
             }
-            guard jobs > 0 else { continue }
+            guard jobs > 0 else {
+                if autoTows > 0 {
+                    var report = DriverReport(name: drivers[i].name, jobs: 0, earned: 0)
+                    report.autoTows = autoTows
+                    reports.append(report)
+                }
+                continue
+            }
             let pay = jobs * drivers[i].payPerJob
             drivers[i].jobsDone += jobs
             drivers[i].earned += pay
             money += pay
             totalEarned += pay
             var report = DriverReport(name: drivers[i].name, jobs: jobs, earned: pay, brokeDownIn: breakdownTown)
+            report.autoTows = autoTows
             if drivers[i].raiseRequest != nil {
                 // Still waiting for an answer: their patience runs out.
                 let left = (drivers[i].deliveriesUntilQuit ?? Driver.patience) - jobs
