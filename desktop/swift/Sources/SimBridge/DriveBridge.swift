@@ -43,8 +43,8 @@ final class DriveBridge {
 
     private func makeTutorial() -> GuidedLesson? {
         switch drive {
-        case .tutorial: return Tutorial(mode: .joystick, units: settings.units, voiceOver: false)
-        case .advancedTutorial: return AdvancedTutorial(units: settings.units)
+        case .tutorial: return Tutorial(mode: .joystick, units: settings.units, voiceOver: false, keyboard: true)
+        case .advancedTutorial: return AdvancedTutorial(units: settings.units, keyboard: true)
         default: return nil
         }
     }

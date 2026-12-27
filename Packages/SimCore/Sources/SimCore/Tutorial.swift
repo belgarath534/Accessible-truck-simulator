@@ -44,18 +44,24 @@ public final class Tutorial {
     /// With VoiceOver on, its own three-finger double tap (speech on and off) can win over the game's,
     /// so the engine step also accepts a one-finger double tap and says so.
     let voiceOver: Bool
+    /// The Windows version: keys instead of gestures.
+    let keyboard: Bool
 
-    public init(mode: TouchSteeringMode, units: UnitSystem, voiceOver: Bool = false) {
+    public init(mode: TouchSteeringMode, units: UnitSystem, voiceOver: Bool = false, keyboard: Bool = false) {
         self.mode = mode
         self.units = units
         self.voiceOver = voiceOver
+        self.keyboard = keyboard
     }
+
+    /// The gesture, or on Windows the key, for each step.
+    private func how(_ gesture: String, _ key: String) -> String { keyboard ? key : gesture }
 
     /// True while the tutorial is waiting for the engine, when a one-finger double tap starts it too.
     public var waitingForEngine: Bool { step == .startEngine }
 
     private var voiceOverEngineTip: String {
-        voiceOver ? " If VoiceOver says speech off, do it once more to turn its speech back on, then double tap with one finger instead." : ""
+        voiceOver && !keyboard ? " If VoiceOver says speech off, do it once more to turn its speech back on, then double tap with one finger instead." : ""
     }
 
     /// Steps the tutorial. `actions` are the gestures the player made since the last call.
@@ -72,7 +78,7 @@ public final class Tutorial {
             step = Step(rawValue: step.rawValue + 1) ?? .done
             sinceSpoken = 0
             resetProgress()
-            if isComplete { return praise(finished) + " " + Tutorial.finished }
+            if isComplete { return praise(finished) + " " + finishedWords }
             return praise(finished) + " " + instruction(step)
         }
         sinceSpoken += dt
@@ -139,16 +145,24 @@ public final class Tutorial {
     static let welcome = "Welcome to the tutorial. I'll teach you to drive one step at a time, and wait for you at each step. There's no traffic here, and crashes don't cost anything."
     static let finished = "That's everything you need. Tutorial complete! Next, take a job from the Job Board to start earning money. Two-finger swipe down opens the pause menu any time you need it."
 
+    private var finishedWords: String {
+        keyboard ? "That's everything you need. Tutorial complete! Next, take a job from the Job Board to start earning money. Escape opens the pause menu any time you need it, and slash tells you every key."
+                 : Tutorial.finished
+    }
+
     private var accelerateWords: String {
-        mode == .tilt ? "hold your finger on the right half of the screen" : "put one finger on the screen and slide it up"
+        if keyboard { return "hold the Up arrow, or W" }
+        return mode == .tilt ? "hold your finger on the right half of the screen" : "put one finger on the screen and slide it up"
     }
 
     private var brakeWords: String {
-        mode == .tilt ? "hold your finger on the left half of the screen" : "slide your finger down"
+        if keyboard { return "hold the Down arrow, or S" }
+        return mode == .tilt ? "hold your finger on the left half of the screen" : "slide your finger down"
     }
 
     private var steerWords: String {
-        mode == .tilt
+        if keyboard { return "To steer, tap the Left and Right arrows, or A and D. Short taps work best." }
+        return mode == .tilt
             ? "To steer, tilt the phone like a steering wheel: lower the right end to go right, the left end to go left."
             : "To steer, slide your finger left or right."
     }
@@ -160,28 +174,28 @@ public final class Tutorial {
     public func instruction(_ step: Step) -> String {
         switch step {
         case .startEngine:
-            let hold = mode == .tilt ? " Hold your phone sideways, like a steering wheel." : ""
-            return "First, start the engine.\(hold) Tap the screen twice with three fingers.\(voiceOverEngineTip)"
+            let hold = mode == .tilt && !keyboard ? " Hold your phone sideways, like a steering wheel." : ""
+            return "First, start the engine.\(hold) \(how("Tap the screen twice with three fingers.", "Press N."))\(voiceOverEngineTip)"
         case .accelerate:
             return "Now let's move. To accelerate, \(accelerateWords). The engine gets louder as you speed up and the gears change by themselves. Get up to \(targetSpeedWords)."
         case .stayInLane:
             return "Now stay in your lane. \(steerWords) If you drift, you'll hear a beeping tone on that side; steer away from it, gently. Go too far and you'll hear the rumble strip. Keep the truck in the middle of the lane for 15 seconds."
         case .dashboard:
-            return "Good driving. Keep going. Now read your dashboard: tap the screen twice with two fingers. You'll hear your speed, gear and fuel."
+            return "Good driving. Keep going. Now read your dashboard: \(how("tap the screen twice with two fingers", "press I")). You'll hear your speed, gear and fuel."
         case .roadAhead:
-            return "Next, ask the GPS what's ahead: tap the screen once with three fingers. It tells you about the next curve and how far you have to go."
+            return "Next, ask the GPS what's ahead: \(how("tap the screen once with three fingers", "press G")). It tells you about the next curve and how far you have to go."
         case .signalOn:
-            return "Turn signals choose your way at junctions on the map. Swipe right with two fingers to turn on the right signal."
+            return "Turn signals choose your way at junctions on the map. \(how("Swipe right with two fingers", "Press the right bracket key")) to turn on the right signal."
         case .signalOff:
-            return "Hear the ticking? That's your signal. To cancel it, tap once with two fingers."
+            return "Hear the ticking? That's your signal. To cancel it, \(how("tap once with two fingers", "press Backspace"))."
         case .curve:
             return "Curves are announced before you reach them, with how sharp they are. Slow down before sharp ones, and steer with the curve. Keep driving and get through the next curve."
         case .horn:
-            return "Nice curve. Now the horn: swipe up with two fingers."
+            return "Nice curve. Now the horn: \(how("swipe up with two fingers", "press H"))."
         case .brake:
             return "Last step: stop the truck. To brake, \(brakeWords), until you've stopped completely. At a delivery you stop on the drop-off the same way."
         case .done:
-            return Tutorial.finished
+            return finishedWords
         }
     }
 
@@ -203,7 +217,7 @@ public final class Tutorial {
     private func reminder(_ step: Step, session: DrivingSession) -> String {
         switch step {
         case .accelerate where session.truck.engine != .running:
-            return "The engine is off. Tap twice with three fingers to start it.\(voiceOverEngineTip)"
+            return "The engine is off. \(how("Tap twice with three fingers to start it.", "Press N to start it."))\(voiceOverEngineTip)"
         case .stayInLane where session.truck.speed < 3:
             return "Keep moving: \(accelerateWords). Then keep the truck in the middle of the lane."
         case .curve where session.truck.speed < 3:

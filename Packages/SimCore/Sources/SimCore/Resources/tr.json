@@ -2022,5 +2022,22 @@
 "Or turn on auto tow there, and tows are paid for automatically.": "Ya da orada otomatik çekiciyi aç, çekici ücretleri kendiliğinden ödensin.",
 "{0}'s truck broke down, and auto tow paid {1} to get them going again.": "{0} adlı sürücünün kamyonu arızalandı ve otomatik çekici yeniden yola çıkması için {1} ödedi.",
 "{0}'s truck broke down {1} times, and auto tow paid {2} to get them going again.": "{0} adlı sürücünün kamyonu {1} kez arızalandı ve otomatik çekici yeniden yola çıkması için {2} ödedi.",
-"{0} delivered {1} job{2} and earned {3}.": "{0}, {1} iş teslim etti ve {3} kazandı."
+"{0} delivered {1} job{2} and earned {3}.": "{0}, {1} iş teslim etti ve {3} kazandı.",
+"First, start the engine.{0} Press N.{1}": "Önce motoru çalıştır.{0} N tuşuna bas.{1}",
+"First, start the engine. Press N.": "Önce motoru çalıştır. N tuşuna bas.",
+"hold the Up arrow, or W": "Yukarı ok tuşunu ya da W'yi basılı tut",
+"hold the Down arrow, or S": "Aşağı ok tuşunu ya da S'yi basılı tut",
+"To steer, tap the Left and Right arrows, or A and D. Short taps work best.": "Direksiyon için Sol ve Sağ ok tuşlarına ya da A ve D'ye bas. Kısa basışlar en iyisidir.",
+"Good driving. Keep going. Now read your dashboard: press I. You'll hear your speed, gear and fuel.": "İyi sürüyorsun. Devam et. Şimdi göstergelerini oku: I tuşuna bas. Hızını, vitesini ve yakıtını duyacaksın.",
+"Next, ask the GPS what's ahead: press G. It tells you about the next curve and how far you have to go.": "Sırada, GPS'e ileride ne olduğunu sor: G tuşuna bas. Sana bir sonraki virajı ve ne kadar yolun kaldığını söyler.",
+"Turn signals choose your way at junctions on the map. Press the right bracket key to turn on the right signal.": "Sinyaller haritadaki kavşaklarda yolunu seçer. Sağ sinyali açmak için sağ köşeli parantez tuşuna bas.",
+"Hear the ticking? That's your signal. To cancel it, press Backspace.": "Tıkırtıyı duyuyor musun? Bu senin sinyalin. İptal etmek için Geri tuşuna bas.",
+"Nice curve. Now the horn: press H.": "Güzel viraj. Şimdi korna: H tuşuna bas.",
+"The engine is off. Press N to start it.{0}": "Motor kapalı. Çalıştırmak için N tuşuna bas.{0}",
+"The engine is off. Press N to start it.": "Motor kapalı. Çalıştırmak için N tuşuna bas.",
+"That's everything you need. Tutorial complete! Next, take a job from the Job Board to start earning money. Escape opens the pause menu any time you need it, and slash tells you every key.": "İhtiyacın olan her şey bu. Eğitim tamamlandı! Sırada, para kazanmaya başlamak için İş Panosu'ndan bir iş al. Escape istediğin zaman duraklatma menüsünü açar, eğik çizgi de tüm tuşları söyler.",
+"Start the engine with N, and drive off. Get up to about {0} {1}.": "Motoru N ile çalıştır ve hareket et. Yaklaşık {0} {1} hıza çık.",
+"First, what's around me. Press E. On a real road it tells you about traffic, deer, hills, weigh stations and the weather.": "Önce, çevremde ne var. E tuşuna bas. Gerçek bir yolda sana trafik, geyikler, tepeler, kantarlar ve hava hakkında bilgi verir.",
+"Press N to start the engine.": "Motoru çalıştırmak için N tuşuna bas.",
+"Advanced tutorial complete! A few more new things to try. The Garage has the Road Train, with two trailers and bigger pay. In Settings you'll find the manual gearbox, and Tiredness and naps. And comma and period change songs on the radio. Have fun out there!": "İleri eğitim tamamlandı! Denenecek birkaç yeni şey daha. Garajda iki römorklu ve daha çok kazandıran Yol Treni var. Ayarlarda manuel vitesi ve Yorgunluk ve şekerlemeleri bulacaksın. Virgül ve nokta da radyoda şarkı değiştirir. İyi eğlenceler!"
 }

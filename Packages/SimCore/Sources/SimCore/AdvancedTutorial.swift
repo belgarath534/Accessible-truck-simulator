@@ -42,7 +42,21 @@ public final class AdvancedTutorial: GuidedLesson {
     private var held = 0.0
     private var sawEngineBrake = false
 
-    public init(units: UnitSystem) { self.units = units }
+    /// The Windows version: keys instead of gestures.
+    let keyboard: Bool
+
+    public init(units: UnitSystem, keyboard: Bool = false) {
+        self.units = units
+        self.keyboard = keyboard
+    }
+
+    private func how(_ gesture: String, _ key: String) -> String { keyboard ? key : gesture }
+
+    /// The closing words, with the keys on Windows.
+    var finishedWords: String {
+        keyboard ? "Advanced tutorial complete! A few more new things to try. The Garage has the Road Train, with two trailers and bigger pay. In Settings you'll find the manual gearbox, and Tiredness and naps. And comma and period change songs on the radio. Have fun out there!"
+                 : AdvancedTutorial.finished
+    }
 
     public static let welcome = "Welcome to the advanced tutorial. It shows you the newer features, one at a time, on a quiet road with no traffic."
 
@@ -61,7 +75,7 @@ public final class AdvancedTutorial: GuidedLesson {
             sinceSpoken = 0
             listening = nil
             held = 0
-            if isComplete { return praise(finished) + " " + Self.finished }
+            if isComplete { return praise(finished) + " " + finishedWords }
             return praise(finished) + " " + instruction(step)
         }
         sinceSpoken += dt
@@ -111,15 +125,15 @@ public final class AdvancedTutorial: GuidedLesson {
     public func instruction(_ step: Step) -> String {
         switch step {
         case .drive:
-            return "Start the engine with a three-finger double tap, and drive off. Get up to about \(units.speed(30 / 3.6)) \(units.speedUnitSpoken)."
+            return "Start the engine \(how("with a three-finger double tap", "with N")), and drive off. Get up to about \(units.speed(30 / 3.6)) \(units.speedUnitSpoken)."
         case .aroundMe:
-            return "First, what's around me. Swipe down with three fingers. On a real road it tells you about traffic, deer, hills, weigh stations and the weather."
+            return "First, what's around me. \(how("Swipe down with three fingers", "Press E")). On a real road it tells you about traffic, deer, hills, weigh stations and the weather."
         case .truckStop:
-            return "Next, a truck stop. There's one just ahead. As you reach it, signal right with a two-finger swipe right, slow down, and stop at the pump. If you go past, don't worry: the road loops around."
+            return "Next, a truck stop. There's one just ahead. As you reach it, signal right \(how("with a two-finger swipe right", "with the right bracket key")), slow down, and stop at the pump. If you go past, don't worry: the road loops around."
         case .leaveStop:
             return "While you're stopped, the tank fills up. On long drives you'll get tired, and stopping at a truck stop gives you a quick nap and a bonus on your next delivery. When you're ready, drive off."
         case .hill:
-            return "Now a steep hill, going down. Take your finger off the gas and let the truck roll. The engine brake holds it back: listen for its deep rattle. Use the brakes only if you need to, because on long hills they get hot."
+            return "Now a steep hill, going down. \(how("Take your finger off the gas", "Let go of the Up arrow")) and let the truck roll. The engine brake holds it back: listen for its deep rattle. Use the brakes only if you need to, because on long hills they get hot."
         case .stop:
             return "Now bring the truck to a stop."
         case .done:
@@ -141,8 +155,8 @@ public final class AdvancedTutorial: GuidedLesson {
 
     private func reminder(session s: DrivingSession) -> String {
         switch step {
-        case .drive where s.truck.engine != .running: return "Tap twice with three fingers to start the engine."
-        case .truckStop where s.truck.speed < 1: return "Signal right with a two-finger swipe right, then drive on slowly to the truck stop and stop there."
+        case .drive where s.truck.engine != .running: return how("Tap twice with three fingers to start the engine.", "Press N to start the engine.")
+        case .truckStop where s.truck.speed < 1: return "Signal right \(how("with a two-finger swipe right", "with the right bracket key")), then drive on slowly to the truck stop and stop there."
         case .hill where s.truck.speed < 2: return "Drive on to the hill, and let the engine brake hold the truck on the way down."
         default: return instruction(step)
         }
