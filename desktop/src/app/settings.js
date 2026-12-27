@@ -31,6 +31,7 @@ const DEFAULTS = {
   language: 'auto',
   captions: true,
   setupDone: false,
+  selfVoicing: true,
   radioSource: 'gameRadio',
   musicFolder: '',
 };

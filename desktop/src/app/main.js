@@ -9,6 +9,7 @@ import { DriveView } from './view.js';
 import { Drive } from './drive.js';
 import { SimCore } from './simcore.js';
 import { loadSettings, simSettings } from './settings.js';
+import { SelfVoice } from './selfvoice.js';
 
 const $ = (id) => document.getElementById(id);
 const settings = loadSettings();
@@ -17,6 +18,7 @@ const music = new MusicPlayer();
 const speech = new Speech();
 const input = new Input();
 const view = new DriveView($('drive-canvas'));
+const selfVoice = new SelfVoice(speech, settings);
 let sim = null;
 let drive = null;
 let lastStart = null;
@@ -60,7 +62,6 @@ function showMenu() {
   $('btn-advanced').hidden = !done;
   $('btn-continue').hidden = !m.hasSavedDrive;
   $('btn-free').setAttribute('aria-description', m.freeDriveHint ?? '');
-  $('btn-turbo').setAttribute('aria-pressed', String(!!settings.turbo));
   $('btn-turbo').textContent = call('translate', { texts: [`Turbo Mode: ${settings.turbo ? 'on' : 'off'}`] }).texts[0];
   for (const id of ['pause', 'results', 'store']) $(id).hidden = true;
   show('menu');
@@ -176,16 +177,22 @@ async function menuCommand(c) {
   if (c.cmd === 'preview') audio.preview(c);
 }
 
-// Up and Down arrows move between buttons in a list, like a game menu.
+// Up and Down arrows move through a screen's items, like a game menu: buttons, and in the game's lists the text
+// and headings too, so self-voicing can read everything. (Combo boxes and sliders keep their own arrows.)
 document.addEventListener('keydown', (e) => {
-  if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
-  const list = document.activeElement?.closest('.buttons');
-  if (!list) return;
-  const buttons = [...list.querySelectorAll('button')].filter((b) => !b.hidden);
-  const i = buttons.indexOf(document.activeElement);
+  if (!['ArrowUp', 'ArrowDown'].includes(e.key) || e.altKey || e.ctrlKey) return;
+  const active = document.activeElement;
+  if (!active || ['SELECT', 'TEXTAREA'].includes(active.tagName) || (active.tagName === 'INPUT' && active.type !== 'checkbox')) return;
+  const screen = active.closest('#list, #settings, #help, #feedback, #menu, .dialog');
+  if (!screen) return;
+  const items = [...screen.querySelectorAll('h1, h2, p, li, button, input, select, textarea')]
+    .filter((el) => !el.hidden && !el.closest('[hidden]') && el.offsetParent !== null && (el.textContent.trim() || el.matches('input, select, textarea')));
+  const i = items.indexOf(active);
   if (i < 0) return;
   e.preventDefault();
-  buttons[(i + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length].focus();
+  const next = items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
+  if (!next.matches('button, input, select, textarea, a')) next.tabIndex = -1;
+  next.focus();
 });
 
 // MARK: Drives
@@ -299,7 +306,6 @@ $('btn-help').onclick = () => show('help');
 $('btn-turbo').onclick = () => {
   settings.turbo = !settings.turbo;
   call('settings', { settings: simSettings(settings) });
-  $('btn-turbo').setAttribute('aria-pressed', String(settings.turbo));
   $('btn-turbo').textContent = call('translate', { texts: [`Turbo Mode: ${settings.turbo ? 'on' : 'off'}`] }).texts[0];
   speech.speak(settings.turbo ? 'Turbo Mode on: no speed limit, no police, and a bonus for your top speed on jobs and Free Drive. Burns fuel fast.' : 'Turbo Mode off.', 'high');
 };
@@ -413,6 +419,7 @@ for (const dialog of [$('pause'), $('results'), $('store')]) {
 
 const SETTINGS = [
   { key: 'language', label: 'Language', choices: [['auto', 'Follow Windows'], ['en', 'English'], ['tr', 'Türkçe']] },
+  { key: 'selfVoicing', label: 'Self-voicing: the game reads its own menus when no screen reader is running' },
   { key: 'speechMode', label: 'Speech', choices: [['auto', 'Automatic: screen reader if one is running, otherwise the Windows voice'], ['screenReader', 'Always through my screen reader'], ['voice', 'Always the Windows voice']] },
   { key: 'voiceRate', label: 'Windows voice speed', range: [0.7, 2, 0.1] },
   { key: 'units', label: 'Units', choices: [['imperial', 'Miles and miles per hour'], ['metric', 'Kilometers and kilometers per hour']] },
@@ -444,7 +451,7 @@ const SETTINGS = [
   { key: 'captions', label: 'Captions: show what the game says on the driving screen' },
 ];
 
-const WELCOME_KEYS = ['speechMode', 'captions', 'assist', 'laneGuidanceTone', 'haptics', 'weather', 'traffic', 'wildlife', 'units'];
+const WELCOME_KEYS = ['selfVoicing', 'speechMode', 'captions', 'assist', 'laneGuidanceTone', 'haptics', 'weather', 'traffic', 'wildlife', 'units'];
 
 function buildSettings(only = null) {
   const box = $('settings-fields');
