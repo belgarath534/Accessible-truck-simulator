@@ -422,6 +422,8 @@ const SETTINGS = [
   { key: 'weatherVolume', label: 'Weather volume: rain, wipers and thunder', range: [0, 1, 0.05] },
   { key: 'ambienceVolume', label: 'Town and background sounds volume', range: [0, 1, 0.05] },
   { key: 'musicVolume', label: 'Music and radio volume', range: [0, 1, 0.05] },
+  { key: 'radioSource', label: 'Truck radio', choices: [['gameRadio', "Big Rig Radio (the game's songs)"], ['myMusic', 'My music: songs from a folder on this computer']] },
+  { key: 'musicFolder', label: 'Choose Music Folder', folder: true },
   { key: 'radioVoiceVolume', label: 'Dispatcher and CB voices volume', range: [0, 1, 0.05] },
   { key: 'laneGuidanceTone', label: 'Lane guidance beeps' },
   { key: 'announceSpeed', label: 'Call out speed every 10' },
@@ -464,6 +466,29 @@ function buildSettings(only = null) {
     label.htmlFor = id;
     label.textContent = s.label;
     let control;
+    if (s.folder) {
+      // My music: pick a folder of songs (MP3, M4A, WAV, OGG or FLAC).
+      control = document.createElement('button');
+      const describe = () => {
+        control.textContent = settings.musicFolder ? `Music folder: ${settings.musicFolder}. Choose another` : 'Choose Music Folder';
+      };
+      describe();
+      control.setAttribute('aria-description', 'Pick a folder with your songs: MP3, M4A, WAV, OGG or FLAC. The truck radio plays them in order when Truck radio is My music.');
+      control.onclick = async () => {
+        const folder = await window.truckSim?.chooseMusicFolder?.();
+        if (!folder) return;
+        settings.musicFolder = folder;
+        settings.radioSource = 'myMusic';
+        const count = await loadMyMusic();
+        describe();
+        buildSettings();
+        notice(count ? `${count} song${count === 1 ? '' : 's'} found. The truck radio plays them now.` : 'No songs found in that folder. Choose a folder with MP3, M4A, WAV, OGG or FLAC files.');
+      };
+      field.append(control);
+      control.id = id;
+      box.append(field);
+      return;
+    }
     if (s.choices) {
       control = document.createElement('select');
       for (const [value, text] of s.choices) control.append(new Option(text, value));
@@ -491,7 +516,25 @@ function buildSettings(only = null) {
   });
 }
 
+/** My music: the songs in the chosen folder, for the truck radio. Returns how many. */
+async function loadMyMusic() {
+  music.source = settings.radioSource;
+  if (settings.radioSource !== 'myMusic' || !settings.musicFolder || !window.truckSim?.useMusicFolder) {
+    music.myFiles = [];
+    return 0;
+  }
+  const names = await window.truckSim.useMusicFolder(settings.musicFolder);
+  music.myFiles = names.map((n) => ({ name: n, url: `app://game/__mymusic/${encodeURIComponent(n)}` }));
+  music.index = 0;
+  return names.length;
+}
+
 function changed(key) {
+  if (key === 'radioSource') {
+    loadMyMusic().then((count) => {
+      if (settings.radioSource === 'myMusic' && !count) speech.speak(settings.musicFolder ? 'No songs in your music folder.' : 'Now choose your music folder.', 'high');
+    });
+  }
   if (key === 'language') { location.reload(); return; }
   if (key === 'speechMode' || key === 'voiceRate') applySpeechSettings();
   if (key === 'speechMode') speech.speak('Speech changed.', 'high');
@@ -518,6 +561,7 @@ async function boot() {
     try { table = await (await fetch(new URL('../sim/tr.json', import.meta.url))).json(); } catch { table = null; }
   }
   music.language = table ? language : 'en';
+  await loadMyMusic();
   speech.lang = table ? 'tr-TR' : null;
   document.documentElement.lang = table ? language : 'en';
   const initReply = call('init', {

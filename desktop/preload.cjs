@@ -7,4 +7,6 @@ contextBridge.exposeInMainWorld('truckSim', {
   // Ideas open the player's email app (mailto links only).
   openEmail: (url) => ipcRenderer.send('open-email', url),
   version: () => ipcRenderer.sendSync('app-version'),
+  chooseMusicFolder: () => ipcRenderer.invoke('choose-music-folder'),
+  useMusicFolder: (folder) => ipcRenderer.invoke('use-music-folder', folder),
 });

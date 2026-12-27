@@ -31,6 +31,8 @@ const DEFAULTS = {
   language: 'auto',
   captions: true,
   setupDone: false,
+  radioSource: 'gameRadio',
+  musicFolder: '',
 };
 
 const KEY = 'truckSim.settings';
