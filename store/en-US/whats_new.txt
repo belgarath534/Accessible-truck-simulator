@@ -4,3 +4,4 @@ Emergency Calls
 • Türkçe radio: the dispatcher, the radio DJ and the CB truckers now speak real recorded Turkish.
 • Faster Voice Pack menus: lines already said play instantly the next time.
 • Auto tow: broken-down company drivers get a tow automatically, so they keep delivering while you're away.
+• New crash sounds: running off the road, rear-ending a car, a head-on crash and hitting a deer each sound different.

@@ -392,7 +392,7 @@ final class FeedbackCoordinator {
             speech.speak("Too fast for this curve!", priority: .high)
             haptics.tap(intensity: 1, sharpness: 0.9)
         case let .crashed(reason):
-            audio.crash()
+            audio.crash(reason)
             haptics.crash()
             speech.speak(phrases.crash(reason), priority: .high)
             lastSpokenSpeedStep = 0

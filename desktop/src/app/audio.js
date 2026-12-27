@@ -203,6 +203,7 @@ export class GameAudio {
       case 'audioStop': this.stop(); break;
       case 'effect': this.play(c.name, c.volume ?? 1, c.pan ?? 0); break;
       case 'trigger': this.trigger(c.name); break;
+      case 'crash': if (this.play(c.name, 1)) this.trigger('crashShort'); else this.trigger('crash'); break;
       case 'horn': if (!this.play(this.hornFile, 0.55)) this.trigger('horn'); break;
       case 'radioVoice': this.playRadioVoice(c.name); break;
       case 'thunder': if (!this.play('weather_thunder', this.weatherVolume * 0.9)) this.trigger('thunder'); break;

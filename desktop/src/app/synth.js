@@ -251,6 +251,7 @@ class FXVoice {
     else if (name === 'carHorn') this.carHornSeconds = 0.9;
     else if (name === 'policeRadio') this.crackleSeconds = 0.6;
     else if (name === 'crackle') this.crackleSeconds = 0.35;
+    else if (name === 'crashShort') this.crashSeconds = 0.4;
   }
 
   sample() {

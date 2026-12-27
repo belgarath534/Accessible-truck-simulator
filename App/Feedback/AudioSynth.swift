@@ -513,7 +513,7 @@ final class AudioSynth {
                                 // 1.5: cars, bikes and four-wheelers (ElevenLabs sound effects).
                                 VehicleSoundCues.wind, VehicleSoundCues.dirt, VehicleSoundCues.squeal]
     static let effectNames = ["fx_deer", "fx_toll", "fx_cattle", "fx_chickens",
-                              VehicleSoundCues.pops, VehicleSoundCues.chirp, VehicleSoundCues.bump, VehicleSoundCues.door]
+                              VehicleSoundCues.pops, VehicleSoundCues.chirp, VehicleSoundCues.bump, VehicleSoundCues.door] + CrashReason.soundFiles
     private var ambienceLoops: [String: (player: AVAudioPlayerNode, buffer: AVAudioPCMBuffer)] = [:]
     private var ambienceLevel: [String: Float] = [:]
     private var ambienceTarget: [String: Float] = [:]
@@ -763,6 +763,12 @@ final class AudioSynth {
         player.play()
     }
     func crash() { state.crashSeconds = 1.5 }
+    /// 1.6: the recording for this kind of crash, with a short synthesized thump under it for weight.
+    func crash(_ reason: CrashReason) {
+        guard effects[reason.soundFile] != nil, !state.muted else { crash(); return }
+        playEffect(reason.soundFile, volume: 1)
+        state.crashSeconds = 0.4
+    }
     /// Mutes or unmutes everything at once, recordings included (pause, results screen).
     func setMuted(_ muted: Bool) {
         state.muted = muted

@@ -199,6 +199,11 @@ final class AudioSynth {
 
     func honk() { Out.shared.command("horn") }
     func crash() { trigger("crash") }
+    /// 1.6: the recording for this kind of crash (the synthesized crash when it's missing).
+    func crash(_ reason: CrashReason) {
+        guard !state.muted else { return }
+        Out.shared.command("crash", ["name": reason.soundFile])
+    }
     func setMuted(_ muted: Bool) {
         state.muted = muted
         Out.shared.command("muted", ["muted": muted])

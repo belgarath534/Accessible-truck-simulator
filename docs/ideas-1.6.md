@@ -39,3 +39,4 @@ Other vehicles and other game modes wait.
 - Languages: only add ones the developer can check. Portuguese is their first language, so it's an easy yes if players ask. Spanish is possible too, since they understand it. Turkish stays, including the recorded radio voices.
 - Done: emergency calls for the fire truck, police car and ambulance (Yara; also asked for by the JOOSO controller player).
 - Done: auto tow for company drivers (player thelegendaryblind, via Send Feedback).
+- Done: recorded crash sounds for each kind of crash (Mia), on iPhone and Windows.

@@ -14,6 +14,7 @@ enum Changelog {
     /// Newest first. Add to the top for each update.
     static let versions: [Version] = [
         Version(number: "1.6", title: "Emergency Calls", items: [
+            "New crash sounds: running off the road, hitting a car from behind, a head-on crash and hitting a deer each sound different now, recorded instead of a plain bang. Thanks to Mia for the idea!",
             "Emergency calls: the Fire Truck, the Police Car and the Ambulance get their own jobs. Dispatch sends you to fires, alarms, crashes and people who need help in other towns. Turn on the lights and siren, and get there fast for a fast response bonus. Thanks to Yara for the idea!",
             "Auto tow: in the Company screen, turn on Auto tow and a broken-down driver gets a tow for $300 automatically, so they keep delivering while you're away. Thanks for the idea!",
             "Türkçe radio: the dispatcher, the radio DJ and the CB truckers now speak real recorded Turkish, with four new voices. Thanks to Arda for asking!",

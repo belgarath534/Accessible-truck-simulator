@@ -61,3 +61,17 @@ public struct VehicleSoundCues: Sendable {
         return out
     }
 }
+
+
+/// 1.6: a recorded crash for each kind of crash (ElevenLabs sound effects). Idea from Mia.
+public extension CrashReason {
+    var soundFile: String {
+        switch self {
+        case .leftRoad: return "fx_crash_offroad"
+        case let .collision(headOn, _): return headOn ? "fx_crash_headon" : "fx_crash_rear"
+        case .animal: return "fx_crash_deer"
+        }
+    }
+
+    static let soundFiles = ["fx_crash_offroad", "fx_crash_rear", "fx_crash_headon", "fx_crash_deer"]
+}
