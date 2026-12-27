@@ -61,8 +61,10 @@ public enum SpeechText {
         if n < 20 { return ones[n] }
         if n < 100 { return tens[n / 10] + (n % 10 > 0 ? " " + ones[n % 10] : "") }
         if n < 1000 { return ones[n / 100] + " hundred" + (n % 100 > 0 ? " " + say(n % 100) : "") }
-        for (size, name) in [(1_000_000_000_000, "trillion"), (1_000_000_000, "billion"), (1_000_000, "million"), (1000, "thousand")] where n >= size {
-            return say(n / size) + " " + name + (n % size > 0 ? " " + say(n % size) : "")
+        // Int64 so it also builds where Int is 32 bits (the Windows version's WebAssembly).
+        let big = Int64(n)
+        for (size, name) in [(Int64(1_000_000_000_000), "trillion"), (1_000_000_000, "billion"), (1_000_000, "million"), (1000, "thousand")] where big >= size {
+            return say(Int(big / size)) + " " + name + (big % size > 0 ? " " + say(Int(big % size)) : "")
         }
         return String(n)
     }
