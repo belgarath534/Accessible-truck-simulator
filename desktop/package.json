@@ -1,7 +1,7 @@
 {
   "name": "accessible-truck-simulator",
   "productName": "Accessible Truck Simulator",
-  "version": "1.0.0",
+  "version": "1.6.0",
   "description": "A truck driving game you can play entirely by sound.",
   "main": "main.js",
   "type": "module",
