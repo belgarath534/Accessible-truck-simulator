@@ -1,6 +1,7 @@
 // Electron main process: one window that runs the game from the src folder.
 import { app, BrowserWindow, ipcMain, net, protocol, Menu, shell, dialog } from 'electron';
 import fs from 'node:fs';
+import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -17,6 +18,38 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
+
+// MARK: Voice Pack
+
+let voiceWorker = null;
+let voiceNext = 1;
+const voiceWaiting = new Map();
+let voiceProgress = null;
+
+function voicePack(message, onProgress) {
+  if (!voiceWorker) {
+    // Packaged, the worker and its modules sit outside the app archive (asarUnpack in package.json).
+    const file = path.join(here, 'voicepack-worker.mjs').replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
+    voiceWorker = new Worker(file, { workerData: { cacheDir: path.join(app.getPath('userData'), 'voicepack') } });
+    voiceWorker.on('message', (m) => {
+      if (m.type === 'progress') { voiceProgress?.(m.fraction); return; }
+      const done = voiceWaiting.get(m.id);
+      voiceWaiting.delete(m.id);
+      done?.(m);
+    });
+    voiceWorker.on('error', (err) => {
+      for (const done of voiceWaiting.values()) done({ error: String(err) });
+      voiceWaiting.clear();
+      voiceWorker = null;
+    });
+  }
+  if (message.type === 'download') voiceProgress = onProgress;
+  const id = voiceNext++;
+  return new Promise((resolve) => {
+    voiceWaiting.set(id, resolve);
+    voiceWorker.postMessage({ ...message, id });
+  });
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -59,6 +92,8 @@ app.whenReady().then(() => {
     if (typeof url === 'string' && url.startsWith('mailto:')) shell.openExternal(url);
   });
   ipcMain.on('app-version', (e) => { e.returnValue = app.getVersion(); });
+  // The Voice Pack (Kokoro), in a worker thread.
+  ipcMain.handle('voicepack', (e, message) => voicePack(message, (progress) => e.sender.send('voicepack-progress', progress)));
   // My music: choose a folder of songs, and list them.
   ipcMain.handle('choose-music-folder', async () => {
     const r = await dialog.showOpenDialog({ title: 'Choose a folder of songs for the truck radio', properties: ['openDirectory'] });

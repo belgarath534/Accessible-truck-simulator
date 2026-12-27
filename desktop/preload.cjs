@@ -9,4 +9,7 @@ contextBridge.exposeInMainWorld('truckSim', {
   version: () => ipcRenderer.sendSync('app-version'),
   chooseMusicFolder: () => ipcRenderer.invoke('choose-music-folder'),
   useMusicFolder: (folder) => ipcRenderer.invoke('use-music-folder', folder),
+  // The Voice Pack: {type: status | download | speak | delete, ...}.
+  voicePack: (message) => ipcRenderer.invoke('voicepack', message),
+  onVoicePackProgress: (fn) => ipcRenderer.on('voicepack-progress', (_e, fraction) => fn(fraction)),
 });

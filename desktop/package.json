@@ -20,7 +20,8 @@
       "main.js",
       "preload.cjs",
       "package.json",
-      "src/**/*"
+      "src/**/*",
+      "voicepack-worker.mjs"
     ],
     "directories": {
       "output": "dist"
@@ -39,6 +40,11 @@
             "x64"
           ]
         }
+      ],
+      "files": [
+        "!node_modules/onnxruntime-node/bin/napi-v*/darwin/**",
+        "!node_modules/onnxruntime-node/bin/napi-v*/linux/**",
+        "!node_modules/onnxruntime-web/**"
       ]
     },
     "nsis": {
@@ -56,10 +62,17 @@
       "target": [
         "dmg"
       ]
-    }
+    },
+    "asarUnpack": [
+      "voicepack-worker.mjs",
+      "node_modules/**"
+    ]
   },
   "devDependencies": {
     "electron": "^44.10.2",
     "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "kokoro-js": "^1.2.1"
   }
 }

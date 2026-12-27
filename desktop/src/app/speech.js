@@ -10,6 +10,9 @@ export class Speech {
     this.rate = 1.1;
     /** The voice language for the Windows voice ("tr-TR" in Turkish), or null for the default. */
     this.lang = null;
+    /** The Voice Pack (Kokoro), when it's downloaded and turned on; used instead of the Windows voice. */
+    this.voicePack = null;
+    this.useVoicePack = false;
     this.onSpeakingChanged = null;
     this.lastSpoke = 0;
     this.flip = false;
@@ -44,6 +47,12 @@ export class Speech {
       }
       return;
     }
+    if (this.useVoicePack && this.voicePack?.installed && !this.lang) {
+      this.voicePack.onSpeakingChanged = (speaking) => this.onSpeakingChanged?.(speaking);
+      this.voicePack.speak(text, priority);
+      this.lastSpoke = now;
+      return;
+    }
     const synth = window.speechSynthesis;
     if (!synth) return;
     if (priority === 'low' && synth.speaking) return;
@@ -59,6 +68,7 @@ export class Speech {
 
   stop() {
     window.speechSynthesis?.cancel();
+    this.voicePack?.stop();
     for (const r of [...this.assertive, this.polite]) r.textContent = '';
   }
 }

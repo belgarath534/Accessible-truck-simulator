@@ -10,6 +10,7 @@ import { Drive } from './drive.js';
 import { SimCore } from './simcore.js';
 import { loadSettings, simSettings } from './settings.js';
 import { SelfVoice } from './selfvoice.js';
+import { VoicePack, VOICES, SPEEDS } from './voicepack.js';
 
 const $ = (id) => document.getElementById(id);
 const settings = loadSettings();
@@ -19,6 +20,8 @@ const speech = new Speech();
 const input = new Input();
 const view = new DriveView($('drive-canvas'));
 const selfVoice = new SelfVoice(speech, settings);
+const voicePack = new VoicePack(audio, settings);
+speech.voicePack = voicePack;
 let sim = null;
 let drive = null;
 let lastStart = null;
@@ -26,6 +29,7 @@ let lastStart = null;
 function applySpeechSettings() {
   speech.mode = settings.speechMode;
   speech.rate = settings.voiceRate;
+  speech.useVoicePack = !!settings.voicePackOn;
 }
 applySpeechSettings();
 
@@ -521,6 +525,7 @@ function buildSettings(only = null) {
     control.id = id;
     box.append(field);
   });
+  if (!welcome) voicePackSection(box);
 }
 
 /** My music: the songs in the chosen folder, for the truck radio. Returns how many. */
@@ -534,6 +539,81 @@ async function loadMyMusic() {
   music.myFiles = names.map((n) => ({ name: n, url: `app://game/__mymusic/${encodeURIComponent(n)}` }));
   music.index = 0;
   return names.length;
+}
+
+/** Settings, Voice Pack: download, voice, speed, volume, hear it, delete. Like the iPhone's Voice Pack screen. */
+function voicePackSection(box) {
+  if (!voicePack.available) return;
+  const h = Object.assign(document.createElement('h2'), { textContent: 'Voice Pack' });
+  const about = Object.assign(document.createElement('p'), {
+    textContent: 'A natural voice for everything the game says, made right on this computer by Kokoro, the same voices as the iPhone version, including Lewis from Dungeon Descent. Download it once (89 megabytes); it works without internet after that. It is used instead of the Windows voice, not when a screen reader is reading.',
+  });
+  box.append(h, about);
+  const status = Object.assign(document.createElement('p'), { role: 'status' });
+  status.setAttribute('role', 'status');
+  box.append(status);
+  const button = (text, onclick, hint) => {
+    const b = Object.assign(document.createElement('button'), { textContent: text });
+    if (hint) b.setAttribute('aria-description', hint);
+    b.onclick = onclick;
+    box.append(b);
+    return b;
+  };
+  if (!voicePack.installed) {
+    button('Download the Voice Pack: 89 megabytes', async (e) => {
+      e.target.disabled = true;
+      status.textContent = 'Downloading the Voice Pack…';
+      let last = -1;
+      try {
+        await voicePack.download((f) => {
+          const pct = Math.floor(f * 10) * 10;
+          if (pct !== last) { last = pct; status.textContent = `Downloading: ${pct} percent.`; }
+        });
+        settings.voicePackOn = true;
+        applySpeechSettings();
+        status.textContent = 'The Voice Pack is ready and turned on.';
+        buildSettings();
+      } catch (err) {
+        status.textContent = "The download didn't work. Check your internet connection and try again.";
+        e.target.disabled = false;
+      }
+    });
+    return;
+  }
+  const field = (labelText, control) => {
+    const f = document.createElement('div');
+    f.className = control.type === 'checkbox' ? 'field check' : 'field';
+    control.id = `vp-${box.childElementCount}`;
+    const l = Object.assign(document.createElement('label'), { textContent: labelText, htmlFor: control.id });
+    if (control.type === 'checkbox') f.append(control, l); else f.append(l, control);
+    box.append(f);
+  };
+  const on = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !!settings.voicePackOn });
+  on.onchange = () => { settings.voicePackOn = on.checked; applySpeechSettings(); };
+  field('Use the Voice Pack', on);
+  const voice = document.createElement('select');
+  for (const [id, name, aboutVoice] of VOICES) voice.append(new Option(`${name}: ${aboutVoice}`, id));
+  voice.value = settings.voicePackVoice || 'bm_lewis';
+  voice.onchange = () => { settings.voicePackVoice = voice.value; voicePack.speak(`Hi, I'm ${VOICES.find((v) => v[0] === voice.value)[1]}. Ready to roll.`, 'high'); };
+  field('Voice', voice);
+  const speed = document.createElement('select');
+  for (const [v, name] of SPEEDS) speed.append(new Option(name, String(v)));
+  speed.value = String(settings.voicePackSpeed || 1.0);
+  speed.onchange = () => { settings.voicePackSpeed = Number(speed.value); };
+  field('Voice speed', speed);
+  const vol = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 1, step: 0.05, value: settings.voicePackVolume ?? 0.8 });
+  const valueText = () => vol.setAttribute('aria-valuetext', `${Math.round(vol.value * 100)} percent`);
+  valueText();
+  vol.oninput = () => { settings.voicePackVolume = Number(vol.value); valueText(); };
+  field('Voice volume: above half is boosted, so it can be heard over the engine', vol);
+  button('Hear This Voice', () => voicePack.speak('Entering Millbrook. Speed limit 30. Moderate right curve ahead, slow to 45.', 'high'));
+  button('Delete the Voice Pack', async () => {
+    await voicePack.remove();
+    settings.voicePackOn = false;
+    applySpeechSettings();
+    buildSettings();
+    notice('The Voice Pack is deleted. You can download it again any time.');
+  }, 'Frees 89 megabytes. The game goes back to the Windows voice.');
 }
 
 function changed(key) {
@@ -569,6 +649,8 @@ async function boot() {
   }
   music.language = table ? language : 'en';
   await loadMyMusic();
+  await voicePack.refresh().catch(() => false);
+  applySpeechSettings();
   speech.lang = table ? 'tr-TR' : null;
   document.documentElement.lang = table ? language : 'en';
   const initReply = call('init', {

@@ -32,6 +32,10 @@ const DEFAULTS = {
   captions: true,
   setupDone: false,
   selfVoicing: true,
+  voicePackOn: false,
+  voicePackVoice: 'bm_lewis',
+  voicePackSpeed: 1.0,
+  voicePackVolume: 0.8,
   radioSource: 'gameRadio',
   musicFolder: '',
 };
