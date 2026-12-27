@@ -242,8 +242,8 @@ function showResults(r) {
     li.textContent = n;
     pay.append(li);
   }
-  $('btn-again').hidden = tutorial || ['job', 'continue', 'duel'].includes(lastStart?.mode);
-  $('btn-results-menu').textContent = call('translate', { texts: [lastStart?.mode === 'duel' ? 'Continue the Duel' : 'Main Menu'] }).texts[0];
+  $('btn-again').hidden = tutorial || ['job', 'continue', 'duel', 'race'].includes(lastStart?.mode);
+  $('btn-results-menu').textContent = call('translate', { texts: [lastStart?.mode === 'duel' ? 'Continue the Duel' : lastStart?.mode === 'race' ? 'See the Results' : 'Main Menu'] }).texts[0];
   $('results').hidden = false;
   requestAnimationFrame(() => ($('btn-again').hidden ? $('btn-results-menu') : $('btn-again')).focus());
 }
@@ -256,6 +256,7 @@ function endDrive(op = 'quit') {
   for (const id of ['pause', 'results', 'store']) $(id).hidden = true;
   // A duel turn goes back to the duel: the next player, or the results.
   if (lastStart?.mode === 'duel') { renderScreen(call('duelTurnDone'), true); menuMusic(); return; }
+  if (lastStart?.mode === 'race') { renderScreen(call('raceDone'), true); menuMusic(); return; }
   showMenu();
 }
 
@@ -306,6 +307,7 @@ $('btn-company').onclick = () => openScreen('company');
 $('btn-garage').onclick = () => openScreen('garage');
 $('btn-trails').onclick = () => openScreen('trails');
 $('btn-duel').onclick = () => openScreen('duel');
+$('btn-race').onclick = () => openScreen('race');
 $('btn-whatsnew').onclick = () => openScreen('whatsNew');
 $('btn-achievements').onclick = () => openScreen('achievements');
 $('btn-stats').onclick = () => openScreen('stats');

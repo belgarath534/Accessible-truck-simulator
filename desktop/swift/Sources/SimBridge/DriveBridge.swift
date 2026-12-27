@@ -313,12 +313,28 @@ final class DriveBridge {
         feedback.update(session: session)
         updateTutorial(dt: dt)
         updateDispatch(dt: dt)
+        updateRace(dt: dt)
         if let summary = session.summary {
             settle(summary)
             if let payout { feedback.announcePayout(payout) }
             announceAchievements()
             MusicPlayer.shared.setPaused(true)
             finished = summary
+        }
+    }
+
+    // MARK: Race against Robo Rick
+
+    private var raceAnnouncer: RaceAnnouncer?
+
+    private func updateRace(dt: Double) {
+        guard case let .duel(turn) = drive, let name = turn.raceRival else { return }
+        if raceAnnouncer == nil { raceAnnouncer = RaceAnnouncer(rivalName: name, units: settings.units) }
+        guard let rival = Menus.shared.tickRace(dt: dt, started: session.stats.drivingTime > 0) else { return }
+        session.rival = rival
+        guard session.summary == nil else { return }
+        for line in raceAnnouncer!.update(myRemaining: max(0, session.remaining ?? 0), rival: rival, time: session.stats.drivingTime) {
+            feedback.speech.speak(line, priority: .normal)
         }
     }
 

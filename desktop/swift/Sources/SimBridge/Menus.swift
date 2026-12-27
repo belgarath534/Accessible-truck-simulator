@@ -5,7 +5,7 @@ import SimCore
 /// Each screen is a list of items; the Windows app shows them as headings, text, buttons and name fields.
 enum Screen: Equatable {
     case garage(GarageTab), upgrades(String), paint(String), horns
-    case company, driver(UUID), trails, achievements, stats, whatsNew, credits, duelSetup, duelPlay
+    case company, driver(UUID), trails, achievements, stats, whatsNew, credits, duelSetup, duelPlay, race, raceSetup(Bool), raceLobby
 
     enum GarageTab: String { case trucks, vehicles, extras }
 
@@ -20,6 +20,7 @@ enum Screen: Equatable {
         case "credits": return .credits
         case "duel": return .duelSetup
         case "duelPlay": return .duelPlay
+        case "race": return .race
         default: return nil
         }
     }
@@ -125,6 +126,9 @@ final class Menus {
         case .credits: credits(b)
         case .duelSetup: duelSetup(b)
         case .duelPlay: duelPlay(b)
+        case .race: raceMenu(b)
+        case let .raceSetup(street): raceSetup(street, b)
+        case .raceLobby: raceLobby(b)
         }
     }
 
@@ -576,6 +580,140 @@ final class Menus {
         duel = d
         if d.isOver { message = d.spokenResults }
         if stack.last != .duelPlay { stack = [.duelSetup, .duelPlay] }
+        return reply(newScreen: true)
+    }
+
+    // MARK: Races against Robo Rick (RaceViews.swift; online races need Game Center, so they're iPhone only)
+
+    private var raceFrom = ""
+    private var raceTo = ""
+    private var raceCargo = Cargo.catalog[0].name
+    private var raceLevel = RaceBot.Level.normal
+    private(set) var raceBot: RaceBot?
+    private(set) var raceSetupValue: RaceSetup?
+    private(set) var raceStreet = false
+    private var raceMine: DuelResults.Result?
+    private var raceOutcome: RaceOutcome?
+
+    private func raceMenu(_ b: MenuBuilder) {
+        b.title = "Race"
+        b.text("Online races with a friend need Game Center, so they're on the iPhone version. Here you can race \(RaceBot.name), the computer driver. No internet needed.")
+        b.header("Practice")
+        b.link("Race \(RaceBot.name)", hint: "A practice race against a computer driver.", to: .raceSetup(false))
+        b.header("Street Race")
+        let kind = TruckSpec.withID(career.state.selectedTruck).kind
+        if kind == .sportsCar || kind == .motorcycle {
+            b.link("Street Race against \(RaceBot.name)", hint: "\(RaceBot.name) brings his fastest car.", to: .raceSetup(true))
+        } else {
+            b.text("Street races are for the sports car and the motorcycle. Buy one in the Garage's Cars and Bikes tab, and drive it.")
+        }
+        if career.state.streetRacesWon > 0 { b.text("Street races won: \(career.state.streetRacesWon).") }
+    }
+
+    private func raceSetup(_ street: Bool, _ b: MenuBuilder) {
+        b.title = street ? "Street Race" : "Practice Race"
+        let towns = WorldMap.standard.towns
+        if raceFrom.isEmpty { raceFrom = career.state.currentTown }
+        if raceTo.isEmpty || raceTo == raceFrom { raceTo = towns.first { $0.id != raceFrom }?.id ?? "" }
+        b.choice("From", options: towns.map { ($0.id, $0.name) }, selected: raceFrom) { [unowned self] in raceFrom = $0 }
+        b.choice("To", options: towns.filter { $0.id != raceFrom }.map { ($0.id, $0.name) }, selected: raceTo) { [unowned self] in raceTo = $0 }
+        if !street {
+            b.choice("Cargo", options: Cargo.catalog.map { ($0.name, $0.name) }, selected: raceCargo) { [unowned self] in raceCargo = $0 }
+            b.choice("\(RaceBot.name)'s speed", options: RaceBot.Level.allCases.map { ($0.rawValue, $0.name) }, selected: raceLevel.rawValue) { [unowned self] in
+                raceLevel = RaceBot.Level(rawValue: $0) ?? .normal
+            }
+        } else {
+            b.text("\(RaceBot.name) drives a tuned street car this time: much faster than his truck, and he never crashes. You'll need to stay near the top of your speed. Each crash adds 15 seconds.")
+        }
+        b.button(street ? "Start Street Race" : "Start Practice Race") { [unowned self] in
+            guard raceTo != raceFrom else { return }
+            var rng = SystemRandomNumberGenerator()
+            var setup = RaceSetup(from: raceFrom, to: raceTo, cargoName: street ? "Documents" : raceCargo,
+                                  seed: UInt64.random(in: 1...UInt64.max), weather: .clear)
+            setup.weather = settings.weather ? Holiday.weather(using: &rng, date: Date()) : .clear
+            let length = setup.job?.distance ?? 5_000
+            raceBot = street ? RaceBot(streetRace: length, seed: setup.seed) : RaceBot(routeLength: length, level: raceLevel, seed: setup.seed)
+            raceSetupValue = setup
+            raceStreet = street
+            raceMine = nil
+            raceOutcome = nil
+            push(.raceLobby)
+        }
+    }
+
+    private func raceLobby(_ b: MenuBuilder) {
+        b.title = raceStreet ? "Street Race" : "Practice Race"
+        guard let setup = raceSetupValue, let job = setup.job else { return }
+        if let mine = raceMine {
+            switch raceOutcome {
+            case .won: b.text("You won!")
+            case .lost: b.text("\(RaceBot.name) won.")
+            case .tie: b.text("It's a tie!")
+            case nil: b.text("You left the race.")
+            }
+            var me = Duel.Entry(name: "You")
+            me.time = mine.time; me.crashes = mine.crashes; me.delivered = mine.delivered
+            b.text(mine.delivered ? Duel.line(me) : "You left the race.")
+            if let r = raceBot?.state, r.finished {
+                var rick = Duel.Entry(name: RaceBot.name)
+                rick.time = r.drivingTime; rick.crashes = r.crashes; rick.delivered = true
+                b.text(Duel.line(rick))
+            }
+            b.button("Done") { [unowned self] in stack = [.race] }
+            return
+        }
+        b.text("Ready to race \(RaceBot.name)!")
+        b.text("\(job.cargo.name) from \(job.originName ?? "") to \(job.destinationName ?? ""), \(settings.units.distance(job.distance)).")
+        b.text("You both drive the same route. Your clock starts when you start moving. Each crash adds 15 seconds.")
+        b.button("Start Race") { [unowned self] in
+            DuelResults.shared.last = nil
+            startDrive = ["mode": "race"]
+        }
+        b.button("Leave") { [unowned self] in stack = [.race] }
+    }
+
+    /// The DriveMode for a race against Robo Rick.
+    func raceTurn() -> DriveMode? {
+        guard let s = raceSetupValue, let job = s.job else { return nil }
+        let name = RaceBot.name
+        let intro = raceStreet
+            ? "Street race against \(name), from \(job.originName ?? "") to \(job.destinationName ?? ""), \(settings.units.distance(job.distance)). He's fast and he never crashes. Fastest time wins, and each crash adds 15 seconds. You'll hear his car when it's near, and I'll tell you who's ahead."
+            : "Practice race against \(name). \(job.cargo.name) from \(job.originName ?? "") to \(job.destinationName ?? ""), \(settings.units.distance(job.distance)). Fastest time wins, and each crash adds 15 seconds. The other truck is on the road with you: you'll hear it when it's near, and I'll tell you who's ahead."
+        return .duel(DuelTurn(job: job, seed: s.seed, weather: s.weather, player: 0, intro: intro, raceRival: name))
+    }
+
+    /// Each frame of a race: Robo Rick drives on.
+    func tickRace(dt: Double, started: Bool) -> RivalState? {
+        guard raceBot != nil else { return nil }
+        return raceBot!.update(dt: dt, started: started)
+    }
+
+    /// After the race: Robo Rick finishes his drive, and the result is decided and said.
+    func finishRace() -> [String: Any] {
+        let mine = DuelResults.shared.last ?? .init(time: 0, crashes: 0, delivered: false)
+        DuelResults.shared.last = nil
+        raceMine = mine
+        if mine.delivered, raceBot != nil {
+            var guardSteps = 0
+            while !(raceBot!.state.finished) && guardSteps < 20_000 { _ = raceBot!.update(dt: 1, started: true); guardSteps += 1 }
+        }
+        if let rival = raceBot?.state {
+            raceOutcome = mine.delivered ? RaceOutcome.decide(myTime: mine.time, myCrashes: mine.crashes, iFinished: true, rival: rival) : .lost
+        }
+        if raceOutcome == .won {
+            if raceStreet {
+                career.recordStreetRaceWin(topSpeed: mine.topSpeed, vehicle: TruckSpec.withID(career.state.selectedTruck).kind)
+            } else {
+                career.recordRaceWin()
+            }
+        }
+        switch raceOutcome {
+        case .won: message = "You won!"
+        case .lost: message = mine.delivered ? "\(RaceBot.name) won." : "You left the race."
+        case .tie: message = "It's a tie!"
+        case nil: break
+        }
+        if stack.last != .raceLobby { stack = [.race, .raceLobby] }
         return reply(newScreen: true)
     }
 }

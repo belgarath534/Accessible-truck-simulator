@@ -130,6 +130,8 @@ final class Bridge {
             return Menus.shared.setField(json["index"] as? Int ?? -1, json["value"] as? String ?? "")
         case "translate":
             return ["texts": (json["texts"] as? [String] ?? []).map(tr)]
+        case "raceDone":
+            return Menus.shared.finishRace()
         case "duelTurnDone":
             return Menus.shared.finishDuelTurn()
         case "back":
@@ -163,6 +165,7 @@ final class Bridge {
         case "freeDrive": return .freeDrive
         case "continue": return career.prepareResume()
         case "duel": return Menus.shared.duelTurn()
+        case "race": return Menus.shared.raceTurn()
         case "trail":
             guard let id = json["id"] as? String, let trail = Trail.all.first(where: { $0.id == id }) else { return nil }
             return .trail(trail)
