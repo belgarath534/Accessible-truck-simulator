@@ -87,6 +87,7 @@ final class Bridge {
                     case "faster": d.faster()
                     case "slower": d.slower()
                     case "openStore": d.openStore()
+                    case "help": d.feedback.speech.speak(DesktopText.keyHelp, priority: .high)
                     default: if let a = Bridge.action(name) { d.perform(a) }
                     }
                 }
@@ -168,8 +169,7 @@ final class Bridge {
             "paused": d.isPaused,
             "inStore": d.inStore,
             "storeOpen": d.storeIsOpen,
-            "view": ["speed": s.truck.speed, "lateral": s.truck.lateralOffset, "position": s.truck.position,
-                     "remaining": s.remaining ?? -1, "engine": s.truck.engine == .running],
+            "view": viewState(s),
         ]
         if d.isPaused { out["tripStatus"] = tr(d.tripStatus) }
         if let summary = d.finished {
@@ -182,6 +182,22 @@ final class Bridge {
             out["finished"] = results
         }
         return out
+    }
+
+    /// What the on-screen picture shows (for sighted players; never needed to play).
+    private func viewState(_ s: DrivingSession) -> [String: Any] {
+        let t = s.truck
+        let engine: String
+        switch t.engine { case .off: engine = "off"; case .starting: engine = "starting"; case .running: engine = "running" }
+        let signal: String
+        switch t.signal { case .off: signal = "off"; case .on(.left): signal = "left"; case .on(.right): signal = "right" }
+        return ["speed": t.speed, "lateral": t.lateralOffset, "heading": t.headingError, "position": t.position,
+                "engine": engine, "gear": t.gearIndex + 1, "rpm": t.rpm, "signal": signal,
+                "fuel": t.fuelLiters / s.spec.fuelCapacityLiters, "laneWidth": s.road.laneWidth,
+                "curve": s.road.curvature(at: t.position + 60), "units": settings.units.rawValue,
+                "vehicle": s.spec.name, "remaining": s.remaining ?? -1,
+                "traffic": s.traffic.map { ["ahead": $0.position - t.position, "lane": $0.lane, "oncoming": $0.oncoming,
+                                            "truck": $0.kind == .truck] }]
     }
 
     static func action(_ name: String) -> DrivingAction? {

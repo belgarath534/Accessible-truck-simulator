@@ -1,4 +1,4 @@
-// Player settings, saved on this computer.
+// Player settings and the career save, kept on this computer. Setting names match the iPhone version.
 
 const DEFAULTS = {
   units: 'imperial',
@@ -6,13 +6,33 @@ const DEFAULTS = {
   speechMode: 'auto',
   voiceRate: 1.1,
   volume: 0.8,
-  laneTone: true,
+  beepVolume: 0.8,
+  weatherVolume: 0.5,
+  ambienceVolume: 0.8,
+  musicVolume: 0.45,
+  radioVoiceVolume: 0.9,
+  laneGuidanceTone: true,
   announceSpeed: true,
   announceGears: false,
+  manualGearbox: false,
+  haptics: true,
+  radioOnStart: true,
+  menuMusic: true,
+  traffic: false,
+  wildlife: true,
+  tiredness: true,
+  turbo: false,
+  docking: true,
+  radioVoices: true,
+  freeDriveDispatch: true,
+  placesAlongRoad: true,
+  weather: true,
   tutorialDone: false,
+  language: 'auto',
 };
 
 const KEY = 'truckSim.settings';
+const CAREER = 'truckSim.career';
 
 export function loadSettings() {
   let saved = {};
@@ -21,16 +41,30 @@ export function loadSettings() {
   } catch {
     saved = {};
   }
+  // The first Windows version's names.
+  if ('laneTone' in saved && !('laneGuidanceTone' in saved)) saved.laneGuidanceTone = saved.laneTone;
   const settings = { ...DEFAULTS, ...saved };
+  const store = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* not saved this time */ }
+  };
+  Object.defineProperty(settings, 'loadCareer', {
+    value: () => { try { return localStorage.getItem(CAREER); } catch { return null; } },
+  });
+  Object.defineProperty(settings, 'saveCareer', {
+    value: (json) => { try { localStorage.setItem(CAREER, json); } catch { /* not saved this time */ } },
+  });
   return new Proxy(settings, {
     set(target, prop, value) {
       target[prop] = value;
-      try {
-        localStorage.setItem(KEY, JSON.stringify(target));
-      } catch {
-        // Not saved; the game still works this session.
-      }
+      store();
       return true;
     },
   });
+}
+
+/** The settings SimCore uses, as plain values. */
+export function simSettings(settings) {
+  const out = {};
+  for (const k of Object.keys(DEFAULTS)) out[k] = settings[k];
+  return out;
 }

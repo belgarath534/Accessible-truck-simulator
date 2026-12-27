@@ -17,68 +17,61 @@ export class DriveView {
     return [w, h];
   }
 
-  draw(session, settings) {
+  /** `v` is the bridge's view state. */
+  draw(v) {
     const [w, h] = this.resize();
+    if (!w || !h) return;
     const ctx = this.ctx;
-    const truck = session.truck;
-    const road = session.road;
     const ppm = Math.min(w / 22, h / 26);
     const cx = w / 2;
     ctx.fillStyle = '#213821';
     ctx.fillRect(0, 0, w, h);
-    const laneW = road.laneWidth * ppm;
+    const laneW = v.laneWidth * ppm;
     const roadLeft = cx - laneW * 1.5;
     const roadRight = cx + laneW * 0.5;
     ctx.fillStyle = '#404040';
     ctx.fillRect(roadLeft, 0, roadRight - roadLeft, h);
-    ctx.fillStyle = '#666';
-    ctx.fillRect(roadRight, 0, 0.4 * ppm, h);
-    // Lane markings scroll with distance travelled.
-    const dash = 4 * ppm;
-    const gap = 8 * ppm;
-    const offset = (truck.position % 12) * ppm;
+    const dash = 4 * ppm, gap = 8 * ppm;
+    const offset = (v.position % 12) * ppm;
     ctx.fillStyle = '#fff';
     for (let y = -dash - gap + offset; y < h; y += dash + gap) ctx.fillRect(cx - laneW / 2 - 2, y, 4, dash);
     ctx.fillRect(roadLeft, 0, 3, h);
     ctx.fillRect(roadRight - 3, 0, 3, h);
-    const k = road.curvature(truck.position + 60);
     ctx.textBaseline = 'top';
-    if (Math.abs(k) > 0.0005) {
+    if (Math.abs(v.curve) > 0.0005) {
       ctx.fillStyle = '#ff0';
       ctx.font = '600 22px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(k > 0 ? 'Curve right ➡' : '⬅ Curve left', cx, 20);
+      ctx.fillText(v.curve > 0 ? 'Curve right ➡' : '⬅ Curve left', cx, 20);
     }
-    for (const v of session.traffic) {
-      const carY = h * 0.7 - (v.position - truck.position) * ppm;
-      if (carY < -100 || carY > h + 100) continue;
-      const len = (v.kind === 'truck' ? 14 : v.kind === 'pickup' ? 5.5 : 4.5) * ppm;
-      const wid = (v.kind === 'truck' ? 2.5 : 1.9) * ppm;
-      ctx.fillStyle = v.oncoming ? '#3b82f6' : '#f59e0b';
-      ctx.fillRect(cx + v.lane * ppm - wid / 2, carY - len / 2, wid, len);
+    for (const t of v.traffic) {
+      const y = h * 0.7 - t.ahead * ppm;
+      if (y < -100 || y > h + 100) continue;
+      const len = (t.truck ? 14 : 4.5) * ppm, wid = (t.truck ? 2.5 : 1.9) * ppm;
+      ctx.fillStyle = t.oncoming ? '#3b82f6' : '#f59e0b';
+      ctx.fillRect(cx + t.lane * ppm - wid / 2, y - len / 2, wid, len);
     }
     ctx.save();
-    ctx.translate(cx + truck.lateralOffset * ppm, h * 0.7);
-    ctx.rotate(truck.headingError);
-    const tw = 2.5 * ppm;
-    const tl = 7 * ppm;
+    ctx.translate(cx + v.lateral * ppm, h * 0.7);
+    ctx.rotate(v.heading);
+    const tw = 2.5 * ppm, tl = 7 * ppm;
     ctx.fillStyle = '#e33';
     ctx.fillRect(-tw / 2, -tl / 2, tw, tl * 0.3);
     ctx.fillStyle = '#d9d9d9';
     ctx.fillRect(-tw / 2, -tl / 2 + tl * 0.33, tw, tl * 0.67);
     ctx.restore();
-    const metric = settings.units === 'metric';
-    const speed = Math.round(truck.speed * (metric ? 3.6 : 2.23694));
+    const metric = v.units === 'metric';
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'left';
     ctx.font = '600 34px system-ui, sans-serif';
-    ctx.fillText(`${speed} ${metric ? 'km/h' : 'mph'}`, 20, 20);
-    const status = [];
-    if (truck.engine === 'off') status.push('Engine off');
-    else if (truck.engine === 'starting') status.push('Starting…');
-    else status.push(`Gear ${truck.gearIndex + 1}  ${Math.round(truck.rpm)} rpm`);
-    if (truck.signal !== 'off') status.push(truck.signal === 'left' ? '◀ signal' : 'signal ▶');
-    status.push(`Fuel ${Math.round((truck.fuelLiters / session.spec.fuelCapacityLiters) * 100)}%`);
+    ctx.fillText(`${Math.round(v.speed * (metric ? 3.6 : 2.23694))} ${metric ? 'km/h' : 'mph'}`, 20, 20);
+    const status = [v.vehicle];
+    if (v.engine === 'off') status.push('Engine off');
+    else if (v.engine === 'starting') status.push('Starting…');
+    else status.push(`Gear ${v.gear}  ${Math.round(v.rpm)} rpm`);
+    if (v.signal !== 'off') status.push(v.signal === 'left' ? '◀ signal' : 'signal ▶');
+    status.push(`Fuel ${Math.round(v.fuel * 100)}%`);
+    if (v.remaining >= 0) status.push(`${(v.remaining / (metric ? 1000 : 1609.34)).toFixed(1)} ${metric ? 'km' : 'mi'} to go`);
     ctx.font = '600 17px system-ui, sans-serif';
     ctx.fillText(status.join('   '), 20, 64);
   }

@@ -85,6 +85,18 @@ class EngineVoice {
     if (this.amp < 1e-5 && targetAmp === 0) return 0;
     const rpm = Math.max(this.rpm, 1);
     const load = this.load;
+    if (s.electric) {
+      // Electric motor: a whine that rises with motor speed, a faint inverter whine under power, and a soft hum.
+      const f = (Math.max(this.rpm, 0) / 60) * 6;
+      this.motor = ((this.motor ?? 0) + f / sr) % 1;
+      this.motor2 = ((this.motor2 ?? 0) + (f * 2.5) / sr) % 1;
+      this.inverter = ((this.inverter ?? 0) + (1900 + this.rpm * 0.35) / sr) % 1;
+      this.hum = ((this.hum ?? 0) + 100 / sr) % 1;
+      const spin = Math.min(1, (this.rpm / s.maxRPM) * 1.6);
+      let e = (Math.sin(TWO_PI * this.motor) * 0.32 + Math.sin(TWO_PI * this.motor2) * 0.12) * spin * (0.55 + 0.45 * load);
+      e += Math.sin(TWO_PI * this.inverter) * 0.035 * load + Math.sin(TWO_PI * this.hum) * 0.05;
+      return e * this.amp * s.volume * 0.7;
+    }
 
     const fire = (rpm / 60) * (s.cylinders / 2) * s.pitch;
     this.phase += fire / sr;
@@ -238,6 +250,7 @@ class FXVoice {
     else if (name === 'crash') this.crashSeconds = 1.5;
     else if (name === 'carHorn') this.carHornSeconds = 0.9;
     else if (name === 'policeRadio') this.crackleSeconds = 0.6;
+    else if (name === 'crackle') this.crackleSeconds = 0.35;
   }
 
   sample() {
@@ -270,6 +283,22 @@ class FXVoice {
       const n = this.noise.next();
       this.lp += (n - this.lp) * 0.2;
       out += (n - this.lp) * 0.25 * (this.shiftSeconds / 0.25);
+    }
+    // Reversing into the dock, or the winch hooking up a towed car: the beep-beep backup alarm.
+    if (s.backupAlarm && !s.muted) {
+      this.backupClock = ((this.backupClock ?? 0) + dt) % 1;
+      this.backupPhase = ((this.backupPhase ?? 0) + 1150 / sr) % 1;
+      if (this.backupClock < 0.5) out += (this.backupPhase < 0.5 ? 1 : -1) * 0.05 * (s.beepVolume ?? 1);
+    } else {
+      this.backupClock = 0;
+    }
+    // Engine brake ("jake brake"): pulses at the engine's firing rate, fading in and out.
+    this.jakeAmp = (this.jakeAmp ?? 0) + ((s.engineBrake && !s.muted ? 1 : 0) - (this.jakeAmp ?? 0)) * 0.0004;
+    if (this.jakeAmp > 0.001) {
+      const firing = Math.max(20, (s.rpm / 60) * (s.cylinders / 2));
+      this.jakePhase = ((this.jakePhase ?? 0) + firing / sr) % 1;
+      const pulse = this.jakePhase < 0.3 ? 1 : 0;
+      out += (pulse * 2 - 0.6) * (0.5 + 0.5 * this.noise.next()) * 0.07 * this.jakeAmp * s.volume;
     }
     if (s.pumping) {
       this.pumpPhase += 118 / sr; if (this.pumpPhase >= 1) this.pumpPhase -= 1;

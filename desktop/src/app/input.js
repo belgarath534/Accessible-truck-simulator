@@ -1,31 +1,51 @@
-// Keyboard and game controller input.
-//
-// Keyboard: Up / W accelerate, Down / S brake, Left / A and Right / D steer,
-// [ and ] turn signals, Backspace cancel signal, I dashboard, G GPS, N engine, H horn, Escape pause.
-// Controller (Xbox layout): right trigger accelerate, left trigger brake, left stick steer,
-// LB / RB turn signals, A dashboard, X GPS, Y engine, B horn, Menu pause.
+// Keyboard and game controller input, the same keys as the iPhone version with a keyboard (HardwareInput.swift).
+// Press slash or F1 while driving to hear them all.
 
 const KEY_ACTIONS = {
-  BracketLeft: { type: 'signal', side: 'left' },
-  BracketRight: { type: 'signal', side: 'right' },
-  Backspace: { type: 'cancelSignal' },
-  KeyI: { type: 'speakDashboard' },
-  KeyG: { type: 'speakRoadAhead' },
-  KeyN: { type: 'toggleEngine' },
-  KeyH: { type: 'horn' },
-  Escape: { type: 'pause' },
-  F1: { type: 'help' },
+  BracketLeft: 'signalLeft',
+  BracketRight: 'signalRight',
+  Backspace: 'cancelSignal',
+  KeyI: 'dashboard',
+  KeyG: 'roadAhead',
+  KeyE: 'aroundMe',
+  KeyX: 'shiftUp',
+  KeyZ: 'shiftDown',
+  KeyN: 'toggleEngine',
+  KeyH: 'horn',
+  KeyC: 'cruise',
+  Space: 'cruise',
+  Digit4: 'fourWheelDrive',
+  KeyL: 'siren',
+  KeyK: 'skipDocking',
+  KeyR: 'radio',
+  Comma: 'previousSong',
+  Period: 'nextSong',
+  Equal: 'faster',
+  NumpadAdd: 'faster',
+  Minus: 'slower',
+  NumpadSubtract: 'slower',
+  Enter: 'openStore',
+  Escape: 'pause',
+  Slash: 'help',
+  F1: 'help',
 };
 
+// Xbox layout: right trigger accelerate, left trigger brake, left stick steer.
 const PAD_ACTIONS = {
-  0: { type: 'speakDashboard' }, // A
-  1: { type: 'horn' }, // B
-  2: { type: 'speakRoadAhead' }, // X
-  3: { type: 'toggleEngine' }, // Y
-  4: { type: 'signal', side: 'left' }, // LB
-  5: { type: 'signal', side: 'right' }, // RB
-  8: { type: 'cancelSignal' }, // View
-  9: { type: 'pause' }, // Menu
+  0: 'dashboard', // A
+  1: 'horn', // B
+  2: 'roadAhead', // X
+  3: 'toggleEngine', // Y
+  4: 'signalLeft', // LB
+  5: 'signalRight', // RB
+  8: 'cancelSignal', // View
+  9: 'pause', // Menu
+  10: 'cruise', // left stick click
+  11: 'shiftUp', // right stick click
+  12: 'radio', // D-pad up
+  13: 'aroundMe', // D-pad down
+  14: 'previousSong', // D-pad left
+  15: 'nextSong', // D-pad right
 };
 
 const DRIVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD']);
@@ -37,7 +57,7 @@ export class Input {
     this.onAction = null;
     this.enabled = false;
     this.keydown = (e) => {
-      if (!this.enabled) return;
+      if (!this.enabled || e.ctrlKey || e.altKey || e.metaKey) return;
       if (DRIVE_KEYS.has(e.code)) {
         this.down.add(e.code);
         e.preventDefault();
@@ -46,6 +66,7 @@ export class Input {
       const action = KEY_ACTIONS[e.code];
       if (action) {
         e.preventDefault();
+        e.stopPropagation();
         if (!e.repeat) this.onAction?.(action);
       }
     };
@@ -80,5 +101,12 @@ export class Input {
       }
     }
     return { throttle, brake, steer: Math.max(-1, Math.min(1, steer)) };
+  }
+
+  /** Controller vibration: a short tap, or the engine's steady rumble (0 to 1). */
+  vibrate(strong, weak, ms) {
+    for (const pad of navigator.getGamepads?.() ?? []) {
+      pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {});
+    }
   }
 }

@@ -2,3 +2,6 @@ node_modules/
 dist/
 src/sounds/
 src/music/
+src/sim/simcore.wasm
+src/sim/tr.json
+src/sounds.json

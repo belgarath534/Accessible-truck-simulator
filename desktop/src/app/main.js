@@ -1,26 +1,41 @@
-// The game window: menus, settings and drives.
+// The game window: menus, settings and drives. The game itself (career, jobs, drives, everything it says) is the
+// iPhone version's SimCore, running as WebAssembly (simcore.js).
 
 import { GameAudio } from './audio.js';
+import { MusicPlayer } from './music.js';
 import { Speech } from './speech.js';
 import { Input } from './input.js';
 import { DriveView } from './view.js';
 import { Drive } from './drive.js';
-import { loadSettings } from './settings.js';
+import { SimCore } from './simcore.js';
+import { loadSettings, simSettings } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
 const settings = loadSettings();
 const audio = new GameAudio();
+const music = new MusicPlayer();
 const speech = new Speech();
 const input = new Input();
 const view = new DriveView($('drive-canvas'));
+let sim = null;
 let drive = null;
-let lastMode = 'practice';
+let lastStart = null;
 
 function applySpeechSettings() {
   speech.mode = settings.speechMode;
   speech.rate = settings.voiceRate;
 }
 applySpeechSettings();
+
+/** Hands a reply's career save (if any) to this computer's storage. */
+function keep(reply) {
+  if (reply?.careerSave) settings.saveCareer(reply.careerSave);
+  return reply;
+}
+
+function call(op, fields) {
+  return keep(sim.call(op, fields));
+}
 
 // MARK: Screens
 
@@ -30,14 +45,38 @@ function show(id) {
   requestAnimationFrame(() => target?.focus());
 }
 
+function menuMusic() {
+  music.volume = settings.musicVolume;
+  if (settings.menuMusic) music.playMenu(); else music.stop();
+}
+
 function showMenu() {
+  const m = call('menu').menu;
   const done = settings.tutorialDone;
+  $('menu-status').textContent = `${m.money}. You're in ${m.town}, driving the ${m.truck}.`;
   $('btn-tutorial-first').hidden = done;
   $('btn-tutorial').hidden = !done;
-  $('pause').hidden = true;
-  $('results').hidden = true;
+  $('btn-continue').hidden = !m.hasSavedDrive;
+  for (const id of ['pause', 'results', 'store']) $(id).hidden = true;
   show('menu');
-  requestAnimationFrame(() => (done ? $('btn-practice') : $('btn-tutorial-first')).focus());
+  menuMusic();
+  requestAnimationFrame(() => (done ? (m.hasSavedDrive ? $('btn-continue') : $('btn-jobs')) : $('btn-tutorial-first')).focus());
+}
+
+/** A list of choices: each item {label, hint?, onChoose}. */
+function showList(title, note, items) {
+  $('list-title').textContent = title;
+  $('list-note').textContent = note ?? '';
+  const box = $('list-items');
+  box.replaceChildren();
+  for (const item of items) {
+    const b = document.createElement('button');
+    b.textContent = item.label;
+    if (item.hint) b.setAttribute('aria-description', item.hint);
+    b.onclick = item.onChoose;
+    box.append(b);
+  }
+  show('list');
 }
 
 // Up and Down arrows move between buttons in a list, like a game menu.
@@ -54,34 +93,66 @@ document.addEventListener('keydown', (e) => {
 
 // MARK: Drives
 
-async function startDrive(mode) {
-  lastMode = mode;
+async function startDrive(fields) {
+  lastStart = fields;
   await audio.init().catch((err) => console.error('Audio failed to start', err));
+  music.audio = audio;
+  music.volume = settings.musicVolume;
+  music.stop();
+  call('screenReader', { on: speech.usesScreenReader });
+  call('settings', { settings: simSettings(settings) });
+  const reply = call('startDrive', fields);
+  if (reply.error) {
+    speech.speak("That drive isn't available anymore.", 'high');
+    showMenu();
+    return;
+  }
   show('drive');
   drive = new Drive({
-    mode,
-    settings,
-    audio,
-    speech,
-    input,
-    view,
-    onPause: (status) => {
+    sim, start: reply, settings, audio, music, speech, input, view,
+    onPause: (status, r) => {
       $('pause-status').textContent = status;
+      $('btn-store').hidden = !r.storeOpen && !drive?.storeWasOpen;
+      $('btn-end-free').hidden = fields.mode !== 'freeDrive';
+      $('btn-save-later').hidden = ['tutorial', 'advancedTutorial'].includes(fields.mode);
       $('pause').hidden = false;
       requestAnimationFrame(() => $('btn-resume').focus());
     },
-    onFinish: ({ title, text }) => {
-      $('results-title').textContent = title;
-      $('results-text').textContent = text;
-      $('btn-again').hidden = mode === 'tutorial';
-      $('results').hidden = false;
-      requestAnimationFrame(() => ($('btn-again').hidden ? $('btn-results-menu') : $('btn-again')).focus());
-    },
+    onStore: () => openStore(),
+    onFinish: (results) => showResults(results),
   });
   drive.start();
 }
 
-function endDrive() {
+function showResults(r) {
+  const tutorial = ['tutorial', 'advancedTutorial'].includes(lastStart?.mode);
+  $('results-title').textContent = tutorial ? 'Tutorial Complete!' : lastStart?.mode === 'freeDrive' ? 'Drive Ended' : 'Finished!';
+  $('results-text').textContent = r.text ?? '';
+  const pay = $('results-pay');
+  pay.replaceChildren();
+  for (const line of r.payout ?? []) {
+    const li = document.createElement('li');
+    li.textContent = `${line.label}: ${line.amount < 0 ? '-' : ''}$${Math.abs(line.amount).toLocaleString('en-US')}`;
+    pay.append(li);
+  }
+  if (r.total != null) {
+    const li = document.createElement('li');
+    li.textContent = `Total: ${r.total < 0 ? '-' : ''}$${Math.abs(r.total).toLocaleString('en-US')}`;
+    pay.append(li);
+  }
+  for (const n of r.news ?? []) {
+    const li = document.createElement('li');
+    li.textContent = n;
+    pay.append(li);
+  }
+  $('btn-again').hidden = tutorial || lastStart?.mode === 'job' || lastStart?.mode === 'continue';
+  $('results').hidden = false;
+  requestAnimationFrame(() => ($('btn-again').hidden ? $('btn-results-menu') : $('btn-again')).focus());
+}
+
+function endDrive(op = 'quit') {
+  if (drive && !drive.finished) call(op);
+  else if (drive) call('quit');
   drive?.stop();
   drive = null;
   showMenu();
@@ -89,43 +160,82 @@ function endDrive() {
 
 function resume() {
   $('pause').hidden = true;
-  drive?.resume();
+  $('store').hidden = true;
+  drive?.op('resume');
   $('drive-surface').focus();
 }
 
-$('btn-tutorial-first').onclick = () => startDrive('tutorial');
-$('btn-tutorial').onclick = () => startDrive('tutorial');
-$('btn-practice').onclick = () => startDrive('practice');
+function openStore() {
+  const reply = call('store');
+  const box = $('store-items');
+  box.replaceChildren();
+  for (const item of reply.items ?? []) {
+    const b = document.createElement('button');
+    b.textContent = item.text;
+    b.onclick = () => drive?.op('buy', { id: item.id });
+    box.append(b);
+  }
+  $('pause').hidden = true;
+  $('store').hidden = false;
+  requestAnimationFrame(() => box.querySelector('button')?.focus());
+}
+
+function showJobs() {
+  const reply = call('jobs');
+  showList('Jobs', 'Choose a delivery. Each one says where it goes, what it pays and the time limit.',
+    (reply.jobs ?? []).map((job) => ({ label: job.text, onChoose: () => startDrive({ mode: 'job', id: job.id }) })));
+}
+
+$('btn-tutorial-first').onclick = () => startDrive({ mode: 'tutorial' });
+$('btn-tutorial').onclick = () => startDrive({ mode: 'tutorial' });
+$('btn-advanced').onclick = () => startDrive({ mode: 'advancedTutorial' });
+$('btn-continue').onclick = () => startDrive({ mode: 'continue' });
+$('btn-jobs').onclick = showJobs;
+$('btn-free').onclick = () => startDrive({ mode: 'freeDrive' });
+$('btn-practice').onclick = () => startDrive({ mode: 'practice' });
 $('btn-help').onclick = () => show('help');
-$('btn-settings').onclick = () => {
-  fillSettings();
-  show('settings');
-};
+$('btn-settings').onclick = () => { buildSettings(); show('settings'); };
 $('btn-quit').onclick = () => (window.truckSim?.quit ? window.truckSim.quit() : window.close());
 for (const b of document.querySelectorAll('.back')) b.onclick = showMenu;
 
 $('btn-resume').onclick = resume;
+$('btn-store').onclick = () => drive?.op('frame', { dt: 0, actions: ['openStore'] });
+$('btn-store-leave').onclick = resume;
+$('btn-end-free').onclick = () => { $('pause').hidden = true; drive?.op('endFreeDrive'); };
+$('btn-save-later').onclick = () => {
+  call('saveForLater');
+  drive?.stop();
+  drive = null;
+  speech.speak('Drive saved. Choose Continue Saved Drive to pick it up.', 'high');
+  showMenu();
+};
 $('btn-restart').onclick = () => {
   $('pause').hidden = true;
-  drive?.restart();
+  drive?.op('restart');
   $('drive-surface').focus();
 };
-$('btn-quit-drive').onclick = endDrive;
+$('btn-quit-drive').onclick = () => endDrive('quit');
 $('btn-again').onclick = () => {
   $('results').hidden = true;
+  const again = lastStart;
   drive?.stop();
-  startDrive(lastMode);
+  drive = null;
+  call('quit');
+  startDrive(again);
 };
-$('btn-results-menu').onclick = endDrive;
-$('pause').addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    e.stopPropagation();
-    resume();
-  }
-});
+$('btn-results-menu').onclick = () => endDrive('quit');
+
+for (const dialog of [$('pause'), $('store')]) {
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      resume();
+    }
+  });
+}
 // Keep focus inside an open dialog.
-for (const dialog of [$('pause'), $('results')]) {
+for (const dialog of [$('pause'), $('results'), $('store')]) {
   dialog.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
     const buttons = [...dialog.querySelectorAll('button')].filter((b) => !b.hidden);
@@ -137,40 +247,104 @@ for (const dialog of [$('pause'), $('results')]) {
 
 // MARK: Settings
 
-function fillSettings() {
-  $('set-speech').value = settings.speechMode;
-  $('set-rate').value = settings.voiceRate;
-  $('set-units').value = settings.units;
-  $('set-assist').value = settings.assist;
-  $('set-volume').value = settings.volume;
-  $('set-lane').checked = settings.laneTone;
-  $('set-speed').checked = settings.announceSpeed;
-  $('set-gears').checked = settings.announceGears;
-  $('set-rate').setAttribute('aria-valuetext', `${Math.round(settings.voiceRate * 100)} percent`);
-  $('set-volume').setAttribute('aria-valuetext', `${Math.round(settings.volume * 100)} percent`);
+const SETTINGS = [
+  { key: 'speechMode', label: 'Speech', choices: [['auto', 'Automatic: screen reader if one is running, otherwise the Windows voice'], ['screenReader', 'Always through my screen reader'], ['voice', 'Always the Windows voice']] },
+  { key: 'voiceRate', label: 'Windows voice speed', range: [0.7, 2, 0.1] },
+  { key: 'units', label: 'Units', choices: [['imperial', 'Miles and miles per hour'], ['metric', 'Kilometers and kilometers per hour']] },
+  { key: 'assist', label: 'Steering help', choices: [['high', 'High: easiest'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off: realistic, hardest']] },
+  { key: 'volume', label: 'Game volume', range: [0, 1, 0.05] },
+  { key: 'beepVolume', label: 'Beeps volume: lane guidance, the drop-off beacon and the backup alarm', range: [0, 1, 0.05] },
+  { key: 'weatherVolume', label: 'Weather volume: rain, wipers and thunder', range: [0, 1, 0.05] },
+  { key: 'ambienceVolume', label: 'Town and background sounds volume', range: [0, 1, 0.05] },
+  { key: 'musicVolume', label: 'Music and radio volume', range: [0, 1, 0.05] },
+  { key: 'radioVoiceVolume', label: 'Dispatcher and CB voices volume', range: [0, 1, 0.05] },
+  { key: 'laneGuidanceTone', label: 'Lane guidance beeps' },
+  { key: 'announceSpeed', label: 'Call out speed every 10' },
+  { key: 'announceGears', label: 'Announce gear changes' },
+  { key: 'manualGearbox', label: 'Manual gearbox: X and Z shift up and down' },
+  { key: 'traffic', label: 'Traffic: other vehicles on the map' },
+  { key: 'wildlife', label: 'Deer on the road' },
+  { key: 'tiredness', label: 'Tiredness and naps' },
+  { key: 'weather', label: 'Weather: rain, storms and snow' },
+  { key: 'docking', label: 'Back into the loading dock after a delivery' },
+  { key: 'radioVoices', label: 'Radio voices: dispatcher and CB' },
+  { key: 'radioOnStart', label: 'Truck radio on when a drive starts' },
+  { key: 'menuMusic', label: 'Music in the menus' },
+  { key: 'freeDriveDispatch', label: 'Dispatch offers in Free Drive' },
+  { key: 'placesAlongRoad', label: 'Places along the road' },
+  { key: 'turbo', label: 'Turbo Mode: no speed limit, no police' },
+  { key: 'haptics', label: 'Controller vibration' },
+];
+
+function buildSettings() {
+  const box = $('settings-fields');
+  box.replaceChildren();
+  SETTINGS.forEach((s, n) => {
+    const id = `set-${n}`;
+    const field = document.createElement('div');
+    field.className = s.choices || s.range ? 'field' : 'field check';
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    label.textContent = s.label;
+    let control;
+    if (s.choices) {
+      control = document.createElement('select');
+      for (const [value, text] of s.choices) control.append(new Option(text, value));
+      control.value = settings[s.key];
+      control.onchange = () => { settings[s.key] = control.value; changed(s.key); };
+      field.append(label, control);
+    } else if (s.range) {
+      control = document.createElement('input');
+      control.type = 'range';
+      [control.min, control.max, control.step] = s.range;
+      control.value = settings[s.key];
+      const text = () => control.setAttribute('aria-valuetext', `${Math.round(Number(control.value) * 100)} percent`);
+      text();
+      control.oninput = () => { settings[s.key] = Number(control.value); text(); changed(s.key); };
+      field.append(label, control);
+    } else {
+      control = document.createElement('input');
+      control.type = 'checkbox';
+      control.checked = !!settings[s.key];
+      control.onchange = () => { settings[s.key] = control.checked; changed(s.key); };
+      field.append(control, label);
+    }
+    control.id = id;
+    box.append(field);
+  });
 }
 
-$('set-speech').onchange = (e) => {
-  settings.speechMode = e.target.value;
-  applySpeechSettings();
-  speech.speak('Speech changed.', 'high');
-};
-$('set-rate').oninput = (e) => {
-  settings.voiceRate = Number(e.target.value);
-  e.target.setAttribute('aria-valuetext', `${Math.round(settings.voiceRate * 100)} percent`);
-  applySpeechSettings();
-};
-$('set-rate').onchange = () => {
-  if (!speech.usesScreenReader) speech.speak('This is how fast the voice speaks.', 'high');
-};
-$('set-units').onchange = (e) => (settings.units = e.target.value);
-$('set-assist').onchange = (e) => (settings.assist = e.target.value);
-$('set-volume').oninput = (e) => {
-  settings.volume = Number(e.target.value);
-  e.target.setAttribute('aria-valuetext', `${Math.round(settings.volume * 100)} percent`);
-};
-$('set-lane').onchange = (e) => (settings.laneTone = e.target.checked);
-$('set-speed').onchange = (e) => (settings.announceSpeed = e.target.checked);
-$('set-gears').onchange = (e) => (settings.announceGears = e.target.checked);
+function changed(key) {
+  if (key === 'speechMode' || key === 'voiceRate') applySpeechSettings();
+  if (key === 'speechMode') speech.speak('Speech changed.', 'high');
+  if (key === 'musicVolume') { music.volume = settings.musicVolume; music.applyVolume(); }
+  if (key === 'menuMusic') menuMusic();
+  call('settings', { settings: simSettings(settings) });
+}
 
-showMenu();
+// MARK: Start
+
+async function boot() {
+  try {
+    sim = await SimCore.load();
+  } catch (err) {
+    console.error(err);
+    $('loading').querySelector('p').textContent = "The game couldn't start. Please reinstall it, or tell the developer.";
+    return;
+  }
+  await audio.init().catch((err) => console.error('Audio failed to start', err));
+  music.audio = audio;
+  let table = null;
+  const language = settings.language === 'auto' ? (navigator.language || 'en').slice(0, 2) : settings.language;
+  if (language === 'tr') {
+    try { table = await (await fetch(new URL('../sim/tr.json', import.meta.url))).json(); } catch { table = null; }
+  }
+  music.language = table ? language : 'en';
+  call('init', {
+    career: settings.loadCareer() ?? undefined, settings: simSettings(settings), sounds: audio.soundNames,
+    hour: new Date().getHours(), ...(table ? { language, table } : {}),
+  });
+  showMenu();
+}
+
+boot();

@@ -1,31 +1,43 @@
-// All game audio: the synthesizer (in an AudioWorklet) plus recorded engine loops and one-shot sounds.
-// The same design as AudioSynth.swift and SampledEngine.swift on iPhone.
+// All game audio, following the iPhone's AudioSynth: the synthesizer (in an AudioWorklet) plus every recording:
+// engine loops, effects, horns, ambience, weather, the CB radio voices and the truck radio.
+// SimCore (through the bridge) says what to play; this class plays it.
 
-import { C } from '../sim/session.js';
-
-const LOOPS = [
+const FOUR_LOOPS = [
   ['engine_idle', 600],
   ['engine_low', 1000],
   ['engine_mid', 1400],
   ['engine_high', 1850],
 ];
-const ONE_SHOTS = ['engine_start', 'engine_stop', 'air_brake', 'horn'];
+const QUICK_LOOPS = new Set(['loop_tire_squeal', 'wind_moto', 'road_dirt']);
+const RUMBLE_OFFSET = 0.9;
 
 export class GameAudio {
   constructor() {
     this.ctx = null;
     this.node = null;
+    this.manifest = {};
     this.buffers = new Map();
+    this.loading = new Map();
     this.layers = [];
+    this.single = null;
     this.sampledAmp = 0;
     this.volume = 0.8;
+    this.weatherVolume = 0.5;
+    this.ambienceVolume = 0.8;
+    this.radioVoiceVolume = 0.9;
     this.muted = false;
-    this.useSampled = false;
+    this.ambience = new Map(); // name -> {source, gain, level}
+    this.weatherLoops = new Map();
+    this.weather = 'clear';
     this.trafficSlots = [null, null, null, null];
     this.pending = {};
+    this.hornFile = 'horn';
+    this.radioVoice = null;
+    this.onRadioVoiceDone = null;
+    this.state = {};
   }
 
-  /** Creates the audio graph and loads the recordings. Safe to call more than once. */
+  /** Creates the audio graph and loads the list of recordings. Safe to call more than once. */
   async init() {
     if (this.ctx) return;
     this.ctx = new AudioContext({ latencyHint: 'interactive' });
@@ -34,17 +46,47 @@ export class GameAudio {
     await this.ctx.audioWorklet.addModule(new URL('./worklet.js', import.meta.url));
     this.node = new AudioWorkletNode(this.ctx, 'truck-synth', { numberOfInputs: 0, outputChannelCount: [2] });
     this.node.connect(this.master);
-    await Promise.all([...LOOPS.map(([n]) => n), ...ONE_SHOTS].map((n) => this.load(n)));
+    try {
+      this.manifest = await (await fetch(new URL('../sounds.json', import.meta.url))).json();
+    } catch {
+      this.manifest = {};
+    }
+    // The radio voices go through a band-pass filter, like a real CB.
+    this.radioBus = this.ctx.createBiquadFilter();
+    this.radioBus.type = 'bandpass';
+    this.radioBus.frequency.value = 1400;
+    this.radioBus.Q.value = 0.6;
+    this.radioGain = this.ctx.createGain();
+    this.radioBus.connect(this.radioGain).connect(this.master);
+    await Promise.all(['engine_start', 'engine_stop', 'air_brake', 'horn', ...FOUR_LOOPS.map(([n]) => n)].map((n) => this.load(n)));
   }
 
-  async load(name) {
-    try {
-      const res = await fetch(new URL(`../sounds/${name}.wav`, import.meta.url));
-      if (!res.ok) return;
-      this.buffers.set(name, await this.ctx.decodeAudioData(await res.arrayBuffer()));
-    } catch {
-      // Missing recordings just fall back to the synthesizer.
-    }
+  /** Names of every recording the game has (sent to SimCore so it knows which radio voices exist). */
+  get soundNames() {
+    return Object.keys(this.manifest);
+  }
+
+  has(name) {
+    return name in this.manifest;
+  }
+
+  /** Loads a recording once; resolves to its buffer, or null if there isn't one. */
+  load(name) {
+    if (this.buffers.has(name)) return Promise.resolve(this.buffers.get(name));
+    if (this.loading.has(name)) return this.loading.get(name);
+    const file = this.manifest[name];
+    if (!file || !this.ctx) return Promise.resolve(null);
+    const p = fetch(new URL(`../sounds/${file}`, import.meta.url))
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((data) => (data ? this.ctx.decodeAudioData(data) : null))
+      .then((buffer) => {
+        if (buffer) this.buffers.set(name, buffer);
+        return buffer;
+      })
+      .catch(() => null)
+      .finally(() => this.loading.delete(name));
+    this.loading.set(name, p);
+    return p;
   }
 
   set(values) {
@@ -55,83 +97,140 @@ export class GameAudio {
     this.node?.port.postMessage({ trigger: name });
   }
 
-  /** Sends this frame's changes to the audio thread. Call once per frame. */
   flush() {
     if (!this.node) return;
     this.node.port.postMessage({ set: this.pending });
     this.pending = {};
   }
 
-  /** Starts the sounds for one drive, with this truck's engine voice. */
-  start(sound) {
+  setVolumes({ volume, weatherVolume, ambienceVolume, radioVoiceVolume }) {
+    if (volume != null) this.volume = volume;
+    if (weatherVolume != null) this.weatherVolume = weatherVolume;
+    if (ambienceVolume != null) this.ambienceVolume = ambienceVolume;
+    if (radioVoiceVolume != null) this.radioVoiceVolume = radioVoiceVolume;
+  }
+
+  // MARK: Drives
+
+  /** A new drive: this vehicle's engine (its own recording, the four shared loops, or the synthesizer). */
+  async start(cmd) {
     if (!this.ctx) return;
     this.ctx.resume();
-    this.useSampled = !!sound.recorded && this.buffers.has('engine_idle');
-    this.set({
-      pitch: sound.pitch, roughness: sound.roughness, turbo: sound.turbo, bark: sound.bark, lope: sound.lope,
-      useSampledEngine: this.useSampled, hasStartSample: this.buffers.has('engine_start'), muted: false,
-      volume: this.volume,
-    });
     this.stopLoops();
-    if (this.useSampled) {
-      for (const [name, rpm] of LOOPS) {
-        const buffer = this.buffers.get(name);
-        if (!buffer) continue;
-        const source = this.ctx.createBufferSource();
-        source.buffer = buffer;
-        source.loop = true;
-        const gain = this.ctx.createGain();
-        gain.gain.value = 0;
-        source.connect(gain).connect(this.master);
-        source.start();
-        this.layers.push({ source, gain, rpm });
+    this.hornFile = cmd.horn || 'horn';
+    this.load(this.hornFile);
+    this.muted = false;
+    let useSampled = false;
+    if (cmd.recorded && cmd.loopFile && this.has(cmd.loopFile)) {
+      const buffer = await this.load(cmd.loopFile);
+      if (buffer) {
+        this.single = { idle: Math.max(1, cmd.idleRPM), max: Math.max(cmd.maxRPM, cmd.idleRPM + 1) };
+        this.layers = [this.makeLoop(buffer, cmd.idleRPM)];
+        useSampled = true;
       }
+    } else if (cmd.recorded && !cmd.electric && this.buffers.has('engine_idle')) {
+      this.single = null;
+      for (const [name, rpm] of FOUR_LOOPS) {
+        const buffer = this.buffers.get(name);
+        if (buffer) this.layers.push(this.makeLoop(buffer, rpm));
+      }
+      useSampled = true;
     }
+    this.set({ useSampledEngine: useSampled, hasStartSample: cmd.truckSounds && this.buffers.has('engine_start'), muted: false });
     this.flush();
+  }
+
+  makeLoop(buffer, rpm) {
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    source.connect(gain).connect(this.master);
+    source.start();
+    return { source, gain, rpm };
   }
 
   stop() {
     this.stopLoops();
+    for (const loops of [this.ambience, this.weatherLoops]) {
+      for (const l of loops.values()) this.stopSource(l.source);
+      loops.clear();
+    }
+    this.radioVoice?.stop?.();
     this.set({
       engineRunning: false, cranking: false, speed: 0, rumble: 0, signalOn: false, pumping: false, siren: false,
-      beaconDistance: -1000, muted: true, traffic: [0, 1, 2, 3].map(() => ({ gain: 0 })),
+      backupAlarm: false, engineBrake: false, beaconDistance: -1000, muted: true,
+      traffic: [0, 1, 2, 3].map(() => ({ gain: 0 })),
     });
     this.flush();
   }
 
+  stopSource(source) {
+    try { source.stop(); } catch { /* already stopped */ }
+    source.disconnect();
+  }
+
   stopLoops() {
-    for (const l of this.layers) {
-      try { l.source.stop(); } catch { /* already stopped */ }
-      l.source.disconnect();
-    }
+    for (const l of this.layers) this.stopSource(l.source);
     this.layers = [];
+    this.single = null;
     this.sampledAmp = 0;
   }
 
-  setVolume(v) {
-    this.volume = v;
-    this.set({ volume: v });
+  /** Every frame: the synthesizer's state, the engine recordings, ambience, weather and traffic. */
+  frame(reply) {
+    const s = reply.synth;
+    if (s) {
+      this.state = s;
+      this.volume = s.volume;
+      this.weatherVolume = s.weatherVolume;
+      this.ambienceVolume = s.ambienceVolume;
+      this.radioVoiceVolume = s.radioVoiceVolume;
+      this.set({ ...s, lanePan: Math.max(-1, Math.min(1, s.laneOffset / RUMBLE_OFFSET)) });
+      this.updateSampled(s.rpm, s.load, s.engineRunning);
+    }
+    if (reply.traffic) this.updateTraffic(reply.traffic);
+    if (reply.ambience) this.updateAmbience(reply.ambience);
+    this.updateWeather();
+    for (const c of reply.commands ?? []) this.command(c);
+    this.flush();
+  }
+
+  command(c) {
+    switch (c.cmd) {
+      case 'audioStart': this.start(c); break;
+      case 'audioStop': this.stop(); break;
+      case 'effect': this.play(c.name, c.volume ?? 1, c.pan ?? 0); break;
+      case 'trigger': this.trigger(c.name); break;
+      case 'horn': if (!this.play(this.hornFile, 0.55)) this.trigger('horn'); break;
+      case 'radioVoice': this.playRadioVoice(c.name); break;
+      case 'thunder': if (!this.play('weather_thunder', this.weatherVolume * 0.9)) this.trigger('thunder'); break;
+      case 'weather': this.setWeather(c.weather); break;
+      case 'muted': this.setMuted(c.muted); break;
+      default: break;
+    }
   }
 
   setMuted(m) {
     this.muted = m;
     this.set({ muted: m });
+    if (this.radioVoice && m) this.radioGain.gain.value = 0;
   }
 
-  /** Every frame: the truck's state drives the engine and road sounds. */
-  update(truck, spec) {
-    const running = truck.engine === 'running';
-    this.set({
-      rpm: truck.rpm, load: truck.engineLoad, engineRunning: running, cranking: truck.engine === 'starting',
-      cylinders: spec.cylinders, maxRPM: spec.maxRPM, speed: truck.speed, signalOn: truck.signal !== 'off',
-    });
-    this.updateSampled(truck.rpm, truck.engineLoad, running);
-  }
-
-  /** Recorded loops: equal-power crossfade between the two nearest recordings, sped up to follow RPM. */
+  /** Recorded engine: one loop sped up with the revs (each truck's own), or a crossfade of the four shared loops. */
   updateSampled(rpm, load, running) {
     if (!this.layers.length) return;
     this.sampledAmp += ((running ? 1 : 0) - this.sampledAmp) * (running ? 0.15 : 0.06);
+    const now = this.ctx.currentTime;
+    const vol = this.muted ? 0 : this.volume;
+    if (this.single) {
+      const revs = Math.min(1, Math.max(0, (rpm - this.single.idle) / (this.single.max - this.single.idle)));
+      const layer = this.layers[0];
+      layer.source.playbackRate.setTargetAtTime(1 + 1.2 * revs, now, 0.02);
+      layer.gain.gain.setTargetAtTime((0.6 + 0.4 * load) * (0.85 + 0.15 * revs) * this.sampledAmp * vol, now, 0.02);
+      return;
+    }
     const sorted = [...this.layers].sort((a, b) => a.rpm - b.rpm);
     const r = Math.max(rpm, 1);
     const gains = sorted.map(() => 0);
@@ -147,25 +246,76 @@ export class GameAudio {
         }
       }
     }
-    const level = (0.6 + 0.4 * load) * this.sampledAmp * (this.muted ? 0 : this.volume);
-    const now = this.ctx.currentTime;
+    const level = (0.6 + 0.4 * load) * this.sampledAmp * vol;
     sorted.forEach((layer, i) => {
       layer.source.playbackRate.setTargetAtTime(Math.min(2, Math.max(0.5, r / layer.rpm)), now, 0.02);
       layer.gain.gain.setTargetAtTime(gains[i] * level, now, 0.02);
     });
   }
 
-  /** Lane guidance follows the lane you mean to be in. */
-  setLaneGuidance(offset) {
-    this.set({ laneOffset: offset, lanePan: Math.max(-1, Math.min(1, offset / C.rumbleOffset)) });
+  /** Town sounds drift in and out; wind, tyres and dirt follow the driving right away. */
+  updateAmbience(targets) {
+    for (const name of Object.keys(targets)) {
+      if (!this.ambience.has(name) && this.has(name)) {
+        const entry = { source: null, gain: null, level: 0 };
+        this.ambience.set(name, entry);
+        this.load(name).then((buffer) => {
+          if (!buffer || this.ambience.get(name) !== entry) return;
+          entry.source = this.ctx.createBufferSource();
+          entry.source.buffer = buffer;
+          entry.source.loop = true;
+          entry.gain = this.ctx.createGain();
+          entry.gain.gain.value = 0;
+          entry.source.connect(entry.gain).connect(this.master);
+          entry.source.start();
+        });
+      }
+    }
+    for (const [name, entry] of this.ambience) {
+      const target = this.muted ? 0 : (targets[name] ?? 0);
+      const quick = QUICK_LOOPS.has(name);
+      entry.level += (target - entry.level) * (quick ? 0.2 : 0.02);
+      if (Math.abs(entry.level - target) < 0.002) entry.level = target;
+      if (entry.gain) entry.gain.gain.value = entry.level * this.volume * (quick ? 1 : this.ambienceVolume);
+      if (entry.level <= 0.001 && target === 0 && entry.source) {
+        this.stopSource(entry.source);
+        this.ambience.delete(name);
+      }
+    }
   }
 
-  setLaneTone(on) {
-    this.set({ laneToneEnabled: on });
+  /** Recorded rain (light or storm), wipers and wet tyres; snow is just the wipers. */
+  setWeather(weather) {
+    this.weather = weather;
+    for (const l of this.weatherLoops.values()) this.stopSource(l.source);
+    this.weatherLoops.clear();
+    if (!this.ctx || weather === 'clear') return;
+    const rain = weather === 'storm' ? 'weather_rain_storm' : 'weather_rain_light';
+    const names = weather === 'snow' ? ['weather_wipers'] : [rain, 'weather_wipers', 'weather_wet_tires'];
+    for (const name of names) {
+      this.load(name).then((buffer) => {
+        if (!buffer || this.weather !== weather || this.weatherLoops.has(name)) return;
+        const source = this.ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0;
+        source.connect(gain).connect(this.master);
+        source.start();
+        this.weatherLoops.set(name, { source, gain });
+      });
+    }
   }
 
-  setRumble(side) {
-    this.set(side ? { rumble: 1, rumblePan: side === 'left' ? -0.9 : 0.9 } : { rumble: 0 });
+  updateWeather() {
+    if (this.weather === 'clear') return;
+    const on = this.muted ? 0 : this.volume * this.weatherVolume;
+    const storm = this.weather === 'storm';
+    const s = this.state;
+    const setGain = (name, v) => { const l = this.weatherLoops.get(name); if (l) l.gain.gain.value = v; };
+    setGain(storm ? 'weather_rain_storm' : 'weather_rain_light', on * (storm ? 0.85 : 0.6));
+    setGain('weather_wipers', s.engineRunning || s.cranking ? on * 0.45 : 0);
+    setGain('weather_wet_tires', on * Math.min(1, (s.speed ?? 0) / 20) * (storm ? 0.8 : 0.6));
   }
 
   /** Places each nearby vehicle in the stereo field, louder when close, pitched up while approaching. */
@@ -193,10 +343,10 @@ export class GameAudio {
       this.trafficSlots[slot] = s.id;
       const d = Math.max(3, Math.hypot(s.distance, s.lateral));
       return {
-        gain: (s.kind === 'truck' ? 1.3 : 1) / (1 + (d / 22) ** 2),
+        gain: (s.truck ? 1.3 : 1) / (1 + (d / 22) ** 2),
         pitch: Math.min(1.25, Math.max(0.8, 343 / (343 - s.closingSpeed))),
         speed: Math.abs(s.closingSpeed),
-        truck: s.kind === 'truck',
+        truck: s.truck,
         behind: s.distance < -4,
         pan: Math.max(-1, Math.min(1, (s.lateral / Math.max(5, Math.abs(s.distance))) * 1.5)),
       };
@@ -204,24 +354,49 @@ export class GameAudio {
     this.set({ traffic });
   }
 
-  play(name, volume = 1) {
+  /** A one-shot recording, panned (-1 left ... 1 right). Returns false if it isn't loaded yet. */
+  play(name, volume = 1, pan = 0) {
+    if (!this.ctx || this.muted) return false;
     const buffer = this.buffers.get(name);
-    if (!buffer || !this.ctx || this.muted) return false;
+    if (!buffer) {
+      // Load it for next time (and play it now, a moment late, if it's quick to load).
+      if (this.has(name)) this.load(name).then((b) => b && this.playBuffer(b, volume, pan));
+      return this.has(name);
+    }
+    this.playBuffer(buffer, volume, pan);
+    return true;
+  }
+
+  playBuffer(buffer, volume, pan) {
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     const gain = this.ctx.createGain();
     gain.gain.value = volume * this.volume;
-    source.connect(gain).connect(this.master);
+    const panner = this.ctx.createStereoPanner();
+    panner.pan.value = Math.max(-1, Math.min(1, pan));
+    source.connect(gain).connect(panner).connect(this.master);
     source.start();
-    return true;
+    return source;
   }
 
-  engineStarting() { this.play('engine_start'); }
-  engineStopped() { this.play('engine_stop'); }
-  airBrake() { this.play('air_brake', 0.8); }
-  honk() { if (!this.play('horn', 0.55)) this.trigger('horn'); }
-  gearShift() { this.trigger('shift'); }
-  crash() { this.trigger('crash'); }
-  policeRadio() { this.trigger('policeRadio'); }
-  oncomingCarHorn() { this.trigger('carHorn'); }
+  /** A recorded dispatcher, DJ or CB line, with a crackle before and after. */
+  async playRadioVoice(name) {
+    const buffer = await this.load(name);
+    if (!buffer || this.muted) {
+      this.onRadioVoiceDone?.();
+      return;
+    }
+    this.trigger('crackle');
+    this.radioVoice?.stop?.();
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    this.radioGain.gain.value = Math.min(1, this.volume * this.radioVoiceVolume) * 1.6;
+    source.connect(this.radioBus);
+    source.onended = () => {
+      if (this.radioVoice === source) this.radioVoice = null;
+      this.onRadioVoiceDone?.();
+    };
+    this.radioVoice = source;
+    source.start();
+  }
 }

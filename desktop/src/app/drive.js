@@ -1,52 +1,26 @@
-// Runs one drive: the game loop, input and feedback. A port of DrivingController.swift.
-
-import { DrivingSession } from '../sim/session.js';
-import { practiceLoop } from '../sim/road.js';
-import { practiceGoal } from '../sim/trip.js';
-import { starter } from '../sim/truck.js';
-import { Phrases } from '../sim/phrases.js';
-import { Tutorial } from '../sim/tutorial.js';
-import { Feedback } from './feedback.js';
-
-const FIXED_STEP = 1 / 60;
+// One drive: the game loop. SimCore (the iPhone game's code) runs the drive and says what to speak and play;
+// this sends it the keys each frame and does what it asks.
 
 export class Drive {
-  constructor({ mode, settings, audio, speech, input, view, onPause, onFinish }) {
-    Object.assign(this, { mode, settings, audio, speech, input, view, onPause, onFinish });
-    this.feedback = new Feedback(audio, speech, settings);
+  constructor({ sim, start, settings, audio, music, speech, input, view, onPause, onStore, onFinish }) {
+    Object.assign(this, { sim, settings, audio, music, speech, input, view, onPause, onStore, onFinish });
+    this.startReply = start;
     this.paused = false;
     this.finished = false;
     this.raf = null;
-    this.makeSession();
-  }
-
-  makeSession() {
-    const road = practiceLoop();
-    const goal = this.mode === 'tutorial' ? { name: 'Tutorial', distance: null } : practiceGoal(road);
-    this.session = new DrivingSession({ spec: starter, road, goal, assist: this.settings.assist });
-    this.tutorial = this.mode === 'tutorial' ? new Tutorial({ units: this.settings.units }) : null;
-    // The tutorial says "Engine running" itself, with the next step.
-    this.feedback.quietEngineStart = !!this.tutorial;
-    this.recentActions = [];
-    this.tutorialFinishedAt = null;
+    this.actions = [];
     this.lastTime = 0;
-    this.accumulator = 0;
-    this.finished = false;
-  }
-
-  get phrases() {
-    return new Phrases(this.settings.units);
+    this.radioVoiceDone = false;
+    this.lastRumble = 0;
   }
 
   start() {
-    this.audio.setVolume(this.settings.volume);
-    this.audio.setLaneTone(this.settings.laneTone);
-    this.audio.start(this.session.spec.sound);
-    this.feedback.reset();
-    this.input.onAction = (a) => this.perform(a);
+    this.audio.onRadioVoiceDone = () => { this.radioVoiceDone = true; };
+    this.speech.onSpeakingChanged = (speaking) => { this.speaking = speaking; };
+    this.input.onAction = (a) => this.actions.push(a);
     this.input.reset();
     this.input.enabled = true;
-    if (!this.tutorial) this.speech.speak(this.feedback.intro(this.session), 'high');
+    this.apply(this.startReply);
     this.raf = requestAnimationFrame((t) => this.tick(t));
   }
 
@@ -59,99 +33,71 @@ export class Drive {
     this.speech.stop();
   }
 
-  pause() {
-    if (this.paused || this.finished) return;
-    this.paused = true;
-    this.input.enabled = false;
-    this.input.reset();
-    this.audio.setMuted(true);
-    this.audio.flush();
-    this.speech.stop();
-    const s = this.session;
-    this.onPause(this.phrases.tripStatus({ goal: s.goal, stats: s.stats, remaining: s.remaining, timeLeft: s.timeLeft }));
-  }
-
-  resume() {
-    if (!this.paused) return;
-    this.paused = false;
-    this.lastTime = 0;
-    this.accumulator = 0;
-    this.audio.setMuted(false);
-    this.input.reset();
-    this.input.enabled = true;
-  }
-
-  restart() {
-    this.makeSession();
-    this.audio.start(this.session.spec.sound);
-    this.feedback.reset();
-    this.paused = false;
-    this.input.reset();
-    this.input.enabled = true;
-    if (!this.tutorial) this.speech.speak(this.feedback.intro(this.session), 'high');
-    if (!this.raf) this.raf = requestAnimationFrame((t) => this.tick(t));
-  }
-
-  perform(action) {
-    if (action.type === 'pause') {
-      if (!this.finished) this.pause();
-      return;
+  /** Speech, sounds, music and screens from a SimCore reply. */
+  apply(reply) {
+    if (!reply) return;
+    if (reply.careerSave) this.settings.saveCareer(reply.careerSave);
+    for (const c of reply.commands ?? []) {
+      if (c.cmd === 'music') {
+        this.music.command(c.action);
+        if (['radio', 'next', 'previous'].includes(c.action) && this.userRadio) {
+          this.speech.speak(`Radio: ${this.music.songName ?? 'on'}.`, 'high');
+        }
+      } else if (c.cmd === 'stopSpeech') {
+        this.speech.stop();
+      } else if (c.cmd === 'tap') {
+        if (this.settings.haptics) this.input.vibrate(c.intensity, c.sharpness, 120);
+      } else if (c.cmd === 'tutorialDone') {
+        this.settings.tutorialDone = true;
+      }
     }
-    if (action.type === 'help') {
-      this.speech.speak('Up arrow accelerate, Down arrow brake, Left and Right arrows steer. N engine, I dashboard, G road ahead, left and right brackets turn signals, Backspace cancel signal, H horn, Escape pause.', 'high');
-      return;
+    this.userRadio = false;
+    for (const s of reply.say ?? []) this.speech.speak(s.text, s.priority);
+    this.audio.frame(reply);
+    if (reply.view) this.view.draw(reply.view);
+    if (this.settings.haptics && Math.abs((reply.rumble ?? 0) - this.lastRumble) > 0.05) {
+      this.lastRumble = reply.rumble ?? 0;
+      this.input.vibrate(this.lastRumble, this.lastRumble * 0.5, 1000);
     }
-    if (this.paused || this.finished) return;
-    if (this.tutorial) this.recentActions.push(action);
-    this.feedback.handle(this.session.perform(action));
+    if (reply.paused && !this.paused) {
+      this.paused = true;
+      this.input.enabled = false;
+      this.input.reset();
+      if (reply.inStore) this.onStore(); else this.onPause(reply.tripStatus ?? '', reply);
+    } else if (!reply.paused && this.paused) {
+      this.paused = false;
+      this.input.enabled = true;
+    }
+    if (reply.finished && !this.finished) {
+      this.finished = true;
+      this.input.enabled = false;
+      this.onFinish(reply.finished);
+    }
   }
 
-  tick(now) {
+  tick(time) {
     this.raf = requestAnimationFrame((t) => this.tick(t));
-    const input = this.input.poll();
-    if (this.paused || this.finished) return;
-    const nowS = now / 1000;
-    const dt = this.lastTime === 0 ? FIXED_STEP : Math.min(nowS - this.lastTime, 0.1);
-    this.lastTime = nowS;
-    this.accumulator += dt;
-    const events = [];
-    while (this.accumulator >= FIXED_STEP) {
-      events.push(...this.session.step(FIXED_STEP, input));
-      this.accumulator -= FIXED_STEP;
-    }
-    this.feedback.handle(events);
-    this.feedback.update(this.session);
-    this.view.draw(this.session, this.settings);
-    this.updateTutorial(dt, nowS);
-    const summary = this.session.summary;
-    if (summary && !this.finished) {
-      this.finish('Delivered!', `${this.phrases.arrived(summary)} Practice drives don't pay. In the full game, jobs pay money.`);
-    }
+    const dt = this.lastTime ? Math.min(0.1, (time - this.lastTime) / 1000) : 1 / 60;
+    this.lastTime = time;
+    if (this.finished) return;
+    const pedals = this.input.poll();
+    if (this.paused && !this.actions.length) return;
+    const actions = this.actions;
+    this.actions = [];
+    if (actions.some((a) => ['radio', 'nextSong', 'previousSong'].includes(a))) this.userRadio = true;
+    const reply = this.sim.call('frame', {
+      dt, ...pedals, actions,
+      speaking: !!this.speaking, radioVoiceDone: this.radioVoiceDone, song: this.music.songName ?? undefined,
+    });
+    this.radioVoiceDone = false;
+    this.apply(reply);
   }
 
-  updateTutorial(dt, now) {
-    const tutorial = this.tutorial;
-    if (!tutorial) return;
-    const line = tutorial.update(dt, this.session, this.recentActions);
-    if (line) this.speech.speak(line, 'high');
-    this.recentActions = [];
-    if (!tutorial.isComplete) return;
-    if (this.tutorialFinishedAt == null) {
-      this.tutorialFinishedAt = now;
-      this.settings.tutorialDone = true;
-    }
-    // Let the closing words play before the results screen.
-    if (now - this.tutorialFinishedAt > 9) {
-      this.finish('Tutorial Complete!', "You've learned the engine, pedals, steering, the dashboard, GPS, signals, curves, the horn and stopping. Try a Practice Drive next. The controls are always in How to Drive on the main menu.");
-    }
-  }
-
-  finish(title, text) {
-    this.finished = true;
-    this.input.enabled = false;
-    this.input.reset();
-    this.audio.setMuted(true);
-    this.audio.flush();
-    this.onFinish({ title, text });
+  /** Pause menu and store choices. */
+  op(name, fields) {
+    const reply = this.sim.call(name, fields);
+    this.lastTime = 0;
+    this.apply(reply);
+    return reply;
   }
 }

@@ -66,5 +66,10 @@ final class AppSettings {
 
 /// What the Windows version says about its controls (the iPhone's talk about gestures).
 enum DesktopText {
-    static let controls = "Up arrow or W to speed up, Down arrow or S to brake, Left and Right arrows or A and D to steer. Press N to start the engine, Space for the dashboard, and Escape to pause. Press F1 for all the keys."
+    static let controls = "Up arrow or W to speed up, Down arrow or S to brake, Left and Right arrows or A and D to steer. Press N to start the engine, I for the dashboard, and Escape to pause. Press slash or F1 for all the keys."
+}
+
+extension DesktopText {
+    /// Every key, like the iPhone's keyboard help (slash or F1).
+    static let keyHelp = "Keys: Up or W to accelerate, Down or S to brake, Left and Right or A and D to steer. Left and right bracket for the turn signals, Backspace cancels the signal. N starts or stops the engine. C or Space for cruise control, equals and minus for 10 faster or slower. 4 switches four-wheel drive on the Pickup, SUV and Four-Wheeler. L turns the lights and siren on or off in the Police Car, Ambulance and Fire Truck. I reads the dashboard, G the road ahead, E what's around me. H horn. X and Z shift up and down with the manual gearbox. K skips docking. R radio on or off, comma and period change the song. Enter goes into the truck stop store when you're stopped there. Escape pauses. Slash or F1 repeats this list."
 }
