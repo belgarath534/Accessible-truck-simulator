@@ -19,17 +19,25 @@
 
   <main id="menu" class="screen" hidden>
     <h1 tabindex="-1">Accessible Truck Simulator</h1>
-    <p id="menu-status"></p>
+    <div id="menu-status"></div>
     <div class="buttons">
       <button id="btn-tutorial-first" class="primary">Start Here: Tutorial</button>
       <button id="btn-continue">Continue Saved Drive</button>
       <button id="btn-jobs">Jobs</button>
       <button id="btn-free">Free Drive</button>
+      <button id="btn-turbo" aria-pressed="false">Turbo Mode</button>
+      <button id="btn-company">Company</button>
+      <button id="btn-garage">Garage</button>
+      <button id="btn-trails">Trails</button>
       <button id="btn-practice">Practice Drive</button>
       <button id="btn-tutorial">Tutorial</button>
       <button id="btn-advanced">Advanced Tutorial</button>
+      <button id="btn-whatsnew">What's New</button>
+      <button id="btn-achievements">Achievements</button>
+      <button id="btn-stats">Career Stats</button>
       <button id="btn-help">How to Drive</button>
       <button id="btn-settings">Settings</button>
+      <button id="btn-credits">Credits</button>
       <button id="btn-quit">Quit</button>
     </div>
   </main>
@@ -37,9 +45,9 @@
   <!-- Any list the game shows: jobs and more. -->
   <section id="list" class="screen" hidden aria-labelledby="list-title">
     <h1 id="list-title" tabindex="-1"></h1>
-    <p id="list-note"></p>
+    <p id="list-note" role="status"></p>
     <div class="buttons" id="list-items"></div>
-    <button class="back">Back to Main Menu</button>
+    <button id="list-back">Back</button>
   </section>
 
   <section id="help" class="screen" hidden aria-labelledby="help-title">
@@ -112,6 +120,11 @@
     <div class="buttons">
       <button id="btn-store-leave" class="primary">Back to the Truck</button>
     </div>
+  </div>
+
+  <div id="notice" class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="notice-text" hidden>
+    <p id="notice-text"></p>
+    <div class="buttons"><button id="btn-notice-ok" class="primary">OK</button></div>
   </div>
 
   <div id="results" class="dialog" role="dialog" aria-modal="true" aria-labelledby="results-title" aria-describedby="results-text" hidden>

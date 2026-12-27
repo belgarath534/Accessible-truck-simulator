@@ -32,4 +32,10 @@ patch("App/Feedback/FeedbackCoordinator.swift", "FeedbackCoordinator.swift", [
      '"\\(trip) Engine off. " + (controls.isEmpty ? "" : DesktopText.controls)'),
     ('"The engine is off. Three-finger double tap to start it."', '"The engine is off. Press N to start it."'),
 ])
+# What's New: the Changelog data from WhatsNewView.swift (not the SwiftUI view).
+whats = (repo / "App/Views/WhatsNewView.swift").read_text()
+cut = whats.index("struct WhatsNewView")
+changelog = whats[:cut].replace("import SwiftUI\n", "import Foundation\nimport SimCore\n")
+changelog = changelog.replace('Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? versions[0].number', 'versions[0].number')
+(out / "Changelog.swift").write_text("// Copied from App/Views/WhatsNewView.swift by desktop/scripts/sync-from-app.py. Don't edit here.\n" + changelog)
 print("synced", out)

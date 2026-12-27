@@ -7,4 +7,5 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 python3 "$here/scripts/sync-from-app.py"
 cd "$here/swift"
 swift build --swift-sdk 6.0.3-RELEASE-wasm32-unknown-wasi -c release
+mkdir -p "$here/src/sim"
 node "$here/scripts/strip-wasm.js" .build/release/SimBridge.wasm "$here/src/sim/simcore.wasm"

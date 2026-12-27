@@ -121,6 +121,20 @@ final class Bridge {
             drive = nil
             return ["menu": menu()]
 
+        case "screen":
+            guard let name = json["name"] as? String, let screen = Screen.named(name) else { throw Problem(description: "no such screen") }
+            return Menus.shared.open(screen)
+        case "choose":
+            return Menus.shared.choose(json["index"] as? Int ?? -1)
+        case "field":
+            return Menus.shared.setField(json["index"] as? Int ?? -1, json["value"] as? String ?? "")
+        case "back":
+            return Menus.shared.back()
+        case "driverReport":
+            return ["text": career.collectDriverEarnings().map(tr) ?? ""]
+        case "achievementsUnlocked":
+            return ["items": career.takeUnlocked().map { tr($0.title) + ": " + tr($0.detail) }]
+
         case "store":
             guard let d = drive else { throw Problem(description: "no drive") }
             _ = d
@@ -144,6 +158,9 @@ final class Bridge {
         case "practice": return .practice
         case "freeDrive": return .freeDrive
         case "continue": return career.prepareResume()
+        case "trail":
+            guard let id = json["id"] as? String, let trail = Trail.all.first(where: { $0.id == id }) else { return nil }
+            return .trail(trail)
         case "job":
             guard let id = json["id"] as? String, let job = career.jobs.first(where: { $0.id.uuidString == id }) else { return nil }
             return .job(job)
@@ -154,8 +171,14 @@ final class Bridge {
     /// The main menu's status line and choices.
     func menu() -> [String: Any] {
         let s = career.state
-        return ["money": tr("Bank: \(Phrases.money(s.money))"), "town": s.currentTownName,
-                "truck": s.truck.name, "hasSavedDrive": s.savedDrive != nil, "tutorialDone": settings.tutorialDone]
+        let fuel = Int((career.fuelLiters / career.truck.fuelCapacityLiters * 100).rounded())
+        let status = ["Bank: \(Phrases.money(s.money)). Jobs delivered: \(s.jobsCompleted).",
+                      "You're in \(s.currentTownName). Reputation: \(s.reputationLevel.title).",
+                      s.companyName ?? "",
+                      "Driving: \(s.displayName(for: career.truck)). Fuel \(fuel) percent."].filter { !$0.isEmpty }.map(tr)
+        return ["money": tr("Bank: \(Phrases.money(s.money))"), "town": s.currentTownName, "status": status,
+                "truck": s.truck.name, "hasSavedDrive": s.savedDrive != nil, "tutorialDone": settings.tutorialDone,
+                "turbo": settings.turbo, "freeDriveHint": tr("Roam the map from \(s.currentTownName) as long as you like. Pays \(Phrases.money(Int(Payout.freeDriveRatePerKm))) per kilometer.")]
     }
 
     private func frameReply(_ d: DriveBridge) -> [String: Any] {

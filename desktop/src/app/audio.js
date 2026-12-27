@@ -399,4 +399,38 @@ export class GameAudio {
     this.radioVoice = source;
     source.start();
   }
+
+  /** The garage's "Hear the Engine": idle, a rev up and back down, about four seconds. */
+  async preview(c) {
+    if (!this.ctx) return;
+    this.ctx.resume();
+    this.stopPreview();
+    const own = c.recorded && c.loopFile && this.has(c.loopFile);
+    const name = own ? c.loopFile : 'engine_idle';
+    const buffer = await this.load(name);
+    if (!buffer) return;
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = this.ctx.createGain();
+    const t = this.ctx.currentTime;
+    const top = own ? 2.2 : 2.6;
+    source.playbackRate.setValueAtTime(1, t);
+    source.playbackRate.linearRampToValueAtTime(1, t + 1.2);
+    source.playbackRate.linearRampToValueAtTime(top, t + 2.4);
+    source.playbackRate.linearRampToValueAtTime(1, t + 3.6);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(this.volume * 0.8, t + 0.15);
+    gain.gain.setValueAtTime(this.volume * 0.8, t + 3.6);
+    gain.gain.linearRampToValueAtTime(0, t + 4.2);
+    source.connect(gain).connect(this.master);
+    source.start();
+    source.stop(t + 4.3);
+    this.previewSource = source;
+  }
+
+  stopPreview() {
+    if (this.previewSource) { try { this.previewSource.stop(); } catch { /* done */ } }
+    this.previewSource = null;
+  }
 }

@@ -53,18 +53,43 @@ function menuMusic() {
 function showMenu() {
   const m = call('menu').menu;
   const done = settings.tutorialDone;
-  $('menu-status').textContent = `${m.money}. You're in ${m.town}, driving the ${m.truck}.`;
+  const status = $('menu-status');
+  status.replaceChildren(...(m.status ?? []).map((line) => Object.assign(document.createElement('p'), { textContent: line })));
   $('btn-tutorial-first').hidden = done;
   $('btn-tutorial').hidden = !done;
+  $('btn-advanced').hidden = !done;
   $('btn-continue').hidden = !m.hasSavedDrive;
+  $('btn-free').setAttribute('aria-description', m.freeDriveHint ?? '');
+  $('btn-turbo').setAttribute('aria-pressed', String(!!settings.turbo));
+  $('btn-turbo').textContent = `Turbo Mode: ${settings.turbo ? 'on' : 'off'}`;
   for (const id of ['pause', 'results', 'store']) $(id).hidden = true;
   show('menu');
   menuMusic();
   requestAnimationFrame(() => (done ? (m.hasSavedDrive ? $('btn-continue') : $('btn-jobs')) : $('btn-tutorial-first')).focus());
+  // Like the iPhone: what your drivers did while you were away, and achievements just earned.
+  const notes = [];
+  const report = call('driverReport').text;
+  if (report) notes.push(report);
+  for (const a of call('achievementsUnlocked').items ?? []) notes.push(`Achievement earned! ${a}`);
+  if (notes.length) notice(notes.join(' '));
+}
+
+/** A message with an OK button, like the iPhone's alerts. */
+function notice(text, then) {
+  $('notice-text').textContent = text;
+  $('notice').hidden = false;
+  speech.speak(text, 'high');
+  const back = document.activeElement;
+  requestAnimationFrame(() => $('btn-notice-ok').focus());
+  $('btn-notice-ok').onclick = () => {
+    $('notice').hidden = true;
+    speech.stop();
+    if (then) then(); else back?.focus?.();
+  };
 }
 
 /** A list of choices: each item {label, hint?, onChoose}. */
-function showList(title, note, items) {
+function showList(title, note, items, onBack = showMenu) {
   $('list-title').textContent = title;
   $('list-note').textContent = note ?? '';
   const box = $('list-items');
@@ -76,7 +101,68 @@ function showList(title, note, items) {
     b.onclick = item.onChoose;
     box.append(b);
   }
+  $('list-back').onclick = onBack;
   show('list');
+}
+
+// MARK: Game menus (Garage, Company and the rest come from SimCore, like the iPhone's)
+
+function openScreen(name) {
+  renderScreen(call('screen', { name }), true);
+}
+
+function renderScreen(r, fresh) {
+  if (r.closed) { showMenu(); return; }
+  for (const c of r.commands ?? []) menuCommand(c);
+  if (r.startDrive) { startDrive(r.startDrive); return; }
+  const focusIndex = fresh || r.newScreen ? null : Number(document.activeElement?.dataset?.index ?? NaN);
+  $('list-title').textContent = r.title;
+  $('list-note').textContent = '';
+  const box = $('list-items');
+  box.replaceChildren();
+  for (const item of r.items) {
+    let el;
+    if (item.kind === 'header') {
+      el = Object.assign(document.createElement('h2'), { textContent: item.label });
+    } else if (item.kind === 'text') {
+      el = Object.assign(document.createElement('p'), { textContent: item.label });
+      el.tabIndex = -1;
+    } else if (item.kind === 'field') {
+      el = document.createElement('div');
+      el.className = 'field';
+      const id = `field-${item.id}`;
+      const label = Object.assign(document.createElement('label'), { textContent: item.label, htmlFor: id });
+      const input = Object.assign(document.createElement('input'), { id, type: 'text', value: item.value ?? '', maxLength: 40 });
+      if (item.hint) input.setAttribute('aria-description', item.hint);
+      input.dataset.index = item.id;
+      const save = () => { if (input.value !== (item.value ?? '')) renderScreen(call('field', { index: item.id, value: input.value })); };
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); speech.speak('Saved.', 'high'); } });
+      input.addEventListener('change', save);
+      el.append(label, input);
+    } else {
+      el = Object.assign(document.createElement('button'), { textContent: item.label });
+      if (item.hint) el.setAttribute('aria-description', item.hint);
+      el.dataset.index = item.id;
+      el.onclick = () => renderScreen(call('choose', { index: item.id }));
+    }
+    box.append(el);
+  }
+  $('list-back').onclick = () => renderScreen(call('back'), true);
+  const first = () => box.querySelector('button, input');
+  if (fresh || r.newScreen || Number.isNaN(focusIndex)) {
+    show('list');
+  } else {
+    // Same screen after a choice: keep the focus where it was.
+    requestAnimationFrame(() => (box.querySelector(`[data-index="${focusIndex}"]`) ?? first())?.focus());
+  }
+  if (r.message) notice(r.message);
+}
+
+/** Sounds a menu asks for: trying a horn or hearing an engine. */
+async function menuCommand(c) {
+  await audio.init().catch(() => {});
+  if (c.cmd === 'effect') audio.playBuffer?.(await audio.load(c.name), c.volume ?? 1, 0);
+  if (c.cmd === 'preview') audio.preview(c);
 }
 
 // Up and Down arrows move between buttons in a list, like a game menu.
@@ -194,9 +280,24 @@ $('btn-jobs').onclick = showJobs;
 $('btn-free').onclick = () => startDrive({ mode: 'freeDrive' });
 $('btn-practice').onclick = () => startDrive({ mode: 'practice' });
 $('btn-help').onclick = () => show('help');
+$('btn-turbo').onclick = () => {
+  settings.turbo = !settings.turbo;
+  call('settings', { settings: simSettings(settings) });
+  $('btn-turbo').setAttribute('aria-pressed', String(settings.turbo));
+  $('btn-turbo').textContent = `Turbo Mode: ${settings.turbo ? 'on' : 'off'}`;
+  speech.speak(settings.turbo ? 'Turbo Mode on: no speed limit, no police, and a bonus for your top speed on jobs and Free Drive. Burns fuel fast.' : 'Turbo Mode off.', 'high');
+};
+$('btn-company').onclick = () => openScreen('company');
+$('btn-garage').onclick = () => openScreen('garage');
+$('btn-trails').onclick = () => openScreen('trails');
+$('btn-whatsnew').onclick = () => openScreen('whatsNew');
+$('btn-achievements').onclick = () => openScreen('achievements');
+$('btn-stats').onclick = () => openScreen('stats');
+$('btn-credits').onclick = () => openScreen('credits');
 $('btn-settings').onclick = () => { buildSettings(); show('settings'); };
 $('btn-quit').onclick = () => (window.truckSim?.quit ? window.truckSim.quit() : window.close());
 for (const b of document.querySelectorAll('.back')) b.onclick = showMenu;
+$('notice').addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); if (e.key === 'Escape') $('btn-notice-ok').click(); } });
 
 $('btn-resume').onclick = resume;
 $('btn-store').onclick = () => drive?.op('frame', { dt: 0, actions: ['openStore'] });
