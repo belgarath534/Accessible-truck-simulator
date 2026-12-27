@@ -4,4 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('truckSim', {
   screenReaderActive: () => ipcRenderer.sendSync('screen-reader-active'),
   quit: () => ipcRenderer.send('quit'),
+  // Ideas open the player's email app (mailto links only).
+  openEmail: (url) => ipcRenderer.send('open-email', url),
+  version: () => ipcRenderer.sendSync('app-version'),
 });

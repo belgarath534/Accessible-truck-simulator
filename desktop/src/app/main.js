@@ -294,6 +294,51 @@ $('btn-whatsnew').onclick = () => openScreen('whatsNew');
 $('btn-achievements').onclick = () => openScreen('achievements');
 $('btn-stats').onclick = () => openScreen('stats');
 $('btn-credits').onclick = () => openScreen('credits');
+$('btn-feedback').onclick = () => { feedbackNote(); show('feedback'); };
+
+// MARK: Send Feedback (the same form as the iPhone version)
+
+const FEEDBACK_URL = 'https://formspree.io/f/mkjnkenn';
+const IDEAS_EMAIL = 'support@dungen-descent.org';
+
+function feedbackDetails() {
+  const version = window.truckSim?.version?.() ?? '?';
+  return `Game ${version}, Windows`;
+}
+
+function feedbackNote() {
+  const idea = $('fb-kind').value === 'idea';
+  $('fb-note').textContent = idea
+    ? 'Ideas open your email app with your message ready to send. This is a trucking game: ideas about trucks, roads, jobs, towns and accessibility can make it in. Planes, trains, boats and other kinds of games won\'t be added.'
+    : 'Send goes straight to the developer, with your game version filled in. No account needed. Add your email if you\'d like an answer.';
+  $('fb-send').textContent = idea ? 'Send by Email' : 'Send';
+}
+$('fb-kind').onchange = feedbackNote;
+$('fb-send').onclick = async () => {
+  const text = $('fb-message').value.trim();
+  if (!text) { speech.speak('Type a message first.', 'high'); $('fb-message').focus(); return; }
+  const kind = $('fb-kind').value;
+  if (kind === 'idea' && window.truckSim?.openEmail) {
+    const url = `mailto:${IDEAS_EMAIL}?subject=${encodeURIComponent('Accessible Truck Simulator idea')}&body=${encodeURIComponent(`${text}\n\n---\n${feedbackDetails()}`)}`;
+    window.truckSim.openEmail(url);
+    $('fb-status').textContent = 'Your email app is open with your idea. Send it from there. Thank you!';
+    return;
+  }
+  const email = $('fb-email').value.trim();
+  const body = { game: 'Accessible Truck Simulator', type: kind, message: text, platform: 'windows', details: feedbackDetails(),
+    _subject: `Accessible Truck Simulator ${kind}` };
+  if (email.includes('@') && email.includes('.')) { body.email = email; body._replyto = email; }
+  $('fb-send').disabled = true;
+  $('fb-status').textContent = 'Sending...';
+  let ok = false;
+  try {
+    const r = await fetch(FEEDBACK_URL, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    ok = r.ok;
+  } catch { ok = false; }
+  $('fb-send').disabled = false;
+  if (ok) $('fb-message').value = '';
+  $('fb-status').textContent = ok ? 'Sent. Thank you!' : "Couldn't send. Check your connection and try again.";
+};
 $('btn-settings').onclick = () => { buildSettings(); show('settings'); };
 $('btn-quit').onclick = () => (window.truckSim?.quit ? window.truckSim.quit() : window.close());
 for (const b of document.querySelectorAll('.back')) b.onclick = showMenu;
@@ -349,6 +394,7 @@ for (const dialog of [$('pause'), $('results'), $('store')]) {
 // MARK: Settings
 
 const SETTINGS = [
+  { key: 'language', label: 'Language', choices: [['auto', 'Follow Windows'], ['en', 'English'], ['tr', 'Türkçe']] },
   { key: 'speechMode', label: 'Speech', choices: [['auto', 'Automatic: screen reader if one is running, otherwise the Windows voice'], ['screenReader', 'Always through my screen reader'], ['voice', 'Always the Windows voice']] },
   { key: 'voiceRate', label: 'Windows voice speed', range: [0.7, 2, 0.1] },
   { key: 'units', label: 'Units', choices: [['imperial', 'Miles and miles per hour'], ['metric', 'Kilometers and kilometers per hour']] },
@@ -416,6 +462,7 @@ function buildSettings() {
 }
 
 function changed(key) {
+  if (key === 'language') { location.reload(); return; }
   if (key === 'speechMode' || key === 'voiceRate') applySpeechSettings();
   if (key === 'speechMode') speech.speak('Speech changed.', 'high');
   if (key === 'musicVolume') { music.volume = settings.musicVolume; music.applyVolume(); }
@@ -441,6 +488,8 @@ async function boot() {
     try { table = await (await fetch(new URL('../sim/tr.json', import.meta.url))).json(); } catch { table = null; }
   }
   music.language = table ? language : 'en';
+  speech.lang = table ? 'tr-TR' : null;
+  document.documentElement.lang = table ? language : 'en';
   call('init', {
     career: settings.loadCareer() ?? undefined, settings: simSettings(settings), sounds: audio.soundNames,
     hour: new Date().getHours(), ...(table ? { language, table } : {}),

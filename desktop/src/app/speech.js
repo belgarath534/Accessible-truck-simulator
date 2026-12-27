@@ -8,6 +8,8 @@ export class Speech {
   constructor() {
     this.mode = 'auto'; // 'auto' | 'screenReader' | 'voice'
     this.rate = 1.1;
+    /** The voice language for the Windows voice ("tr-TR" in Turkish), or null for the default. */
+    this.lang = null;
     this.onSpeakingChanged = null;
     this.lastSpoke = 0;
     this.flip = false;
@@ -48,6 +50,7 @@ export class Speech {
     if (priority === 'high') synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = this.rate;
+    if (this.lang) u.lang = this.lang;
     u.onstart = () => this.onSpeakingChanged?.(true);
     u.onend = () => this.onSpeakingChanged?.(synth.pending || synth.speaking);
     synth.speak(u);

@@ -1,5 +1,5 @@
 // Electron main process: one window that runs the game from the src folder.
-import { app, BrowserWindow, ipcMain, net, protocol, Menu } from 'electron';
+import { app, BrowserWindow, ipcMain, net, protocol, Menu, shell } from 'electron';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -45,6 +45,10 @@ app.whenReady().then(() => {
     e.returnValue = app.isAccessibilitySupportEnabled();
   });
   ipcMain.on('quit', () => app.quit());
+  ipcMain.on('open-email', (_e, url) => {
+    if (typeof url === 'string' && url.startsWith('mailto:')) shell.openExternal(url);
+  });
+  ipcMain.on('app-version', (e) => { e.returnValue = app.getVersion(); });
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
