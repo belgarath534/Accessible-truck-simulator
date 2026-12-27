@@ -38,3 +38,11 @@ select, input[type=range] { font: inherit; padding: 8px; border-radius: 8px; bac
 }
 .dialog[hidden], .screen[hidden] { display: none; }
 .dialog p { color: var(--text); }
+
+/* Captions: what the game says, for sighted players (Settings, Captions). */
+#drive-surface { position: relative; }
+#caption {
+  position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%);
+  max-width: 80%; padding: 0.6em 1em; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.78); color: #fff; font: 600 20px/1.35 system-ui, sans-serif; text-align: center;
+}

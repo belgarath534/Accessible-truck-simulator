@@ -5,7 +5,7 @@ import SimCore
 /// Each screen is a list of items; the Windows app shows them as headings, text, buttons and name fields.
 enum Screen: Equatable {
     case garage(GarageTab), upgrades(String), paint(String), horns
-    case company, driver(UUID), trails, achievements, stats, whatsNew, credits
+    case company, driver(UUID), trails, achievements, stats, whatsNew, credits, duelSetup, duelPlay
 
     enum GarageTab: String { case trucks, vehicles, extras }
 
@@ -18,6 +18,8 @@ enum Screen: Equatable {
         case "stats": return .stats
         case "whatsNew": return .whatsNew
         case "credits": return .credits
+        case "duel": return .duelSetup
+        case "duelPlay": return .duelPlay
         default: return nil
         }
     }
@@ -46,6 +48,12 @@ final class MenuBuilder {
     func link(_ label: String, hint: String = "", to screen: Screen) {
         actions[add("link", label, hint: hint)] = { Menus.shared.push(screen) }
     }
+    /// A pick-one list (the iPhone's pickers): options are (value, text).
+    func choice(_ label: String, options: [(String, String)], selected: String, set: @escaping (String) -> Void) {
+        fields[add("choice", label, extra: ["value": selected,
+                                            "options": options.map { ["value": $0.0, "text": tr($0.1)] }])] = set
+    }
+
     func field(_ label: String, current: String?, save: @escaping (String) -> Void) {
         fields[add("field", label, hint: "Up to \(CareerState.maxNameLength) letters. Leave it empty for no name.",
                    extra: ["value": current ?? ""])] = save
@@ -115,6 +123,8 @@ final class Menus {
         case .stats: stats(b)
         case .whatsNew: whatsNew(b)
         case .credits: credits(b)
+        case .duelSetup: duelSetup(b)
+        case .duelPlay: duelPlay(b)
         }
     }
 
@@ -477,5 +487,95 @@ final class Menus {
         b.text("Engine, starter, shutdown and air brake sounds were made with ElevenLabs Sound Effects. Road noise, rumble strips, lane guidance beeps and indicator clicks are generated live in the game.")
         b.header("Windows version")
         b.text("Built with Electron. The game itself is the same Swift code as the iPhone version, running as WebAssembly with SwiftWasm.")
+    }
+
+    // MARK: Duel Mode (DuelViews.swift)
+
+    private var duelNames: [String] = ["Player 1", "Player 2", "Player 3", "Player 4"]
+    private var duelPlayers = 2
+    private var duelFrom = ""
+    private var duelTo = ""
+    private var duelCargo = Cargo.catalog[0].name
+    private(set) var duel: Duel?
+
+    private func duelJob() -> DeliveryJob? {
+        guard let cargo = Cargo.catalog.first(where: { $0.name == duelCargo }), duelTo != duelFrom else { return nil }
+        return Duel.makeJob(from: duelFrom, to: duelTo, cargo: cargo)
+    }
+
+    private func duelSetup(_ b: MenuBuilder) {
+        b.title = "Duel Mode"
+        let towns = WorldMap.standard.towns
+        if duelFrom.isEmpty { duelFrom = career.state.currentTown }
+        if duelTo.isEmpty || duelTo == duelFrom { duelTo = towns.first { $0.id != duelFrom }?.id ?? "" }
+        b.header("Players")
+        b.choice("Players", options: (2...Duel.maxPlayers).map { ("\($0)", "\($0) players") }, selected: "\(duelPlayers)") { [unowned self] in
+            duelPlayers = Int($0) ?? 2
+        }
+        for i in 0..<duelPlayers {
+            b.field("Player \(i + 1) name", current: duelNames[i]) { [unowned self] name in
+                let clean = name.trimmingCharacters(in: .whitespaces)
+                duelNames[i] = clean.isEmpty ? "Player \(i + 1)" : clean
+            }
+        }
+        b.text("Everyone drives on this computer, one after another.")
+        b.header("Route")
+        b.choice("From", options: towns.map { ($0.id, $0.name) }, selected: duelFrom) { [unowned self] in duelFrom = $0 }
+        b.choice("To", options: towns.filter { $0.id != duelFrom }.map { ($0.id, $0.name) }, selected: duelTo) { [unowned self] in duelTo = $0 }
+        b.choice("Cargo", options: Cargo.catalog.map { ($0.name, $0.name) }, selected: duelCargo) { [unowned self] in duelCargo = $0 }
+        if let job = duelJob() { b.text("Distance: \(settings.units.distance(job.distance)).") }
+        b.button("Start Duel") { [unowned self] in
+            guard let job = duelJob() else { return }
+            var rng = SystemRandomNumberGenerator()
+            let weather: Weather = settings.weather ? Holiday.weather(using: &rng, date: Date()) : .clear
+            duel = Duel(job: job, players: Array(duelNames.prefix(duelPlayers)), seed: UInt64.random(in: 1...UInt64.max), weather: weather)
+            push(.duelPlay)
+        }
+        b.text("Same route, same traffic, same weather for everyone. The clock starts when you start moving and stops at the drop-off. Fastest time wins, and each crash adds \(Int(Duel.crashPenalty)) seconds. Uses the truck you drive in the Garage, in new condition with a full tank. Nothing is paid or saved to your career.")
+    }
+
+    private func duelPlay(_ b: MenuBuilder) {
+        b.title = "Duel"
+        guard let duel else { b.text("No duel yet."); return }
+        if let player = duel.current {
+            b.text("Pass the keyboard to \(player.name).")
+            b.text("Player \(duel.turn + 1) of \(duel.players.count). \(duel.job.cargo.name) from \(duel.job.originName ?? "") to \(duel.job.destinationName ?? "").")
+            if let best = duel.standings.first, let total = best.total { b.text("Time to beat: \(Duel.clock(total)), by \(best.name).") }
+            b.button("Start \(player.name)'s Turn") { [unowned self] in
+                DuelResults.shared.last = nil
+                startDrive = ["mode": "duel"]
+            }
+            if !duel.standings.isEmpty {
+                b.header("So far")
+                for (i, entry) in duel.standings.enumerated() { b.text("\(i + 1). " + Duel.line(entry)) }
+            }
+        } else {
+            b.header("Results")
+            b.text(duel.winner.map { "\($0.name) wins!" } ?? (duel.standings.contains { $0.total != nil } ? "It's a tie!" : "Nobody finished."))
+            for (i, entry) in duel.standings.enumerated() { b.text("\(i + 1). " + Duel.line(entry)) }
+            b.button("Rematch, Same Route", hint: "Same players and route, new traffic.") { [unowned self] in
+                self.duel = Duel(job: duel.job, players: duel.players.map(\.name), seed: UInt64.random(in: 1...UInt64.max), weather: duel.weather)
+            }
+            b.button("New Duel") { [unowned self] in stack.removeLast() }
+        }
+    }
+
+    /// The DriveMode for the current player's turn.
+    func duelTurn() -> DriveMode? {
+        guard let duel, duel.current != nil else { return nil }
+        return .duel(DuelTurn(job: duel.job, seed: duel.seed, weather: duel.weather, player: duel.turn,
+                              intro: duel.turnIntro(units: settings.units)))
+    }
+
+    /// After a turn: record it, and come back to the duel screen (with the results, said, when it's over).
+    func finishDuelTurn() -> [String: Any] {
+        guard var d = duel, !d.isOver else { return reply() }
+        let r = DuelResults.shared.last
+        d.record(time: r?.time ?? 0, crashes: r?.crashes ?? 0, delivered: r?.delivered ?? false)
+        DuelResults.shared.last = nil
+        duel = d
+        if d.isOver { message = d.spokenResults }
+        if stack.last != .duelPlay { stack = [.duelSetup, .duelPlay] }
+        return reply(newScreen: true)
     }
 }

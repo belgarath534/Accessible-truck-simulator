@@ -31,6 +31,8 @@ export class Drive {
     this.input.onAction = null;
     this.audio.stop();
     this.speech.stop();
+    const el = document.getElementById('caption');
+    if (el) el.hidden = true;
   }
 
   /** Speech, sounds, music and screens from a SimCore reply. */
@@ -52,7 +54,10 @@ export class Drive {
       }
     }
     this.userRadio = false;
-    for (const s of reply.say ?? []) this.speech.speak(s.text, s.priority);
+    for (const s of reply.say ?? []) {
+      this.speech.speak(s.text, s.priority);
+      this.caption(s.text);
+    }
     this.audio.frame(reply);
     if (reply.view) this.view.draw(reply.view);
     if (this.settings.haptics && Math.abs((reply.rumble ?? 0) - this.lastRumble) > 0.05) {
@@ -73,6 +78,16 @@ export class Drive {
       this.input.enabled = false;
       this.onFinish(reply.finished);
     }
+  }
+
+  /** Shows what was said on screen, long enough to read (about a third of a second a word, at least 4 seconds). */
+  caption(text) {
+    const el = document.getElementById('caption');
+    if (!el || !this.settings.captions) return;
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(this.captionTimer);
+    this.captionTimer = setTimeout(() => { el.hidden = true; }, Math.max(4000, text.split(' ').length * 330));
   }
 
   tick(time) {

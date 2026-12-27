@@ -61,7 +61,7 @@ function showMenu() {
   $('btn-continue').hidden = !m.hasSavedDrive;
   $('btn-free').setAttribute('aria-description', m.freeDriveHint ?? '');
   $('btn-turbo').setAttribute('aria-pressed', String(!!settings.turbo));
-  $('btn-turbo').textContent = `Turbo Mode: ${settings.turbo ? 'on' : 'off'}`;
+  $('btn-turbo').textContent = call('translate', { texts: [`Turbo Mode: ${settings.turbo ? 'on' : 'off'}`] }).texts[0];
   for (const id of ['pause', 'results', 'store']) $(id).hidden = true;
   show('menu');
   menuMusic();
@@ -127,6 +127,17 @@ function renderScreen(r, fresh) {
     } else if (item.kind === 'text') {
       el = Object.assign(document.createElement('p'), { textContent: item.label });
       el.tabIndex = -1;
+    } else if (item.kind === 'choice') {
+      el = document.createElement('div');
+      el.className = 'field';
+      const id = `field-${item.id}`;
+      const label = Object.assign(document.createElement('label'), { textContent: item.label, htmlFor: id });
+      const select = Object.assign(document.createElement('select'), { id });
+      for (const o of item.options) select.append(new Option(o.text, o.value));
+      select.value = item.value;
+      select.dataset.index = item.id;
+      select.onchange = () => renderScreen(call('field', { index: item.id, value: select.value }));
+      el.append(label, select);
     } else if (item.kind === 'field') {
       el = document.createElement('div');
       el.className = 'field';
@@ -148,7 +159,7 @@ function renderScreen(r, fresh) {
     box.append(el);
   }
   $('list-back').onclick = () => renderScreen(call('back'), true);
-  const first = () => box.querySelector('button, input');
+  const first = () => box.querySelector('button, input, select');
   if (fresh || r.newScreen || Number.isNaN(focusIndex)) {
     show('list');
   } else {
@@ -231,7 +242,8 @@ function showResults(r) {
     li.textContent = n;
     pay.append(li);
   }
-  $('btn-again').hidden = tutorial || lastStart?.mode === 'job' || lastStart?.mode === 'continue';
+  $('btn-again').hidden = tutorial || ['job', 'continue', 'duel'].includes(lastStart?.mode);
+  $('btn-results-menu').textContent = call('translate', { texts: [lastStart?.mode === 'duel' ? 'Continue the Duel' : 'Main Menu'] }).texts[0];
   $('results').hidden = false;
   requestAnimationFrame(() => ($('btn-again').hidden ? $('btn-results-menu') : $('btn-again')).focus());
 }
@@ -241,6 +253,9 @@ function endDrive(op = 'quit') {
   else if (drive) call('quit');
   drive?.stop();
   drive = null;
+  for (const id of ['pause', 'results', 'store']) $(id).hidden = true;
+  // A duel turn goes back to the duel: the next player, or the results.
+  if (lastStart?.mode === 'duel') { renderScreen(call('duelTurnDone'), true); menuMusic(); return; }
   showMenu();
 }
 
@@ -284,12 +299,13 @@ $('btn-turbo').onclick = () => {
   settings.turbo = !settings.turbo;
   call('settings', { settings: simSettings(settings) });
   $('btn-turbo').setAttribute('aria-pressed', String(settings.turbo));
-  $('btn-turbo').textContent = `Turbo Mode: ${settings.turbo ? 'on' : 'off'}`;
+  $('btn-turbo').textContent = call('translate', { texts: [`Turbo Mode: ${settings.turbo ? 'on' : 'off'}`] }).texts[0];
   speech.speak(settings.turbo ? 'Turbo Mode on: no speed limit, no police, and a bonus for your top speed on jobs and Free Drive. Burns fuel fast.' : 'Turbo Mode off.', 'high');
 };
 $('btn-company').onclick = () => openScreen('company');
 $('btn-garage').onclick = () => openScreen('garage');
 $('btn-trails').onclick = () => openScreen('trails');
+$('btn-duel').onclick = () => openScreen('duel');
 $('btn-whatsnew').onclick = () => openScreen('whatsNew');
 $('btn-achievements').onclick = () => openScreen('achievements');
 $('btn-stats').onclick = () => openScreen('stats');
@@ -421,12 +437,24 @@ const SETTINGS = [
   { key: 'placesAlongRoad', label: 'Places along the road' },
   { key: 'turbo', label: 'Turbo Mode: no speed limit, no police' },
   { key: 'haptics', label: 'Controller vibration' },
+  { key: 'captions', label: 'Captions: show what the game says on the driving screen' },
 ];
 
-function buildSettings() {
+const WELCOME_KEYS = ['speechMode', 'captions', 'assist', 'laneGuidanceTone', 'haptics', 'weather', 'traffic', 'wildlife', 'units'];
+
+function buildSettings(only = null) {
   const box = $('settings-fields');
   box.replaceChildren();
-  SETTINGS.forEach((s, n) => {
+  const welcome = !!only;
+  $('settings-title').textContent = welcome ? 'Welcome' : 'Settings';
+  if (welcome) {
+    box.append(Object.assign(document.createElement('p'), {
+      textContent: "Welcome to Accessible Truck Simulator! Let's set the game up the way that works best for you. You can change any of this later in Settings.",
+    }));
+  }
+  document.querySelector('#settings .back').textContent = welcome ? 'Done: Start Playing' : 'Back to Main Menu';
+  document.querySelector('#settings .back').onclick = () => { if (welcome) settings.setupDone = true; showMenu(); };
+  SETTINGS.filter((s) => !only || only.includes(s.key)).forEach((s, n) => {
     const id = `set-${n}`;
     const field = document.createElement('div');
     field.className = s.choices || s.range ? 'field' : 'field check';
@@ -490,11 +518,32 @@ async function boot() {
   music.language = table ? language : 'en';
   speech.lang = table ? 'tr-TR' : null;
   document.documentElement.lang = table ? language : 'en';
-  call('init', {
+  const initReply = call('init', {
     career: settings.loadCareer() ?? undefined, settings: simSettings(settings), sounds: audio.soundNames,
     hour: new Date().getHours(), ...(table ? { language, table } : {}),
   });
+  if (table) translatePage();
+  // The first time: a welcome with the settings that matter most, like the iPhone's setup.
+  if (!settings.setupDone && !settings.tutorialDone) { buildSettings(WELCOME_KEYS); show('settings'); menuMusic(); return; }
   showMenu();
+}
+
+/** In Turkish: the page's own buttons, labels and help, through the game's translation table. */
+function translatePage() {
+  const nodes = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (n.textContent.trim() && !n.parentElement.closest('.sr-only, #menu-status, #list-items')) nodes.push(n);
+  }
+  const attrs = [...document.querySelectorAll('[aria-label], [aria-description]')];
+  const texts = [...nodes.map((n) => n.textContent.trim()), ...attrs.flatMap((el) => [el.getAttribute('aria-label') ?? '', el.getAttribute('aria-description') ?? ''])];
+  const out = call('translate', { texts }).texts ?? texts;
+  nodes.forEach((n, i) => { n.textContent = out[i]; });
+  attrs.forEach((el, i) => {
+    const [label, desc] = [out[nodes.length + i * 2], out[nodes.length + i * 2 + 1]];
+    if (label) el.setAttribute('aria-label', label);
+    if (desc) el.setAttribute('aria-description', desc);
+  });
 }
 
 boot();

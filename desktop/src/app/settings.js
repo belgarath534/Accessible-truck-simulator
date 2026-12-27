@@ -29,6 +29,8 @@ const DEFAULTS = {
   weather: true,
   tutorialDone: false,
   language: 'auto',
+  captions: true,
+  setupDone: false,
 };
 
 const KEY = 'truckSim.settings';

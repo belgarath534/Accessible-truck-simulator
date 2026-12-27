@@ -192,6 +192,9 @@ final class DriveBridge {
     }
 
     func quit() {
+        if drive.isDuel, finished == nil {
+            DuelResults.shared.last = .init(time: session.stats.drivingTime, crashes: session.stats.crashes, delivered: false)
+        }
         if finished == nil {
             if drive == .freeDrive && session.stats.distance > 0 {
                 settle(TripSummary(goalName: drive.goal.name, stats: session.stats, stopError: 0))
@@ -204,7 +207,13 @@ final class DriveBridge {
 
     private func settle(_ summary: TripSummary) {
         let result: Payout?
-        if drive.isTutorial || drive.isDuel { payout = nil; return }
+        if drive.isTutorial { payout = nil; return }
+        if drive.isDuel {
+            DuelResults.shared.last = .init(time: summary.stats.drivingTime, crashes: summary.stats.crashes, delivered: true,
+                                            topSpeed: summary.stats.topSpeed)
+            payout = nil
+            return
+        }
         career.saveFuel(session.truck.fuelLiters)
         switch drive {
         case .tutorial, .advancedTutorial, .duel: result = nil
