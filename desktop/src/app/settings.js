@@ -3,7 +3,7 @@
 const DEFAULTS = {
   units: 'imperial',
   assist: 'medium',
-  speechMode: 'auto',
+  speechMode: 'gameVoice',
   voiceRate: 1.1,
   volume: 0.8,
   beepVolume: 0.8,
@@ -52,6 +52,8 @@ export function loadSettings() {
   }
   // The first Windows version's names.
   if ('laneTone' in saved && !('laneGuidanceTone' in saved)) saved.laneGuidanceTone = saved.laneTone;
+  // 1.6: driving speech uses the game's own voice unless the player picks the screen reader.
+  if (saved.speechMode === 'auto' || saved.speechMode === 'voice') saved.speechMode = 'gameVoice';
   const settings = { ...DEFAULTS, ...saved };
   const store = () => {
     try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* not saved this time */ }

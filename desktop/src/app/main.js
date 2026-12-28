@@ -83,7 +83,8 @@ function showMenu() {
 function notice(text, then) {
   $('notice-text').textContent = text;
   $('notice').hidden = false;
-  speech.speak(text, 'high');
+  // A screen reader reads the message itself (it's an alert); otherwise the game says it.
+  if (!speech.screenReaderRunning) speech.speak(text, 'high');
   const back = document.activeElement;
   requestAnimationFrame(() => $('btn-notice-ok').focus());
   $('btn-notice-ok').onclick = () => {
@@ -207,7 +208,8 @@ async function startDrive(fields) {
   music.audio = audio;
   music.volume = settings.musicVolume;
   music.stop();
-  call('screenReader', { on: speech.usesScreenReader });
+  // With a screen reader running, it reads the results screen itself; the game just says "Delivered!".
+  call('screenReader', { on: speech.usesScreenReader || speech.screenReaderRunning });
   call('settings', { settings: simSettings(settings) });
   const reply = call('startDrive', fields);
   if (reply.error) {
@@ -424,7 +426,7 @@ for (const dialog of [$('pause'), $('results'), $('store')]) {
 const SETTINGS = [
   { key: 'language', label: 'Language', choices: [['auto', 'Follow Windows'], ['en', 'English'], ['tr', 'Türkçe']] },
   { key: 'selfVoicing', label: 'Self-voicing: the game reads its own menus when no screen reader is running' },
-  { key: 'speechMode', label: 'Speech', choices: [['auto', 'Automatic: screen reader if one is running, otherwise the Windows voice'], ['screenReader', 'Always through my screen reader'], ['voice', 'Always the Windows voice']] },
+  { key: 'speechMode', label: 'Speech while driving', choices: [['gameVoice', "The game's own voice: the Windows voice, or the Voice Pack. Nothing is missed, even with NVDA running"], ['screenReader', 'Through my screen reader (NVDA, JAWS or Narrator). Some messages can be skipped when many come at once']] },
   { key: 'voiceRate', label: 'Windows voice speed', range: [0.7, 2, 0.1] },
   { key: 'units', label: 'Units', choices: [['imperial', 'Miles and miles per hour'], ['metric', 'Kilometers and kilometers per hour']] },
   { key: 'assist', label: 'Steering help', choices: [['high', 'High: easiest'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off: realistic, hardest']] },
@@ -546,7 +548,7 @@ function voicePackSection(box) {
   if (!voicePack.available) return;
   const h = Object.assign(document.createElement('h2'), { textContent: 'Voice Pack' });
   const about = Object.assign(document.createElement('p'), {
-    textContent: 'A natural voice for everything the game says, made right on this computer by Kokoro, the same voices as the iPhone version, including Lewis from Dungeon Descent. Download it once (89 megabytes); it works without internet after that. It is used instead of the Windows voice, not when a screen reader is reading.',
+    textContent: 'A natural voice for everything the game says, made right on this computer by Kokoro, the same voices as the iPhone version, including Lewis from Dungeon Descent. Download it once (89 megabytes); it works without internet after that. It is used instead of the Windows voice, also while NVDA reads the menus.',
   });
   box.append(h, about);
   const status = Object.assign(document.createElement('p'), { role: 'status' });

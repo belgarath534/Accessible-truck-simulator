@@ -2,6 +2,7 @@
 import { app, BrowserWindow, ipcMain, net, protocol, Menu, shell, dialog } from 'electron';
 import fs from 'node:fs';
 import { Worker } from 'node:worker_threads';
+import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -18,6 +19,21 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
+
+// MARK: Screen readers
+
+// Windows doesn't always tell Electron that a screen reader is on, so also look for NVDA, JAWS and Narrator
+// every few seconds.
+let screenReaderProcess = false;
+const READERS = /^(nvda|jfw|narrator|zt|dolphin)\.exe/im;
+function watchScreenReaders() {
+  if (process.platform !== 'win32') return;
+  const check = () => execFile('tasklist', ['/fo', 'csv', '/nh'], { windowsHide: true }, (err, out) => {
+    if (!err) screenReaderProcess = String(out).split(/\r?\n/).some((line) => READERS.test(line.replace(/^"/, '')));
+  });
+  check();
+  setInterval(check, 5000);
+}
 
 // MARK: Voice Pack
 
@@ -85,8 +101,9 @@ app.whenReady().then(() => {
   });
   // True while Windows reports a screen reader (NVDA, JAWS, Narrator) is running.
   ipcMain.on('screen-reader-active', (e) => {
-    e.returnValue = app.isAccessibilitySupportEnabled();
+    e.returnValue = app.isAccessibilitySupportEnabled() || screenReaderProcess;
   });
+  watchScreenReaders();
   ipcMain.on('quit', () => app.quit());
   ipcMain.on('open-email', (_e, url) => {
     if (typeof url === 'string' && url.startsWith('mailto:')) shell.openExternal(url);

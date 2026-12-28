@@ -18,7 +18,7 @@ export class SelfVoice {
   }
 
   get active() {
-    return this.settings.selfVoicing !== false && !this.speech.usesScreenReader;
+    return this.settings.selfVoicing !== false && !this.speech.screenReaderRunning && !this.speech.usesScreenReader;
   }
 
   say(text) {

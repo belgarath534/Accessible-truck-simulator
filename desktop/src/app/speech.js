@@ -25,8 +25,11 @@ export class Speech {
     return !!window.truckSim?.screenReaderActive?.();
   }
 
+  /** Only when the player chose it: NVDA and other screen readers drop messages that come quickly while driving,
+   *  so by default the game talks with its own voice (the Windows voice or the Voice Pack), like the iPhone's
+   *  "game's own voice". The screen reader still reads the menus. */
   get usesScreenReader() {
-    return this.mode === 'screenReader' || (this.mode === 'auto' && this.screenReaderRunning);
+    return this.mode === 'screenReader';
   }
 
   speak(text, priority = 'normal') {
