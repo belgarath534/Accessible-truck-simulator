@@ -3,6 +3,9 @@ import { app, BrowserWindow, ipcMain, net, protocol, Menu, shell, dialog } from 
 import fs from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { execFile } from 'node:child_process';
+import updaterPkg from 'electron-updater';
+
+const { autoUpdater } = updaterPkg;
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -19,6 +22,33 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
+
+// MARK: Updates (GitHub Releases of this repository)
+
+function setUpUpdates() {
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  const send = (channel, value) => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(channel, value));
+  autoUpdater.on('download-progress', (p) => send('update-progress', p.percent / 100));
+  autoUpdater.on('update-downloaded', () => send('update-ready', true));
+  autoUpdater.on('error', (err) => send('update-error', String(err?.message ?? err)));
+  ipcMain.handle('update-check', async () => {
+    const current = app.getVersion();
+    // Only the installed game can update itself (not the zip, and not while developing).
+    if (!app.isPackaged) return { current, available: false, notInstalled: true };
+    try {
+      const r = await autoUpdater.checkForUpdates();
+      const version = r?.updateInfo?.version;
+      return { current, version, available: !!version && r.isUpdateAvailable !== false && version !== current };
+    } catch (err) {
+      return { current, error: String(err?.message ?? err) };
+    }
+  });
+  ipcMain.handle('update-download', async () => {
+    try { await autoUpdater.downloadUpdate(); return { ok: true }; } catch (err) { return { error: String(err?.message ?? err) }; }
+  });
+  ipcMain.handle('update-install', () => { autoUpdater.quitAndInstall(false, true); });
+}
 
 // MARK: Screen readers
 
@@ -104,6 +134,7 @@ app.whenReady().then(() => {
     e.returnValue = app.isAccessibilitySupportEnabled() || screenReaderProcess;
   });
   watchScreenReaders();
+  setUpUpdates();
   ipcMain.on('quit', () => app.quit());
   ipcMain.on('open-email', (_e, url) => {
     if (typeof url === 'string' && url.startsWith('mailto:')) shell.openExternal(url);

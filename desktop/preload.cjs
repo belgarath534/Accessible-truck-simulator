@@ -12,4 +12,11 @@ contextBridge.exposeInMainWorld('truckSim', {
   // The Voice Pack: {type: status | download | speak | delete, ...}.
   voicePack: (message) => ipcRenderer.invoke('voicepack', message),
   onVoicePackProgress: (fn) => ipcRenderer.on('voicepack-progress', (_e, fraction) => fn(fraction)),
+  // Updates: check, download (with progress), and restart to install.
+  checkForUpdate: () => ipcRenderer.invoke('update-check'),
+  downloadUpdate: () => ipcRenderer.invoke('update-download'),
+  installUpdate: () => ipcRenderer.invoke('update-install'),
+  onUpdateProgress: (fn) => ipcRenderer.on('update-progress', (_e, fraction) => fn(fraction)),
+  onUpdateReady: (fn) => ipcRenderer.on('update-ready', () => fn()),
+  onUpdateError: (fn) => ipcRenderer.on('update-error', (_e, message) => fn(message)),
 });

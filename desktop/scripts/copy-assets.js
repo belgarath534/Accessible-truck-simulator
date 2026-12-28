@@ -10,6 +10,8 @@ const src = path.join(here, '..', 'src');
 const copies = [
   [path.join(repo, 'App', 'Sounds'), path.join(src, 'sounds'), ['.wav', '.m4a']],
   [path.join(repo, 'App', 'Music'), path.join(src, 'music'), ['.m4a']],
+  // Sounds only the Windows version has (updates).
+  [path.join(here, '..', 'assets', 'sounds'), path.join(src, 'sounds'), ['.wav', '.m4a']],
 ];
 const manifest = {};
 for (const [from, to, exts] of copies) {

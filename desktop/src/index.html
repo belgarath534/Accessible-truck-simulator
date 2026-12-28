@@ -40,6 +40,7 @@
       <button id="btn-help">How to Drive</button>
       <button id="btn-feedback">Send Feedback</button>
       <button id="btn-settings">Settings</button>
+      <button id="btn-updates">Check for Updates</button>
       <button id="btn-credits">Credits</button>
       <button id="btn-quit">Quit</button>
     </div>
@@ -112,6 +113,18 @@
     <p id="fb-note"></p>
     <button id="fb-send" class="primary">Send</button>
     <p id="fb-status" role="status"></p>
+    <button class="back">Back to Main Menu</button>
+  </section>
+
+  <section id="updates" class="screen" hidden aria-labelledby="updates-title">
+    <h1 id="updates-title" tabindex="-1">Updates</h1>
+    <p id="updates-version"></p>
+    <p id="updates-status" role="status"></p>
+    <div class="buttons">
+      <button id="btn-update-check" class="primary">Check for Updates</button>
+      <button id="btn-update-download" hidden>Download the Update</button>
+      <button id="btn-update-install" hidden>Restart and Install</button>
+    </div>
     <button class="back">Back to Main Menu</button>
   </section>
 

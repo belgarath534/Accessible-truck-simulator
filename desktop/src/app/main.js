@@ -76,6 +76,7 @@ function showMenu() {
   const report = call('driverReport').text;
   if (report) notes.push(report);
   for (const a of call('achievementsUnlocked').items ?? []) notes.push(`Achievement earned! ${a}`);
+  if (updates.pending) { notes.push(updates.pending); updates.pending = null; audio.play('fx_update_available', 0.9); }
   if (notes.length) notice(notes.join(' '));
 }
 
@@ -325,6 +326,93 @@ $('btn-achievements').onclick = () => openScreen('achievements');
 $('btn-stats').onclick = () => openScreen('stats');
 $('btn-credits').onclick = () => openScreen('credits');
 $('btn-feedback').onclick = () => { feedbackNote(); show('feedback'); };
+
+// MARK: Updates: the game finds new versions on GitHub and installs them itself.
+
+const updates = { state: 'idle', version: null };
+
+function updateStatus(text) {
+  $('updates-status').textContent = text;
+}
+
+function updateButtons() {
+  $('btn-update-check').hidden = ['downloading', 'ready'].includes(updates.state);
+  $('btn-update-download').hidden = updates.state !== 'available';
+  $('btn-update-install').hidden = updates.state !== 'ready';
+  if (updates.version) $('btn-update-download').textContent = `Download Version ${updates.version}`;
+}
+
+/** Checks GitHub for a newer version. Quiet: only says something when there is one (the check at start). */
+async function checkForUpdate(quiet = false) {
+  const api = window.truckSim;
+  if (!api?.checkForUpdate || updates.state === 'checking' || updates.state === 'downloading') return;
+  updates.state = 'checking';
+  updateButtons();
+  if (!quiet) updateStatus('Checking for updates…');
+  const r = await api.checkForUpdate();
+  $('updates-version').textContent = `You have version ${r.current}.`;
+  if (r.available) {
+    updates.state = 'available';
+    updates.version = r.version;
+    await audio.init().catch(() => {});
+    audio.play('fx_update_available', 0.9);
+    const text = `Update available! Version ${r.version} is out. You have ${r.current}.`;
+    updateStatus(text);
+    // Not in the middle of a drive: it waits for the main menu.
+    if (quiet && drive) updates.pending = `${text} Open Check for Updates on the main menu to download it.`;
+    else if (quiet) notice(`${text} Open Check for Updates on the main menu to download it.`);
+    else $('btn-update-download').focus();
+  } else {
+    updates.state = 'idle';
+    if (!quiet) {
+      updateStatus(r.notInstalled ? 'Updates only work in the installed game, not the zip version.'
+        : r.error ? "Couldn't check for updates. Check your internet connection and try again."
+          : `You're up to date. Version ${r.current} is the newest.`);
+    }
+  }
+  updateButtons();
+}
+
+$('btn-updates').onclick = () => {
+  updateButtons();
+  show('updates');
+  if (updates.state === 'idle') checkForUpdate();
+};
+$('btn-update-check').onclick = () => checkForUpdate();
+$('btn-update-download').onclick = async () => {
+  updates.state = 'downloading';
+  updateButtons();
+  updateStatus(`Downloading version ${updates.version}: 0 percent.`);
+  let lastTen = 0;
+  window.truckSim.onUpdateProgress((f) => {
+    const pct = Math.floor(f * 100);
+    $('updates-status').dataset.percent = pct;
+    // Said every 25 percent; shown every 10.
+    const ten = Math.floor(pct / 10) * 10;
+    if (ten !== lastTen) {
+      lastTen = ten;
+      if (ten % 25 === 0 || ten === 50) updateStatus(`Downloading: ${ten} percent.`);
+    }
+  });
+  const r = await window.truckSim.downloadUpdate();
+  if (r?.error) {
+    updates.state = 'available';
+    updateStatus("The download didn't work. Check your internet connection and try again.");
+    updateButtons();
+  }
+};
+window.truckSim?.onUpdateReady?.(async () => {
+  updates.state = 'ready';
+  await audio.init().catch(() => {});
+  audio.play('fx_update_ready', 0.9);
+  updateStatus(`Version ${updates.version} is ready! Choose Restart and Install. Your career is kept.`);
+  updateButtons();
+  $('btn-update-install').focus();
+});
+$('btn-update-install').onclick = () => {
+  updateStatus('Restarting to install the update…');
+  window.truckSim.installUpdate();
+};
 
 // MARK: Send Feedback (the same form as the iPhone version)
 
@@ -663,6 +751,8 @@ async function boot() {
   // The first time: a welcome with the settings that matter most, like the iPhone's setup.
   if (!settings.setupDone && !settings.tutorialDone) { buildSettings(WELCOME_KEYS); show('settings'); menuMusic(); return; }
   showMenu();
+  // A few seconds after starting: is there a new version?
+  setTimeout(() => checkForUpdate(true), 4000);
 }
 
 /** In Turkish: the page's own buttons, labels and help, through the game's translation table. */

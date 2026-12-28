@@ -66,6 +66,14 @@
     "asarUnpack": [
       "voicepack-worker.mjs",
       "node_modules/**"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "belgarath534",
+        "repo": "Accessible-truck-simulator",
+        "releaseType": "release"
+      }
     ]
   },
   "devDependencies": {
@@ -73,6 +81,7 @@
     "electron-builder": "^26.18.0"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "kokoro-js": "^1.2.1"
   }
 }

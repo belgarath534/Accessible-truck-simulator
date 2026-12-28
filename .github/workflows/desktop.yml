@@ -11,6 +11,10 @@ on:
       - 'Packages/SimCore/**'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a GitHub Release, so installed games update themselves (yes or no). Bump desktop/package.json version first.'
+        default: 'no'
 
 jobs:
   wasm:
@@ -62,6 +66,8 @@ jobs:
     name: Windows installer
     needs: test
     runs-on: windows-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: desktop
@@ -78,9 +84,16 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
       - name: Build the installer and the zip
+        if: github.event.inputs.release != 'yes'
         run: npm run dist -- --win --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Build and publish the release (installed games find it and update)
+        if: github.event.inputs.release == 'yes'
+        run: npm run dist -- --win --publish always
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
           name: Accessible-Truck-Simulator-Windows
